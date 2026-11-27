@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/agentclientprotocol/registry",
+  "upstreamCommit": "bd59518f936381f421bab6c289ddecd3af6d9235",
+  "license": "Apache-2.0",
+  "assets": [
+    {
+      "path": "agent.schema.json",
+      "gitBlob": "c19d9e7c9fc47ed73e592650e4ca907a7f997594",
+      "sha256": "c8789ca6a9c5eac2308f9cda4f3fa53c5e08536d0d325a97f049df6d7ea64a8d"
+    },
+    {
+      "path": "registry.schema.json",
+      "gitBlob": "dbd3a7fdf6e5e7cf412f5d43a2538a4a7fa5f9d2",
+      "sha256": "415534ab228587440d4155b4c332150a1820b0d39f762be241586cd23f65efcb"
+    },
+    {
+      "path": "LICENSE",
+      "gitBlob": "ce0c9b7175a68a6738789a2bcbaed834ad3b182d",
+      "sha256": "7f0f022815d9ffe57a2b9a717d49893f77bfed052f16af179dcb99dbbb6f6ab8"
+    }
+  ]
+}

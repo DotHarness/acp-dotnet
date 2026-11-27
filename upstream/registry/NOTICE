@@ -1,0 +1,6 @@
+The schema assets in this directory come from the Agent Client Protocol project's Registry repository:
+https://github.com/agentclientprotocol/registry
+
+They are distributed without modification under the accompanying Apache License 2.0.
+The exact revision, original Git blob IDs, and SHA-256 digests are in schema.lock.json.
+The pinned upstream revision does not include a separate NOTICE file.

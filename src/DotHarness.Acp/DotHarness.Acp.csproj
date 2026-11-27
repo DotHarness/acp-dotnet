@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>Typed .NET Client and Agent SDK for the Agent Client Protocol v1.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="DotHarness.Acp.Experimental" />
+    <Compile Include="../../generated/v1-base/*.g.cs" Link="Generated/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

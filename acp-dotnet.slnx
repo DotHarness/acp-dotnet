@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DotHarness.Acp/DotHarness.Acp.csproj" />
+    <Project Path="src/DotHarness.Acp.Experimental/DotHarness.Acp.Experimental.csproj" />
+    <Project Path="src/DotHarness.Acp.Registry/DotHarness.Acp.Registry.csproj" />
+    <Project Path="src/DotHarness.Acp.Transports.Remote/DotHarness.Acp.Transports.Remote.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Acp.Echo/Acp.Echo.csproj" />
+    <Project Path="samples/Acp.Echo.V2/Acp.Echo.V2.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Acp.ProtocolGen.Tests/Acp.ProtocolGen.Tests.csproj" />
+    <Project Path="tests/DotHarness.Acp.Tests/DotHarness.Acp.Tests.csproj" />
+    <Project Path="tests/DotHarness.Acp.Registry.Tests/DotHarness.Acp.Registry.Tests.csproj" />
+    <Project Path="tests/DotHarness.Acp.Transports.Remote.Tests/DotHarness.Acp.Transports.Remote.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Acp.ProtocolGen/Acp.ProtocolGen.csproj" />
+  </Folder>
+</Solution>

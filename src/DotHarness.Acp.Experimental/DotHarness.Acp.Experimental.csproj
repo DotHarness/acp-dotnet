@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.1.0-preview.1</Version>
+    <Description>Experimental ACP v1 extensions and the ACP v2 preview for .NET.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <ProjectReference Include="../DotHarness.Acp/DotHarness.Acp.csproj" />
+    <Compile Include="../../generated/v1-extended/*.g.cs" Link="Generated/V1/%(Filename)%(Extension)" />
+    <Compile Include="../../generated/v2-base/*.g.cs" Link="Generated/V2/%(Filename)%(Extension)" />
+    <Compile Include="../../generated/v2-extended/*.g.cs" Link="Generated/V2/Experimental/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

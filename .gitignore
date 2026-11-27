@@ -1,0 +1,5 @@
+/references/
+bin/
+obj/
+TestResults/
+node_modules/

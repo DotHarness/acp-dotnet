@@ -1,0 +1,5 @@
+v1/*.json -text !working-tree-encoding
+v2/*.json -text !working-tree-encoding
+registry/*.schema.json -text !working-tree-encoding
+LICENSE -text !working-tree-encoding
+schema.lock.json text eol=lf

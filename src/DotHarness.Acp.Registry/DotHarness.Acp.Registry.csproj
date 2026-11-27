@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>Read-only .NET client and models for the Agent Client Protocol Registry.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../upstream/registry/agent.schema.json;../../upstream/registry/registry.schema.json;../../upstream/registry/schema.lock.json;../../upstream/registry/LICENSE;../../upstream/registry/NOTICE"
+          Pack="true" PackagePath="upstream/registry/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,62 @@
+{
+  "repository": "https://github.com/agentclientprotocol/agent-client-protocol",
+  "license": "Apache-2.0",
+  "profiles": [
+    {
+      "id": "v1-base",
+      "release": "schema-v1.35.0",
+      "protocolVersion": 1,
+      "upstreamCommit": "065b57951b6b2a91ac5eddd249e145d1f6d54545",
+      "schema": {
+        "path": "v1/schema.json",
+        "sha256": "d3ddaefbee593abf74beeda91bdf57b58ef99bf90219dc1cb4ae90be3ba18518"
+      },
+      "meta": {
+        "path": "v1/meta.json",
+        "sha256": "061edb6efa8fb2aa2792459a86ec7268de5fe665bba48b2ffe7939df01481f88"
+      }
+    },
+    {
+      "id": "v1-extended",
+      "release": "schema-v1.35.0",
+      "protocolVersion": 1,
+      "upstreamCommit": "065b57951b6b2a91ac5eddd249e145d1f6d54545",
+      "schema": {
+        "path": "v1/schema.unstable.json",
+        "sha256": "81846e35ea03368ab78d7f5eebaa2f6638329ac98fa10b216de2e881ee5429ed"
+      },
+      "meta": {
+        "path": "v1/meta.unstable.json",
+        "sha256": "99f1b10aca5c1cf516bc1eb330e980e2fafd4029249bbe4c8557119ae1800ffc"
+      }
+    },
+    {
+      "id": "v2-base",
+      "release": "schema-v2.0.0-beta.4",
+      "protocolVersion": 2,
+      "upstreamCommit": "840484ff59b3deb1314d1a74e351cd16ef052b30",
+      "schema": {
+        "path": "v2/schema.json",
+        "sha256": "86dae71cce55d412b927383cb3838ea560bdbf683ea8903bede75785fc79c494"
+      },
+      "meta": {
+        "path": "v2/meta.json",
+        "sha256": "5eac58a28615d399af1db8e3d636767a7e404f2df38c9668a1ba00b1989e0714"
+      }
+    },
+    {
+      "id": "v2-extended",
+      "release": "schema-v2.0.0-beta.4",
+      "protocolVersion": 2,
+      "upstreamCommit": "840484ff59b3deb1314d1a74e351cd16ef052b30",
+      "schema": {
+        "path": "v2/schema.unstable.json",
+        "sha256": "8514da63fb39f050ca56a49470a90dc3fd194ebae3f08eb29301504a71bcde66"
+      },
+      "meta": {
+        "path": "v2/meta.unstable.json",
+        "sha256": "1447a753a555325ecdd13cdbf497154be9f3bcd228b3e956d4822ab4c5c44af2"
+      }
+    }
+  ]
+}

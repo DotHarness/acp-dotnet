@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DotHarness.Acp.Experimental/DotHarness.Acp.Experimental.csproj" />
+    <ProjectReference Include="../../src/DotHarness.Acp.Transports.Remote/DotHarness.Acp.Transports.Remote.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

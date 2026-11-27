@@ -1,0 +1,2274 @@
+{
+  "id": "v2-extended",
+  "release": "schema-v2.0.0-beta.4",
+  "protocolVersion": 2,
+  "types": [
+    {
+      "name": "AbsolutePath",
+      "references": [],
+      "shape": "9a78c43e4fe79668a761f1cc4e650356bc40d039dc6d6902d983c9dca82a6043"
+    },
+    {
+      "name": "AgentAuthCapabilities",
+      "references": [
+        "AuthStatusCapabilities"
+      ],
+      "shape": "a7b3938e71d58aab448eaf2206b936d4f7407b83b12870e2a9c7571edadd9f8b"
+    },
+    {
+      "name": "AgentCapabilities",
+      "references": [
+        "AgentAuthCapabilities",
+        "ProvidersCapabilities",
+        "SessionCapabilities"
+      ],
+      "shape": "d4c878b5555567fe39c36f956fd68eac8acebd22b1949067b2ab3a4b8a6eaf7e"
+    },
+    {
+      "name": "AgentMessage",
+      "references": [
+        "ContentBlock",
+        "MessageId"
+      ],
+      "shape": "f29f4682cb45454320cff8cb8d866e4bbb7f2f0ad1b2ec5c87f289b92eea7ccc"
+    },
+    {
+      "name": "AgentNotification",
+      "references": [
+        "AuthStatusUpdateNotification",
+        "CompleteElicitationNotification",
+        "ExtNotification",
+        "UpdateSessionNotification"
+      ],
+      "shape": "75a04e2fc5fba6037ee14e436629c0fd96533dee44dea10dc11d7f206aa67a66"
+    },
+    {
+      "name": "AgentRequest",
+      "references": [
+        "CreateElicitationRequest",
+        "ExtRequest",
+        "MessageMcpRequest",
+        "RequestId",
+        "RequestPermissionRequest"
+      ],
+      "shape": "a7e7d30e41f823dd8883bfdc42ec86248d3da83e977dd112ff4ca9f62840f20e"
+    },
+    {
+      "name": "AgentResponse",
+      "references": [
+        "ArchiveSessionResponse",
+        "AuthStatusResponse",
+        "CancelTerminalResponse",
+        "CancelToolCallResponse",
+        "CloseSessionResponse",
+        "DeleteSessionResponse",
+        "DisableProviderResponse",
+        "Error",
+        "ExtResponse",
+        "ForkSessionResponse",
+        "InitializeResponse",
+        "ListProvidersResponse",
+        "ListSessionsResponse",
+        "LoginAuthResponse",
+        "LogoutAuthResponse",
+        "NewSessionResponse",
+        "PromptResponse",
+        "RequestId",
+        "ResumeSessionResponse",
+        "SessionOptionsResponse",
+        "SessionStatusResponse",
+        "SetProviderResponse",
+        "SetSessionConfigOptionResponse",
+        "SetSessionTitleResponse",
+        "UnarchiveSessionResponse"
+      ],
+      "shape": "9d2c122d61206c3da59dd1c47c90753f18e43b1fae7e0a93b3aca4c7f020d207"
+    },
+    {
+      "name": "AgentThought",
+      "references": [
+        "ContentBlock",
+        "MessageId"
+      ],
+      "shape": "284cc7f8328b0f52f3a814d0a546d8f6ee5e5f26d0e53f41ba10e05867f13145"
+    },
+    {
+      "name": "Annotations",
+      "references": [
+        "Role"
+      ],
+      "shape": "582fe65ab5983ed6869458658d15df797588065f9570b506fd03bed8720df832"
+    },
+    {
+      "name": "ArchiveSessionRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "70a0888d57673adc177cbde3a73663dddbda9722f458cf6f6c509738a81f6979"
+    },
+    {
+      "name": "ArchiveSessionResponse",
+      "references": [],
+      "shape": "df22ab726b24272bcee9956158d5649377cf4a1e28448f2989c0a4380398dd31"
+    },
+    {
+      "name": "AudioContent",
+      "references": [
+        "Annotations",
+        "MediaType"
+      ],
+      "shape": "2901310768300b45cf172b527099528fabc3fa8e044c21cf1b5f0c654740b184"
+    },
+    {
+      "name": "AuthAccount",
+      "references": [],
+      "shape": "af6179da22dfce10d60ea6037e2c727b159224c92359046d1d222d204f583433"
+    },
+    {
+      "name": "AuthMethod",
+      "references": [
+        "AuthMethodAgent",
+        "AuthMethodId",
+        "AuthMethodTerminal"
+      ],
+      "shape": "2bfba44d812a4afb14d994f83aa02fdb81c7c58b23259ba53ef84a934794e041"
+    },
+    {
+      "name": "AuthMethodAgent",
+      "references": [
+        "AuthMethodId"
+      ],
+      "shape": "47c686ca45c99a57addbaef7cd426277437170a53036fc511cd0f7b051298576"
+    },
+    {
+      "name": "AuthMethodId",
+      "references": [],
+      "shape": "6f01934fcb5df5826a17192f012fa9918294df7630b6a8a62a5d7f4dffbfda45"
+    },
+    {
+      "name": "AuthMethodTerminal",
+      "references": [
+        "AuthMethodId",
+        "EnvVariable"
+      ],
+      "shape": "00d2357a25a1938512554b9bf93c54895fd6793d56fbb3bcf21ad7d3f34bbc4a"
+    },
+    {
+      "name": "AuthState",
+      "references": [],
+      "shape": "b606787e50007de09f0067b46ba09690db1edc86ca4819740dd79fd4c7b447ed"
+    },
+    {
+      "name": "AuthStatusCapabilities",
+      "references": [],
+      "shape": "9f3ccfbb2eedc1d4a632d1ecd42b176af64841f59238439c7ddea880183a0208"
+    },
+    {
+      "name": "AuthStatusRequest",
+      "references": [],
+      "shape": "192d71f844c9e54c2f00b13080553944a882e4450b8030dfdf383810f0a912b1"
+    },
+    {
+      "name": "AuthStatusResponse",
+      "references": [
+        "AuthAccount",
+        "AuthState"
+      ],
+      "shape": "90c3cf798f80ab50ffe7c415cda8903f39cd39a7ef96bbe952c46a47034db310"
+    },
+    {
+      "name": "AuthStatusUpdateNotification",
+      "references": [
+        "AuthAccount",
+        "AuthState"
+      ],
+      "shape": "a67ce0dd85b9bb70fcff53d49e23ad1169c00d3c7ef095e9daaf51084e2d9bdf"
+    },
+    {
+      "name": "AvailableCommand",
+      "references": [
+        "Command",
+        "Skill"
+      ],
+      "shape": "f21d4e15c0d83ed048d554eaca8dcb6860d82f810b8c1093b59d65775e50a177"
+    },
+    {
+      "name": "AvailableCommandInput",
+      "references": [
+        "TextCommandInput"
+      ],
+      "shape": "3c584867dcdd10790cee207c7b59ceb9304b0b328deb8770d5b396737686c65b"
+    },
+    {
+      "name": "AvailableCommandsUpdate",
+      "references": [
+        "AvailableCommand"
+      ],
+      "shape": "1327432704b43fa1bc047a407a736faf604accb039717d1a166f5d77bc47c271"
+    },
+    {
+      "name": "BackgroundSubagent",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "783ab7016634e577c5e07fa6e659227189df8d69d7819de76013dc58e6cef6a1"
+    },
+    {
+      "name": "BackgroundTerminal",
+      "references": [
+        "TerminalId"
+      ],
+      "shape": "3e7244c6795878d533849ab0a356e4e98c7bc864d9e2de3eb73969d127b86652"
+    },
+    {
+      "name": "BackgroundToolCall",
+      "references": [
+        "ToolCallId"
+      ],
+      "shape": "c9c5e75280831581ede5c48490bc2548ea298831f35c35d83e0f832dd78e6eb7"
+    },
+    {
+      "name": "BackgroundWork",
+      "references": [
+        "BackgroundSubagent",
+        "BackgroundTerminal",
+        "BackgroundToolCall"
+      ],
+      "shape": "5d7c415384b08f9c7097d5d600a428c8862ba6741a80532c7633f22fe924c129"
+    },
+    {
+      "name": "BlobResourceContents",
+      "references": [
+        "MediaType"
+      ],
+      "shape": "cc8c15595f32a65ed66ef297cf610d1903103ea2a336e88e66782057d4decd1c"
+    },
+    {
+      "name": "BooleanPropertySchema",
+      "references": [],
+      "shape": "b4c7a36185b3122205c1466d8974b391cfbc1a54eb613ea95e496fcc4e9d9c83"
+    },
+    {
+      "name": "CancelRequestNotification",
+      "references": [
+        "RequestId"
+      ],
+      "shape": "d5c18f85f47f3e2decfab878da9fc4fe806a294c44dd1a79455c64ef139c3fa1"
+    },
+    {
+      "name": "CancelSessionNotification",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "d5a7395a4ea11c75fa5c51437342028a6456824a2dfddbcec1ad1abd719393c7"
+    },
+    {
+      "name": "CancelTerminalRequest",
+      "references": [
+        "SessionId",
+        "TerminalId"
+      ],
+      "shape": "667b4dbc9b51edb47be41ac28cd232661a31787143d4e1f777488a655efa01e4"
+    },
+    {
+      "name": "CancelTerminalResponse",
+      "references": [],
+      "shape": "568a155c359668ffd650e64f455a0c4cdff72fb24c60e23b695b35266eef7b7a"
+    },
+    {
+      "name": "CancelToolCallRequest",
+      "references": [
+        "SessionId",
+        "ToolCallId"
+      ],
+      "shape": "0f7f7c6827fdadb04c6630a97f4f244faf33e15c9057f6860e7684b90680291d"
+    },
+    {
+      "name": "CancelToolCallResponse",
+      "references": [],
+      "shape": "977c3fdcf678bde00e39b3887c240d03241e235417a1185a7451c7e2ce2b98a7"
+    },
+    {
+      "name": "CancelledPermissionOutcome",
+      "references": [],
+      "shape": "c8f656c1ab65bba33300e9db0fa7faac10413aaf8a73fb3a2ac9f5153177c777"
+    },
+    {
+      "name": "ClientAuthCapabilities",
+      "references": [
+        "TerminalAuthCapabilities"
+      ],
+      "shape": "1c4686df9155c09e5503d170ab2de4d5c9c12f0df702d8d7b831cbafe1476db2"
+    },
+    {
+      "name": "ClientCapabilities",
+      "references": [
+        "ClientAuthCapabilities",
+        "ClientSessionCapabilities",
+        "ElicitationCapabilities"
+      ],
+      "shape": "b400d01d8b190969bfd9371d2241fa8e45307b4a8f154385818f4f8da07d65c9"
+    },
+    {
+      "name": "ClientNotification",
+      "references": [
+        "CancelSessionNotification",
+        "ExtNotification",
+        "MessageMcpNotification"
+      ],
+      "shape": "0172c3ab0b9dbf602e9b8d4129f82ebab00b30f93ae452c6e71268d6f0cb70bf"
+    },
+    {
+      "name": "ClientRequest",
+      "references": [
+        "ArchiveSessionRequest",
+        "AuthStatusRequest",
+        "CancelTerminalRequest",
+        "CancelToolCallRequest",
+        "CloseSessionRequest",
+        "DeleteSessionRequest",
+        "DisableProviderRequest",
+        "ExtRequest",
+        "ForkSessionRequest",
+        "InitializeRequest",
+        "ListProvidersRequest",
+        "ListSessionsRequest",
+        "LoginAuthRequest",
+        "LogoutAuthRequest",
+        "NewSessionRequest",
+        "PromptRequest",
+        "RequestId",
+        "ResumeSessionRequest",
+        "SessionOptionsRequest",
+        "SessionStatusRequest",
+        "SetProviderRequest",
+        "SetSessionConfigOptionRequest",
+        "SetSessionTitleRequest",
+        "UnarchiveSessionRequest"
+      ],
+      "shape": "2a83dba61da0af3a62d2b748d795a25e3ef1b0129dfa532f0530e8a061108275"
+    },
+    {
+      "name": "ClientResponse",
+      "references": [
+        "CreateElicitationResponse",
+        "Error",
+        "ExtResponse",
+        "MessageMcpResponse",
+        "RequestId",
+        "RequestPermissionResponse"
+      ],
+      "shape": "04e8a26aadc40c729ff9d664e92f985ceb6372c0b876cc369eb3426407eea9e2"
+    },
+    {
+      "name": "ClientSessionCapabilities",
+      "references": [
+        "CommandsCapabilities",
+        "PromptSuggestionsCapabilities"
+      ],
+      "shape": "aba9a8a5531ba8dac4f2b8ff974045092e21feaec3ddcf237b04bb2c7fa14af0"
+    },
+    {
+      "name": "CloseSessionRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "9cf67647ba3e845c2b27843c6f05559c27156633731e86854dcfdefb6dcb77ea"
+    },
+    {
+      "name": "CloseSessionResponse",
+      "references": [],
+      "shape": "9a1f3c4572525b960b7048eb3e589924725f967ad9327c6f74fefe588208ae00"
+    },
+    {
+      "name": "Command",
+      "references": [
+        "AvailableCommandInput"
+      ],
+      "shape": "5093349a69b165e4ae3060b1559d89542602818541626b4109509357fae82c6a"
+    },
+    {
+      "name": "CommandPermissionSubject",
+      "references": [
+        "AbsolutePath",
+        "TerminalId",
+        "ToolCallId"
+      ],
+      "shape": "633a2bbf29543c121bf75a820f2a5e77875f778a99aa58f22306451b0ee1919c"
+    },
+    {
+      "name": "CommandsCapabilities",
+      "references": [
+        "CommandsSkillCapabilities"
+      ],
+      "shape": "7dc363b407752efe4fc485a5c6fa74fbe4f32856221fec3b313b0b2af145cb23"
+    },
+    {
+      "name": "CommandsSkillCapabilities",
+      "references": [],
+      "shape": "38a87d6c59b4bf299e9ba9d12cf2b71e35ff9d54bfb6748100b4cbeb89cab9de"
+    },
+    {
+      "name": "CompactionId",
+      "references": [],
+      "shape": "7463b61d4418e3d94678941630cf864ffb83bbea760223374f97eed611dab29a"
+    },
+    {
+      "name": "CompactionStatus",
+      "references": [],
+      "shape": "226b4b1e7c5f4964a943ee93e485609eb6f757090566cfe432ddb229b1690ddf"
+    },
+    {
+      "name": "CompactionSummaryChunk",
+      "references": [
+        "CompactionId",
+        "ContentBlock"
+      ],
+      "shape": "f465208d9d1bf453e320ae6b1254ccc2f51791e5085ab7309a8f87588f2f2e29"
+    },
+    {
+      "name": "CompactionUpdate",
+      "references": [
+        "CompactionId",
+        "CompactionStatus",
+        "ContentBlock"
+      ],
+      "shape": "0c4f9d14241f44e256507059dbb7b9e755ed321c33a9c498a040bff9b0353f36"
+    },
+    {
+      "name": "CompleteElicitationNotification",
+      "references": [
+        "ElicitationId"
+      ],
+      "shape": "8c0fa62d4924792467ac33c7d246813e814186b24c55e7608850f00245e3d2da"
+    },
+    {
+      "name": "ConfigOptionUpdate",
+      "references": [
+        "SessionConfigOption"
+      ],
+      "shape": "2525467052179b1111acc947e08417b0a008663a9328a17d3ebdbff05f7f0e92"
+    },
+    {
+      "name": "Content",
+      "references": [
+        "ContentBlock"
+      ],
+      "shape": "247565d099bde985fb7c1c673f726631d533ce0425116920a93937de3b275664"
+    },
+    {
+      "name": "ContentBlock",
+      "references": [
+        "AudioContent",
+        "EmbeddedResource",
+        "ImageContent",
+        "ResourceLink",
+        "SkillReference",
+        "TextContent"
+      ],
+      "shape": "488bdf61a9e1e4581fe973dca76ef7caa94b2e5ca35597093d4a02d35955bd02"
+    },
+    {
+      "name": "ContentChunk",
+      "references": [
+        "ContentBlock",
+        "MessageId"
+      ],
+      "shape": "496fa703877962e1b9e2e215398ac07e89d7f0384e1c8ddd0aa3160b444a5fd8"
+    },
+    {
+      "name": "Cost",
+      "references": [],
+      "shape": "554769fb4c2822fdf97a3670497f7f82233bb21162021e64c67b4138ff69d3df"
+    },
+    {
+      "name": "CreateElicitationRequest",
+      "references": [
+        "ElicitationFormMode",
+        "ElicitationRequestScope",
+        "ElicitationSessionScope",
+        "ElicitationUrlMode"
+      ],
+      "shape": "05e3ffda04bb0255a3d7c6b988a3a876fe1062a8e3a73162faa6d83df3496911"
+    },
+    {
+      "name": "CreateElicitationResponse",
+      "references": [
+        "ElicitationAcceptAction"
+      ],
+      "shape": "be730727928462222cbd1b54177f7f240088d8c083e543625a9a55ad590edce7"
+    },
+    {
+      "name": "CursorAnchor",
+      "references": [
+        "CursorCompactionAnchor",
+        "CursorMessageAnchor",
+        "CursorToolCallAnchor"
+      ],
+      "shape": "0dd34f5307d0b228b51e4d2e8d0fb84155bf6f4726f65f6f8d73b0c6d390946b"
+    },
+    {
+      "name": "CursorAnchorPosition",
+      "references": [],
+      "shape": "14ce0929a90cbdf5f6cac6c32aef873d71c0ae149ced3d4f3c3f07e61d2b5776"
+    },
+    {
+      "name": "CursorCapabilities",
+      "references": [
+        "CursorForkCapabilities"
+      ],
+      "shape": "04dc199df7588ba5320fcdd2bf488f51894fb909f9259c1b1dcb90f7709fa162"
+    },
+    {
+      "name": "CursorCompactionAnchor",
+      "references": [
+        "CompactionId",
+        "CursorAnchorPosition"
+      ],
+      "shape": "a3aa2a5c8eab7618eef3e1d2b844824ad6ab8add1f4e0856415b54ceea8cf09e"
+    },
+    {
+      "name": "CursorForkCapabilities",
+      "references": [],
+      "shape": "f59f3223af1782460ffebd341db695b74ff6c70d8b18955c5b8b2aa3a921aa73"
+    },
+    {
+      "name": "CursorId",
+      "references": [],
+      "shape": "103c139dbf422948e664b97fe160f067e927b98128dca7bb98b0b8e9d56d91d2"
+    },
+    {
+      "name": "CursorMessageAnchor",
+      "references": [
+        "CursorAnchorPosition",
+        "MessageId"
+      ],
+      "shape": "d512cefb8ac661a646356ac7baf5402cbbca48345b7f00a74f7a44bfbd722729"
+    },
+    {
+      "name": "CursorToolCallAnchor",
+      "references": [
+        "CursorAnchorPosition",
+        "ToolCallId"
+      ],
+      "shape": "1195b33bef0a98e7bb657aefad1ae1f4c4990ebae0ab453c39b9d0b37d98f32f"
+    },
+    {
+      "name": "CursorUpdate",
+      "references": [
+        "CursorAnchor",
+        "CursorCapabilities",
+        "CursorId"
+      ],
+      "shape": "6d5d1f470de54527e7819b7c5e2a78f7e4766d5cd6b64ee98fa2a057795cef96"
+    },
+    {
+      "name": "DeleteSessionRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "78d376008be79e2869728f19c25f69f7f6336625c3a2cbe971df51a904ca1e9f"
+    },
+    {
+      "name": "DeleteSessionResponse",
+      "references": [],
+      "shape": "163ff28988b051b528f0d1a5ed388c19aeb8afa1067164536f62e8c319e42538"
+    },
+    {
+      "name": "Diff",
+      "references": [
+        "DiffChange",
+        "DiffPatch"
+      ],
+      "shape": "0067e17e01973d9571313e9d1d8767fb0b8c2f0efec8bc7d93367e7fd49a65bc"
+    },
+    {
+      "name": "DiffChange",
+      "references": [
+        "DiffFileType",
+        "DiffPathChange",
+        "DiffPathPairChange",
+        "MediaType"
+      ],
+      "shape": "45f15fe8dcada6b3f19a612f4735190018ec0a3e6788f693c320a7e228d42a7a"
+    },
+    {
+      "name": "DiffFileType",
+      "references": [],
+      "shape": "1cfd05978f33e3c61f688959e8a18daafa5cd4e43903256f0c4d7ea8facd57ea"
+    },
+    {
+      "name": "DiffPatch",
+      "references": [
+        "DiffPatchFormat"
+      ],
+      "shape": "f81e0238d64a5b68f5dc072628be48d5067abb0d3ccbc42f10353e4b3b4a1688"
+    },
+    {
+      "name": "DiffPatchFormat",
+      "references": [],
+      "shape": "32439e047d62235eea75a1a87a08e891e537e4340674243fd69181ca155f2d5a"
+    },
+    {
+      "name": "DiffPathChange",
+      "references": [
+        "AbsolutePath"
+      ],
+      "shape": "6a36d7b3d9fbbec6bcac19f35ee16067fc75ca6273a348ec84fc31f5c859d499"
+    },
+    {
+      "name": "DiffPathPairChange",
+      "references": [
+        "AbsolutePath"
+      ],
+      "shape": "6a73617a7caf93be7ff321afdc44ad3452eeca33d9c42822e1560feacbcaa508"
+    },
+    {
+      "name": "DisableProviderRequest",
+      "references": [
+        "ProviderId"
+      ],
+      "shape": "46ec1940909640c9347789fa474106db4d8bd5714391cc727610698dae0a0f75"
+    },
+    {
+      "name": "DisableProviderResponse",
+      "references": [],
+      "shape": "a9cc087c365c30413df0626d92400c062dc19f553e92fea0d311bbc84163d83f"
+    },
+    {
+      "name": "ElicitationAcceptAction",
+      "references": [
+        "ElicitationContentValue"
+      ],
+      "shape": "9b7095c23734337a12db4c2992a62a066e5311e19385d4cd7ff7f2eb9bf32e12"
+    },
+    {
+      "name": "ElicitationCapabilities",
+      "references": [
+        "ElicitationFormCapabilities",
+        "ElicitationUrlCapabilities"
+      ],
+      "shape": "6292efbc43b053c62019c3263ee821ece03cb68fc5c27fdf40b73132ae217625"
+    },
+    {
+      "name": "ElicitationContentValue",
+      "references": [],
+      "shape": "994ee3e1a1aacd46f105df807d071d9457fa498de0b7452027f55b271b61c2e1"
+    },
+    {
+      "name": "ElicitationFormCapabilities",
+      "references": [],
+      "shape": "6b26d6462374c27dc32cd3cb99910fb52648760cf6a0ea78965475d4261c5009"
+    },
+    {
+      "name": "ElicitationFormMode",
+      "references": [
+        "ElicitationRequestScope",
+        "ElicitationSchema",
+        "ElicitationSessionScope"
+      ],
+      "shape": "133f7862b5fa188300bb905bfad0dc691c2077e91f2a73fa0103fe18eb27cbc0"
+    },
+    {
+      "name": "ElicitationId",
+      "references": [],
+      "shape": "5fc55b49ac6ede97de90580df7c496a9d7bc6836012e99225185842cb0a117fd"
+    },
+    {
+      "name": "ElicitationPropertySchema",
+      "references": [
+        "BooleanPropertySchema",
+        "IntegerPropertySchema",
+        "MultiSelectPropertySchema",
+        "NumberPropertySchema",
+        "StringPropertySchema"
+      ],
+      "shape": "5cc2a0d5d53e38deac23ba23ba17e22a63ef7b7ba5f62f165469d807df7d2e30"
+    },
+    {
+      "name": "ElicitationRequestScope",
+      "references": [
+        "RequestId"
+      ],
+      "shape": "9ed4c4efb8a7372dd7ba13b99239f4cfe740baeb9db7decbcb420051f14866f1"
+    },
+    {
+      "name": "ElicitationSchema",
+      "references": [
+        "ElicitationPropertySchema",
+        "ElicitationSchemaType"
+      ],
+      "shape": "1d11390fae8a72774859aca5525eeb67990eea76357f418b912fe5587c812e57"
+    },
+    {
+      "name": "ElicitationSchemaType",
+      "references": [],
+      "shape": "a7e1ea750be394ab29e8004027f00adc2e3bb1a9aae827c2e666dc64ad13b305"
+    },
+    {
+      "name": "ElicitationSessionScope",
+      "references": [
+        "SessionId",
+        "ToolCallId"
+      ],
+      "shape": "e7546a3e4578b425978792bc4c42940129876cbc9a59b40cc1b98014089f651f"
+    },
+    {
+      "name": "ElicitationUrlCapabilities",
+      "references": [],
+      "shape": "5559199ace966e423012b1cc7cfbc637d62261f434e1e5a48bab539340d12a64"
+    },
+    {
+      "name": "ElicitationUrlMode",
+      "references": [
+        "ElicitationId",
+        "ElicitationRequestScope",
+        "ElicitationSessionScope"
+      ],
+      "shape": "ac35d9b97ce1c1d7bd357e5618870a80ab85baa884df8c1bdf1f01de02576268"
+    },
+    {
+      "name": "EmbeddedResource",
+      "references": [
+        "Annotations",
+        "EmbeddedResourceResource"
+      ],
+      "shape": "44ef166840f4beba63b48b9c62f34c48ce85e853dce6a7292bcc353457c02f16"
+    },
+    {
+      "name": "EmbeddedResourceResource",
+      "references": [
+        "BlobResourceContents",
+        "TextResourceContents"
+      ],
+      "shape": "17c5382f5c00ad60dea037aa201bca78638331cf39a2734d02cef68b8cc38f46"
+    },
+    {
+      "name": "EnumOption",
+      "references": [],
+      "shape": "e5f9309005bd5348080e647b67bc32dfd86f28bfbd86402d61d73ce0e6989897"
+    },
+    {
+      "name": "EnvVariable",
+      "references": [],
+      "shape": "58cf46bf1d439ac05bdb48034c66c6f285439f755e8017dc8718e1dadd995488"
+    },
+    {
+      "name": "Error",
+      "references": [
+        "ErrorCode",
+        "ErrorData",
+        "UnsupportedProtocolVersionErrorData"
+      ],
+      "shape": "2000d0b4486ffad229de100787b41c0897958936b645fcf196a43a67e3badc73"
+    },
+    {
+      "name": "ErrorCode",
+      "references": [],
+      "shape": "bbab1a9907c8cc1cbc58dd5e310348155f4b6d15bb4ee4963790bffefa908bc9"
+    },
+    {
+      "name": "ErrorData",
+      "references": [
+        "SessionNotFoundErrorData",
+        "UnsupportedProtocolVersionErrorData"
+      ],
+      "shape": "cd86891aed01be0ce29f93d24e781a7c96eca792954a222cfdc82179ea97e01a"
+    },
+    {
+      "name": "ErrorStopReason",
+      "references": [
+        "Error"
+      ],
+      "shape": "69c74067f5a78afb9dce5abf2ab26bfcd04053aa5f04502c49e884159549d8b2"
+    },
+    {
+      "name": "ExtNotification",
+      "references": [],
+      "shape": "e2a9da0a962c8ede54288ec8d324d9dc8c4e27130a590bb09255ba73e5026e0e"
+    },
+    {
+      "name": "ExtRequest",
+      "references": [],
+      "shape": "64f686b0c9aa5348eb94ea8ab226e363ed3ec06afc42987e61845f442cbfb498"
+    },
+    {
+      "name": "ExtResponse",
+      "references": [],
+      "shape": "d01a9af414aa19572a8d684f68124c33324a9a134ad27252faae6752f0582c49"
+    },
+    {
+      "name": "ForkSessionRequest",
+      "references": [
+        "AbsolutePath",
+        "CursorId",
+        "InitialSessionConfigOption",
+        "McpServer",
+        "SessionId",
+        "SystemPrompt"
+      ],
+      "shape": "a7049b62cf1b9fad46d509924a74fdd80b41c2852224aa317d1d096a0c84731d"
+    },
+    {
+      "name": "ForkSessionResponse",
+      "references": [
+        "AvailableCommand",
+        "SessionConfigOption",
+        "SessionId"
+      ],
+      "shape": "3d018a197d687aa55d44e7148492179831ff164e141f999dcd75fba0e6c25675"
+    },
+    {
+      "name": "HttpHeader",
+      "references": [],
+      "shape": "363e95a581ca62eb672ea20508ad979e752b30aa16d78f3109cd63722e1729e6"
+    },
+    {
+      "name": "Icon",
+      "references": [
+        "IconTheme",
+        "MediaType"
+      ],
+      "shape": "830ec8246227f887bce996f08ea0c7adf82cda413d891845dd051d5c8575eaf5"
+    },
+    {
+      "name": "IconTheme",
+      "references": [],
+      "shape": "46349029b434285658a3d75b7d7484af16b301da38a9e40998f6ad00707dd537"
+    },
+    {
+      "name": "IdempotencyKey",
+      "references": [],
+      "shape": "447f35a4d63900783746a057f235c44f8e69175387bb0b0e0e686d8ad63d01ec"
+    },
+    {
+      "name": "IdleStateUpdate",
+      "references": [
+        "BackgroundWork",
+        "ErrorStopReason",
+        "Usage"
+      ],
+      "shape": "e8f47883ac199555eef4ed2d9664c9db95d3f8a4e7e507d790c98ffdb2a4fa5e"
+    },
+    {
+      "name": "ImageContent",
+      "references": [
+        "Annotations",
+        "MediaType"
+      ],
+      "shape": "ee7ab30992dfdd02e2e0c38cc3eb8469e19244d7f28b6a726659effd51002452"
+    },
+    {
+      "name": "Implementation",
+      "references": [],
+      "shape": "7c40821a514755a8e48c881b902a4a3710ffb34622b1403eeb3cef2ae460ae4a"
+    },
+    {
+      "name": "InitialSessionConfigOption",
+      "references": [
+        "SessionConfigId",
+        "SessionConfigValueId"
+      ],
+      "shape": "5f05107a5b4502eb87632786179d30305ec62c19f6d0708dbabb0e02f8059628"
+    },
+    {
+      "name": "InitializeProxyRequest",
+      "references": [
+        "InitializeRequest"
+      ],
+      "shape": "354ae9c9b5138eca23347ef3b2944e21d77461cf36b9fab6d659308ac69296d9"
+    },
+    {
+      "name": "InitializeProxyResponse",
+      "references": [
+        "InitializeResponse"
+      ],
+      "shape": "77e167c25747b5a2216c282b439250d9baa36723f570856bbe9de0e8dcc515d3"
+    },
+    {
+      "name": "InitializeRequest",
+      "references": [
+        "ClientCapabilities",
+        "Implementation",
+        "ProtocolVersion"
+      ],
+      "shape": "533674893a8d64abdc2b950576433529208dfd66542021b8baa7d794cfbd4c73"
+    },
+    {
+      "name": "InitializeResponse",
+      "references": [
+        "AgentCapabilities",
+        "AuthMethod",
+        "Implementation",
+        "ProtocolVersion"
+      ],
+      "shape": "0a3edb98a0de4a60bf0355b53b0eec907208e437867745f11f5a3af1699da0e5"
+    },
+    {
+      "name": "IntegerPropertySchema",
+      "references": [],
+      "shape": "9ff6ef78f9d1b2226ea84338173f8aa87d4b7e0a4d2b5382d5ea6e6f62452664"
+    },
+    {
+      "name": "ListProvidersRequest",
+      "references": [],
+      "shape": "9b49ecb1eae4e3cc86e54e76809635b3719c729e2535b924fa7d1c74cba22c3c"
+    },
+    {
+      "name": "ListProvidersResponse",
+      "references": [
+        "ProviderInfo"
+      ],
+      "shape": "ae42ea559fc7a1ff89dd3de114a40922cb8499c414de41d34e2f5516405dee68"
+    },
+    {
+      "name": "ListSessionsRequest",
+      "references": [
+        "AbsolutePath",
+        "SessionArchiveFilter",
+        "SessionListCursor"
+      ],
+      "shape": "0828c1fda3a59f20bb9e9377c4de151dce719f40087c0f8b22d9a6b2e5404586"
+    },
+    {
+      "name": "ListSessionsResponse",
+      "references": [
+        "SessionInfo",
+        "SessionListCursor"
+      ],
+      "shape": "144a312b3f2836f764d00d2d8073b407bf3f608d534043702cac206c0a9f4f1c"
+    },
+    {
+      "name": "LlmProtocol",
+      "references": [],
+      "shape": "e48ea56c1c92584ca62c442356c0411cafbea1c4dddb9b0bb7dafea4a5cd6a84"
+    },
+    {
+      "name": "LoginAuthRequest",
+      "references": [
+        "AuthMethodId"
+      ],
+      "shape": "cb3dcfa2ea4c8fa05d7ac8cf6b7a5da7a96cd9e1ceefab3ea3966893a388140c"
+    },
+    {
+      "name": "LoginAuthResponse",
+      "references": [],
+      "shape": "bd63b7669e075d29e1db4eada38e4318b80f7675f2f35ed8908dc57ee3ce4ebd"
+    },
+    {
+      "name": "LogoutAuthRequest",
+      "references": [],
+      "shape": "fa841bf41a7a640ca091b2ea5ea956e2985c26c8d2ccffbedde6dad16387cd51"
+    },
+    {
+      "name": "LogoutAuthResponse",
+      "references": [],
+      "shape": "c6dd0fe3a9fb8ed56e6653131fbe0a8a176c33f57e9318258b832bb4172bf607"
+    },
+    {
+      "name": "McpAcpCapabilities",
+      "references": [],
+      "shape": "6da2d05aed79ae8d896f522b9985d97d5bc8aa007f4723456dce0dcfce60f41c"
+    },
+    {
+      "name": "McpCapabilities",
+      "references": [
+        "McpAcpCapabilities",
+        "McpHttpCapabilities",
+        "McpStdioCapabilities"
+      ],
+      "shape": "b99d0284e701a8aa1c08a69ed65e65940935a1dd7613ea73177c44b6f15cbedb"
+    },
+    {
+      "name": "McpError",
+      "references": [],
+      "shape": "1f9f7cf7a3c5e7320333a5f8e51a02bdf1a7177fe0e894c95dcb7821e9195fb5"
+    },
+    {
+      "name": "McpHttpCapabilities",
+      "references": [],
+      "shape": "afe6073e755494432ae85b87626c14d43e2da649e5275c0a2d7ce2c2fa4facf7"
+    },
+    {
+      "name": "McpRequestId",
+      "references": [],
+      "shape": "72290f1404b854e81df41ac70878e01ae8baff9a35448370ae788dfbeaee2044"
+    },
+    {
+      "name": "McpServer",
+      "references": [
+        "McpServerAcp",
+        "McpServerHttp",
+        "McpServerStdio"
+      ],
+      "shape": "04ae6404d81ce829a952dae7ad01fd584cfe0c6e4c450c540ae4f2030d784280"
+    },
+    {
+      "name": "McpServerAcp",
+      "references": [
+        "McpServerAcpId"
+      ],
+      "shape": "9305b648234b22b2a2d43351d77d787e542bd792ca147d5b4a483a4570a48ece"
+    },
+    {
+      "name": "McpServerAcpId",
+      "references": [],
+      "shape": "ab4ead03565e2133a2f5e745c697fd280c46eff846bd708c150aa956a49eae69"
+    },
+    {
+      "name": "McpServerHttp",
+      "references": [
+        "HttpHeader"
+      ],
+      "shape": "2f3ebc6d5cc9de91b0c0c71e9d46902097211799c25fc6aa1b8baca3d215b9b2"
+    },
+    {
+      "name": "McpServerStdio",
+      "references": [
+        "AbsolutePath",
+        "EnvVariable"
+      ],
+      "shape": "c556f085c025d2253dafaed1b1078635da51f3a84d854f4e16f2b145c3db9270"
+    },
+    {
+      "name": "McpStdioCapabilities",
+      "references": [],
+      "shape": "c1e6a8c3fa1191ddcfd4dd9442a8181b94097f80f9498718b87ba894e1d29670"
+    },
+    {
+      "name": "MediaType",
+      "references": [],
+      "shape": "80b610f44cd1e5ba9c9fd4864b6303ca0db44899f427b346fd1a11d822c78369"
+    },
+    {
+      "name": "MessageId",
+      "references": [],
+      "shape": "75caac625cb2ed2865b52dd94ea67b2a09b0391876c2713478148a1f5bb46121"
+    },
+    {
+      "name": "MessageMcpNotification",
+      "references": [
+        "McpRequestId",
+        "McpServerAcpId"
+      ],
+      "shape": "b199cf04de080259564eb74ccfd555a1023a4f69e0f3c008b8e22b11b1d44b13"
+    },
+    {
+      "name": "MessageMcpRequest",
+      "references": [
+        "McpRequestId",
+        "McpServerAcpId",
+        "SessionId",
+        "ToolCallId"
+      ],
+      "shape": "979ff33ba5034052acc24f06132b82b4954f3387f60d533cb24d5fb0b4b01a01"
+    },
+    {
+      "name": "MessageMcpResponse",
+      "references": [
+        "McpError"
+      ],
+      "shape": "91d3fc85c48f8e5e9cabc85b0b2259bf19bce5ca020cc4db5679c438b229ce26"
+    },
+    {
+      "name": "MultiSelectItems",
+      "references": [
+        "StringMultiSelectItems",
+        "TitledMultiSelectItems"
+      ],
+      "shape": "41630e9d5f90501298cf118cc3126a0b4f5cc73489678421028288e6ad1ee407"
+    },
+    {
+      "name": "MultiSelectPropertySchema",
+      "references": [
+        "MultiSelectItems"
+      ],
+      "shape": "718b323c115d3d86fe0b879a3740d957bc5c2fd0ccf2ce3726bad57a8bd8ecf8"
+    },
+    {
+      "name": "NewSessionRequest",
+      "references": [
+        "AbsolutePath",
+        "InitialSessionConfigOption",
+        "McpServer",
+        "SystemPrompt"
+      ],
+      "shape": "3904ebf6166d748c70a6b53a1147433e197373a1e0aa9dcaa80dd7bbcd679f0f"
+    },
+    {
+      "name": "NewSessionResponse",
+      "references": [
+        "AvailableCommand",
+        "SessionConfigOption",
+        "SessionId"
+      ],
+      "shape": "059cd78ef26ea552d0a9398161624daa7f5d3536eb15b2d0b5c7b039e304997d"
+    },
+    {
+      "name": "Notice",
+      "references": [
+        "NoticeSeverity"
+      ],
+      "shape": "cde276b2689939c938db8249d81551d4e952d65769c44b20fd298591151d1c56"
+    },
+    {
+      "name": "NoticeSeverity",
+      "references": [],
+      "shape": "f6cb30f286dfc96155552c396bb8bbef81401a1b2a18269fedd1efec00421d05"
+    },
+    {
+      "name": "NumberPropertySchema",
+      "references": [],
+      "shape": "234e54c10a6b1f82e33055516fdc7a3c200e79599e331bcb671b7951470ce0e5"
+    },
+    {
+      "name": "PermissionOption",
+      "references": [
+        "PermissionOptionId",
+        "PermissionOptionKind"
+      ],
+      "shape": "9622e8b8558bf24cacdd9d621dc48ad0c1301f536298f570ec7ddd88062b4d94"
+    },
+    {
+      "name": "PermissionOptionId",
+      "references": [],
+      "shape": "946ce28a386a98f6c47b55bf28874c7e918b4a255615c49afc31e84cd40637a7"
+    },
+    {
+      "name": "PermissionOptionKind",
+      "references": [],
+      "shape": "7eee64d30d25cb2903e203713a6221a5f7b6b074394a4f7d955fa891f5bcc400"
+    },
+    {
+      "name": "PlanEntry",
+      "references": [
+        "PlanEntryPriority",
+        "PlanEntryStatus"
+      ],
+      "shape": "451f2c3f893739e2dc4df5f8c8c480323d2dc34087f4081924d98170b2ca0871"
+    },
+    {
+      "name": "PlanEntryPriority",
+      "references": [],
+      "shape": "75743fbc886a8dad03999ce66114edd8c0d48e1a83ec2f05ea5d7ba4adbeda27"
+    },
+    {
+      "name": "PlanEntryStatus",
+      "references": [],
+      "shape": "1f2637e5e2f2e501c38a88e46bb8e7a930d521ec172aa8b95ece0ae502a178a7"
+    },
+    {
+      "name": "PlanId",
+      "references": [],
+      "shape": "548e61ed3e5efc9020377e140c42feda9570d48072f83cfe48aba0c85ec38062"
+    },
+    {
+      "name": "PlanItems",
+      "references": [
+        "PlanEntry",
+        "PlanId"
+      ],
+      "shape": "88503f3da2a1d9d3d6689369584835f9ebb253a709df2a56af305b88e50168c9"
+    },
+    {
+      "name": "PlanMarkdown",
+      "references": [
+        "AbsolutePath",
+        "PlanId"
+      ],
+      "shape": "9fef38ab20cb9c66e24f3ef523fbd71c9d80a84e9316cb5c6315fdb5b6dc9b89"
+    },
+    {
+      "name": "PlanRemoved",
+      "references": [
+        "PlanId"
+      ],
+      "shape": "811e0168882742af8412d62fefe753df7878e653160d10322ca974fa641b706c"
+    },
+    {
+      "name": "PlanUpdate",
+      "references": [
+        "PlanUpdateContent"
+      ],
+      "shape": "e4a251534a1e00e9068713887839a9d52150a2827a28d537be17b2c2f752e2f1"
+    },
+    {
+      "name": "PlanUpdateContent",
+      "references": [
+        "PlanId",
+        "PlanItems",
+        "PlanMarkdown"
+      ],
+      "shape": "eb3b21ad819b65c31d7d7c9682a630c9234aef0f175b0e95c8c9db2b89b472d0"
+    },
+    {
+      "name": "PromptAudioCapabilities",
+      "references": [],
+      "shape": "15eff5570a61a77d4c3e18ef54efa8069982555bb0880d739a8906becb19b8a1"
+    },
+    {
+      "name": "PromptCapabilities",
+      "references": [
+        "PromptAudioCapabilities",
+        "PromptEmbeddedContextCapabilities",
+        "PromptImageCapabilities",
+        "PromptSkillCapabilities"
+      ],
+      "shape": "53bbf646d370875624dd32b4bcde7a5b9909c408091c90254da2048084cc4231"
+    },
+    {
+      "name": "PromptEmbeddedContextCapabilities",
+      "references": [],
+      "shape": "bceb7499e8062cff31c226bbf6f4046808224e1ea1bfcba1d4421f0358fa718f"
+    },
+    {
+      "name": "PromptImageCapabilities",
+      "references": [],
+      "shape": "77c9433e466153ab7ad2538cec47d44d35f575d7542a78a1278c101a1c28e11c"
+    },
+    {
+      "name": "PromptRequest",
+      "references": [
+        "ContentBlock",
+        "IdempotencyKey",
+        "SessionId"
+      ],
+      "shape": "fa001bc06bce53f22655fb2c043caa80910b37178aade7d8935710f04ed6f2d1"
+    },
+    {
+      "name": "PromptResponse",
+      "references": [
+        "MessageId"
+      ],
+      "shape": "bf5b841826ace99160c19bb890dc523e53a805ec4499da5c9c878cd2cd3e85a2"
+    },
+    {
+      "name": "PromptSkillCapabilities",
+      "references": [
+        "PromptSkillInlineCapabilities"
+      ],
+      "shape": "8cd39f652dfad7cd4061c78189f533a14f9c6d7fd1e025aa88321245181fc321"
+    },
+    {
+      "name": "PromptSkillInlineCapabilities",
+      "references": [],
+      "shape": "6a7bf3c3242d8c5073c4032409111b7ad23484e3ddfaab57fe322eec86485eeb"
+    },
+    {
+      "name": "PromptSuggestion",
+      "references": [
+        "ContentBlock"
+      ],
+      "shape": "1d74decfaa6f2edba12be1f5111ca300da7c65d0f8e88bc17c28419e915e5c97"
+    },
+    {
+      "name": "PromptSuggestionsAudioCapabilities",
+      "references": [],
+      "shape": "ad99d2dc43c7a9b46bd6cecec111debfc4845216757eaaf18220813d57a289cb"
+    },
+    {
+      "name": "PromptSuggestionsCapabilities",
+      "references": [
+        "PromptSuggestionsAudioCapabilities",
+        "PromptSuggestionsEmbeddedContextCapabilities",
+        "PromptSuggestionsImageCapabilities"
+      ],
+      "shape": "5eea9d7facae4932d8955eab6dd7d535a74f2b8abdc046259bf3c0c3f8781e46"
+    },
+    {
+      "name": "PromptSuggestionsEmbeddedContextCapabilities",
+      "references": [],
+      "shape": "2ae5e716e6c58c514ff3bc826a37e6b5bf408621d0f2a09b6cbc50a1a32cb4b2"
+    },
+    {
+      "name": "PromptSuggestionsImageCapabilities",
+      "references": [],
+      "shape": "3c98e22a21fcf953da539033bc6f7cc3a879dfe3018b90a54bd391033853956b"
+    },
+    {
+      "name": "PromptSuggestionsUpdate",
+      "references": [
+        "PromptSuggestion"
+      ],
+      "shape": "4a1370c674f5801e8f7b240cfcbbb61467874105c7afe0e5b1438f7c5644ebc4"
+    },
+    {
+      "name": "ProtocolVersion",
+      "references": [],
+      "shape": "7281d37a5654e372e490b26a92b3e06ba8be15ebeabb7f9fab6cb4df2c589b61"
+    },
+    {
+      "name": "ProviderCurrentConfig",
+      "references": [
+        "LlmProtocol"
+      ],
+      "shape": "5d230bc0f22efd86655b99b67c89a754b30cce373144248f426f733c2d647f13"
+    },
+    {
+      "name": "ProviderId",
+      "references": [],
+      "shape": "6631ab69e39b3f277ff6dbe9aa27573fe11436cd3df124b6651d285eba07e8fb"
+    },
+    {
+      "name": "ProviderInfo",
+      "references": [
+        "LlmProtocol",
+        "ProviderCurrentConfig",
+        "ProviderId"
+      ],
+      "shape": "69b746a5c4692fa5e6f3f305bc782390f0a8e3d071e931fa791fbb1b0dec5dc9"
+    },
+    {
+      "name": "ProvidersCapabilities",
+      "references": [],
+      "shape": "4e429996f75c8acbe405ea8d3a167426c3859748f72d518cf9bc14a6a0dd0deb"
+    },
+    {
+      "name": "ProxyNotification",
+      "references": [
+        "ProxySuccessorNotification"
+      ],
+      "shape": "1ed3d59fc2059da514cc84f71d2849b97b43777ad2f51969d1c4df13f86a17ca"
+    },
+    {
+      "name": "ProxyRequest",
+      "references": [
+        "InitializeProxyRequest",
+        "ProxySuccessorRequest",
+        "RequestId"
+      ],
+      "shape": "bc5ceca0869aa6497185738f213b99954882e4bf0be0591bd034053423a41d08"
+    },
+    {
+      "name": "ProxyResponse",
+      "references": [
+        "Error",
+        "InitializeProxyResponse",
+        "ProxySuccessorResponse",
+        "RequestId"
+      ],
+      "shape": "b7e2353c9e3b409a721ccc8decf57f9fe497f0edfed07b62a1f366723c2a9282"
+    },
+    {
+      "name": "ProxySuccessorNotification",
+      "references": [],
+      "shape": "2e2a3d4e64e0a46882b053b17bdf8c6b26261612b46977301687accef2e6de1a"
+    },
+    {
+      "name": "ProxySuccessorRequest",
+      "references": [],
+      "shape": "0e122badfb9f6edb2cbcaf42849b83b305552affee3c9c619f86c947732c70e5"
+    },
+    {
+      "name": "ProxySuccessorResponse",
+      "references": [],
+      "shape": "dc36b12ac136b4152d0ffc0f67fa721586b3a2ec41c8751ff7acf8a8b8c22635"
+    },
+    {
+      "name": "ReplayComplete",
+      "references": [],
+      "shape": "fbe8d32bb341bd380b62d1315431d4183bf8799535e39fd5c7e1977db6cc3a0b"
+    },
+    {
+      "name": "ReplayFrom",
+      "references": [
+        "ReplayFromStart"
+      ],
+      "shape": "6828df3bd43a51f7f1021a05b888201348f16db5af303bb4913c9ef9a2f1c7f5"
+    },
+    {
+      "name": "ReplayFromStart",
+      "references": [],
+      "shape": "998e780f77ef6c6756471cf1c97cf902578eca834665f306d7febae6cf80e223"
+    },
+    {
+      "name": "RequestId",
+      "references": [],
+      "shape": "99011f9a843ea653f5b166e83da5016aae1f656a98955e18311b89dee99e5c33"
+    },
+    {
+      "name": "RequestPermissionOutcome",
+      "references": [
+        "CancelledPermissionOutcome",
+        "SelectedPermissionOutcome"
+      ],
+      "shape": "743a63f0fa100c66704d3bc1181287b97f0ea5310686572f3948300f101c8035"
+    },
+    {
+      "name": "RequestPermissionRequest",
+      "references": [
+        "PermissionOption",
+        "RequestPermissionSubject",
+        "SessionId"
+      ],
+      "shape": "0ea350cb830f171fd777fd9e4d770c1b5151e907ea797c4975a0fa2624c1556a"
+    },
+    {
+      "name": "RequestPermissionResponse",
+      "references": [
+        "RequestPermissionOutcome"
+      ],
+      "shape": "c28869db4e162753475a7d96c85725bce1795496ec76c1166eb0b2055cef6f6f"
+    },
+    {
+      "name": "RequestPermissionSubject",
+      "references": [
+        "CommandPermissionSubject",
+        "ToolCallPermissionSubject"
+      ],
+      "shape": "0a3db3f8ab32e7a513d840c085f613a212fb4df8cdd6f3c3b3c4b6065da475c3"
+    },
+    {
+      "name": "RequiresActionStateUpdate",
+      "references": [
+        "BackgroundWork"
+      ],
+      "shape": "79e088d75845ee2b1e144f049b1212f09b45279a2371a4ab93e3df28ecf75d66"
+    },
+    {
+      "name": "ResourceLink",
+      "references": [
+        "Annotations",
+        "Icon",
+        "MediaType"
+      ],
+      "shape": "dd101b1541550e138cacbe182c67503fe7bb35012d66aefaf8164d4e6fea7400"
+    },
+    {
+      "name": "ResumeSessionRequest",
+      "references": [
+        "AbsolutePath",
+        "InitialSessionConfigOption",
+        "McpServer",
+        "ReplayFrom",
+        "SessionId",
+        "SystemPrompt"
+      ],
+      "shape": "f1d469a69857e78592996d17799443dcf5fb155fb4da47aa51ef10cd1e357d92"
+    },
+    {
+      "name": "ResumeSessionResponse",
+      "references": [
+        "AvailableCommand",
+        "SessionConfigOption"
+      ],
+      "shape": "5ed4df806d9ce0f2f40b60e8ee217e72b52a7f93419144ba5e12096cca1393cb"
+    },
+    {
+      "name": "Role",
+      "references": [],
+      "shape": "c0ec8bc0384d2b3ea65eadb0e5d44336f7b9d19c87c0d87bd4377510f885ea06"
+    },
+    {
+      "name": "RunningStateUpdate",
+      "references": [
+        "BackgroundWork"
+      ],
+      "shape": "cd0787bc4dca2ced3e90f665a3c1f55ac93c9be326c35df949bfcd1929a89a57"
+    },
+    {
+      "name": "SelectedPermissionOutcome",
+      "references": [
+        "PermissionOptionId"
+      ],
+      "shape": "24521baf24d0734667a9f902ec6f3094353854613ac546dc8e9618713dfe2680"
+    },
+    {
+      "name": "SessionAdditionalDirectoriesCapabilities",
+      "references": [],
+      "shape": "4078fd7132c0d1451dc829aa44d26b95771944603ca4b6a56664aa8dc4a4e88a"
+    },
+    {
+      "name": "SessionArchiveCapabilities",
+      "references": [],
+      "shape": "1b2faec25d3c8ef82770581e004548b9cfa0365134a804f70b71864bc2227671"
+    },
+    {
+      "name": "SessionArchiveFilter",
+      "references": [],
+      "shape": "07caf4e14f7d23f31075d0691199180d22ee06ba01a1efde829124e88c809551"
+    },
+    {
+      "name": "SessionCancelCapabilities",
+      "references": [],
+      "shape": "cc32ef6665363c2a024e43914907adccba8b41bcd7565fbc11466d205252e0a1"
+    },
+    {
+      "name": "SessionCapabilities",
+      "references": [
+        "McpCapabilities",
+        "PromptCapabilities",
+        "SessionAdditionalDirectoriesCapabilities",
+        "SessionArchiveCapabilities",
+        "SessionDeleteCapabilities",
+        "SessionForkCapabilities",
+        "SessionOptionsCapabilities",
+        "SessionStatusCapabilities",
+        "SessionSystemPromptCapabilities",
+        "SessionTitleCapabilities"
+      ],
+      "shape": "780b7b1071b46307c939247d4c986ccc5a1a007916a4b5f16379450f6d267c57"
+    },
+    {
+      "name": "SessionConfigBoolean",
+      "references": [],
+      "shape": "25c2db89c82f3a8e953e50803a77fec71e289bd9c7483342a7dd3b206db2abe8"
+    },
+    {
+      "name": "SessionConfigGroupId",
+      "references": [],
+      "shape": "b96973eb7bd4c7d50da5696b85093e554a8599d2ea5cd876e50b955ee37657b1"
+    },
+    {
+      "name": "SessionConfigId",
+      "references": [],
+      "shape": "5347c9b1fd2a3ba5510f64b5238c8be63dd014b594ca17a7119efcfcb4b95214"
+    },
+    {
+      "name": "SessionConfigOption",
+      "references": [
+        "SessionConfigBoolean",
+        "SessionConfigId",
+        "SessionConfigOptionCategory",
+        "SessionConfigSelect"
+      ],
+      "shape": "0a510ad979014306254b3ffc850af1697a92ec97fefad5826c4b4fdd7e4e59bb"
+    },
+    {
+      "name": "SessionConfigOptionCategory",
+      "references": [],
+      "shape": "d84fc3123aec9483b710d5c598bf53c274faa8bf9511bf733b0fafe874ae2b1e"
+    },
+    {
+      "name": "SessionConfigSelect",
+      "references": [
+        "SessionConfigSelectOptions",
+        "SessionConfigValueId"
+      ],
+      "shape": "89a086a6d5c5f6960bdffc33bb60d268b07c7e59b4c4fcfe440c8e1dbc52c3fb"
+    },
+    {
+      "name": "SessionConfigSelectGroup",
+      "references": [
+        "SessionConfigGroupId",
+        "SessionConfigSelectOption"
+      ],
+      "shape": "fce328c5ff2eaae5583b6549ae14252a5cf0b7c3ccb220dae85b40defa174a98"
+    },
+    {
+      "name": "SessionConfigSelectOption",
+      "references": [
+        "SessionConfigValueId"
+      ],
+      "shape": "aa19e8235dbcf84dc65a4622326d32f96dfed8bbfcc51b228af4efc68ff2b60f"
+    },
+    {
+      "name": "SessionConfigSelectOptions",
+      "references": [
+        "SessionConfigSelectGroup",
+        "SessionConfigSelectOption"
+      ],
+      "shape": "978fe803af92275db360f15ec09b29e80d28405e854c4bc3bb4c7c0ce228bc35"
+    },
+    {
+      "name": "SessionConfigValueId",
+      "references": [],
+      "shape": "6e59e44dd7b219b1327207f7dccce0042f49e5eea0f499a1b76af8a7be1fea99"
+    },
+    {
+      "name": "SessionDeleteCapabilities",
+      "references": [],
+      "shape": "cc00e2959058caa68320f95a693a9afab25dac80cfa40e60f32ba0eebe8f6161"
+    },
+    {
+      "name": "SessionForkCapabilities",
+      "references": [],
+      "shape": "6aed9d52bd1306c7fa30832fc5c051a7c184a322ccaa03cee4b75d2d78041241"
+    },
+    {
+      "name": "SessionId",
+      "references": [],
+      "shape": "a7a60e4b891b7cb08a4916be29bbf2642871170ce08b8085abe2ba9ded9c0372"
+    },
+    {
+      "name": "SessionInfo",
+      "references": [
+        "AbsolutePath",
+        "SessionId"
+      ],
+      "shape": "5b55e4326acbf3fabd32e9f7b476e2d7639bcafe1654587fc81cd86930e8530c"
+    },
+    {
+      "name": "SessionInfoUpdate",
+      "references": [],
+      "shape": "431a3b37c5692d26ac7e23b07386445972814b1894f3554235ba4f981727d315"
+    },
+    {
+      "name": "SessionListCursor",
+      "references": [],
+      "shape": "3796d2de6db2f0e9e89ec7e013046d646216b9cd218d794c9576457b7b20a6c6"
+    },
+    {
+      "name": "SessionMessage",
+      "references": [
+        "ContentBlock",
+        "MessageId",
+        "SessionId"
+      ],
+      "shape": "b245bbeb44750f542c9db310f0925e1022ea1d65fc6d84f7b8385ff0092d24ab"
+    },
+    {
+      "name": "SessionMessageChunk",
+      "references": [
+        "ContentBlock",
+        "MessageId"
+      ],
+      "shape": "44d2b6083f5715deabc0199982c501beb9be3febfb816bbc6573b40c486f4b45"
+    },
+    {
+      "name": "SessionNotFoundErrorData",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "511457f45f0a4c23efea7346ea1f62ab8b375ebc13cf62e02317df6cac2ae4a8"
+    },
+    {
+      "name": "SessionOptionsCapabilities",
+      "references": [],
+      "shape": "31894d771c2b3cd3b9fdf53db14e6c5fbb8c0f08f9a0ae20f7117dff42170612"
+    },
+    {
+      "name": "SessionOptionsRequest",
+      "references": [
+        "AbsolutePath",
+        "SessionId"
+      ],
+      "shape": "c473d7eff0a31f443453c0a873d275f09a22f847b07e24e911cd63460e637504"
+    },
+    {
+      "name": "SessionOptionsResponse",
+      "references": [
+        "AvailableCommand",
+        "SessionConfigOption"
+      ],
+      "shape": "92e2f41f47fa21733bf2e27b7ee757d822c455dae0e3635b88f76d05925e6482"
+    },
+    {
+      "name": "SessionReference",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "6981927de6b1587e83721bc39cec63533a4e7757c8f07045c6b2be9d89738958"
+    },
+    {
+      "name": "SessionStatus",
+      "references": [],
+      "shape": "602c79e0fbdfae1e1c3e10903acb5f6019ccbe8d33bcf966b1792a32a1714bd0"
+    },
+    {
+      "name": "SessionStatusCapabilities",
+      "references": [],
+      "shape": "f2aeba814e8097a72c0e6de4c354dd22ce0fd1cbdbb500a526411d44a3898989"
+    },
+    {
+      "name": "SessionStatusRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "371f3b2928943c11ebd62f5d53c793bdbfe7c76260f581a29dde0bb66f47d6ec"
+    },
+    {
+      "name": "SessionStatusResponse",
+      "references": [
+        "SessionStatus",
+        "StateUpdate"
+      ],
+      "shape": "3615132664112727987b7b2e414c4f2e35c756e0ca6e7cfacd7f73acf8751c79"
+    },
+    {
+      "name": "SessionSystemPromptCapabilities",
+      "references": [
+        "SessionSystemPromptModeCapabilities"
+      ],
+      "shape": "023203f1b7433683ccfbd807705ad0c410f9179c5ad7cd0bd67644ba010eb093"
+    },
+    {
+      "name": "SessionSystemPromptModeCapabilities",
+      "references": [
+        "SessionSystemPromptOverrideCapabilities"
+      ],
+      "shape": "98fb5b3347393b061c643faefd089c514bb087cc84e9271f79ba6ac97edb0592"
+    },
+    {
+      "name": "SessionSystemPromptOverrideCapabilities",
+      "references": [],
+      "shape": "d9f8e022891b2486c7b83d94c72864a6ba80f2ab1be5f0b18640548cd0f8bb1e"
+    },
+    {
+      "name": "SessionTitleCapabilities",
+      "references": [],
+      "shape": "017a297de547557f50155fe1f0ccaef9b4419512891f6eee4b44f8b2fc0b9bbd"
+    },
+    {
+      "name": "SessionUpdate",
+      "references": [
+        "AgentMessage",
+        "AgentThought",
+        "AvailableCommandsUpdate",
+        "CompactionSummaryChunk",
+        "CompactionUpdate",
+        "ConfigOptionUpdate",
+        "ContentChunk",
+        "CursorUpdate",
+        "Notice",
+        "PlanRemoved",
+        "PlanUpdate",
+        "PromptSuggestionsUpdate",
+        "ReplayComplete",
+        "SessionInfoUpdate",
+        "SessionMessage",
+        "SessionMessageChunk",
+        "StateUpdate",
+        "SubagentUpdate",
+        "TerminalOutputChunk",
+        "TerminalUpdate",
+        "ToolCallContentChunk",
+        "ToolCallUpdate",
+        "UsageUpdate",
+        "UserMessage"
+      ],
+      "shape": "b73e61a9b68b267072951e929d4ae7e9d08fccc99954c6d37d144cadfd1feb8a"
+    },
+    {
+      "name": "SetProviderRequest",
+      "references": [
+        "LlmProtocol",
+        "ProviderId"
+      ],
+      "shape": "f611d7402ef77cf754940aeb687fccc0b8138db18da2e6fb17d55f9dbd2e4b27"
+    },
+    {
+      "name": "SetProviderResponse",
+      "references": [],
+      "shape": "99043ad4369463aa12ce4f5df9a15a63c58eda062a1f2619ca563fadc3df7530"
+    },
+    {
+      "name": "SetSessionConfigOptionRequest",
+      "references": [
+        "SessionConfigId",
+        "SessionConfigValueId",
+        "SessionId"
+      ],
+      "shape": "7dbc6726e6da72bfdf69634b668f55eeedf723e35e38559023b235a2d1067e7d"
+    },
+    {
+      "name": "SetSessionConfigOptionResponse",
+      "references": [
+        "SessionConfigOption"
+      ],
+      "shape": "6646fa2eedf0e16402403525d7df20587f64522ad3b45fea4545472e2c244c2e"
+    },
+    {
+      "name": "SetSessionTitleRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "9a3e803c77987982b83006c8e6f388e54c1afc35f872e21f019b01bc55c23f53"
+    },
+    {
+      "name": "SetSessionTitleResponse",
+      "references": [],
+      "shape": "d7356b5632f0389a7bf69f1b4218274eb6aa9edac53b6d8f7673dae8bc7a8a2c"
+    },
+    {
+      "name": "Skill",
+      "references": [
+        "AbsolutePath"
+      ],
+      "shape": "8ef7098150190a40ef23a05ef35eec2e832a8d34bd82f888a08ccbedae4c6306"
+    },
+    {
+      "name": "SkillReference",
+      "references": [],
+      "shape": "6c38e18ef296565256bd47ac82691ab432a27d9cefb4f96bfd84e0324126e915"
+    },
+    {
+      "name": "StateUpdate",
+      "references": [
+        "IdleStateUpdate",
+        "RequiresActionStateUpdate",
+        "RunningStateUpdate",
+        "UnknownStateUpdate"
+      ],
+      "shape": "ca38cefb3e44a4d707a2dc2b417bc8c1fc86f646f6663acdd31f9f32eb911725"
+    },
+    {
+      "name": "StringFormat",
+      "references": [],
+      "shape": "7ebc22a001bdaff1a1e7fd6391d83606fbca64adf815cefcc1027802319271c8"
+    },
+    {
+      "name": "StringMultiSelectItems",
+      "references": [],
+      "shape": "b498431e978540c3653f83be44927447e8bb9900f8cbebf8963d12bc3daf67b0"
+    },
+    {
+      "name": "StringPropertySchema",
+      "references": [
+        "EnumOption",
+        "StringFormat"
+      ],
+      "shape": "b78b976712ca3ab208fa0508d6cb2d138c0eb2ad3682c580ed3f2ab03265fc87"
+    },
+    {
+      "name": "SubagentSessionCapabilities",
+      "references": [
+        "SessionCancelCapabilities"
+      ],
+      "shape": "04010a67d9e7f3a9969df1a253fb8299e31c79c793c23d3ec342ed5de388f5a1"
+    },
+    {
+      "name": "SubagentUpdate",
+      "references": [
+        "AbsolutePath",
+        "SessionId",
+        "StateUpdate",
+        "SubagentSessionCapabilities"
+      ],
+      "shape": "cf96a4bd959952aef7d22d74c654956c6e549e6478d6e656487852d78275ace2"
+    },
+    {
+      "name": "SystemPrompt",
+      "references": [
+        "ContentBlock",
+        "SystemPromptMode"
+      ],
+      "shape": "2bb5cfca3e03c41a6b26a66237cdfbd3ff9e181ea4dd869bf57b46c576fc3c6e"
+    },
+    {
+      "name": "SystemPromptMode",
+      "references": [],
+      "shape": "146a6a7ef6dfbf5c20e364f6018b78b8a18ecd5b48170f67529826e9ed31e69a"
+    },
+    {
+      "name": "Terminal",
+      "references": [
+        "TerminalId"
+      ],
+      "shape": "fd3ba331f9a5cc3fa8278beb177619eee027a0e1f7522395bd220375fbcf2508"
+    },
+    {
+      "name": "TerminalAuthCapabilities",
+      "references": [],
+      "shape": "e67ba0fef64c0421c9b1c9723f5bf772f34dcd7e8544a33d9e9d304540fa4fed"
+    },
+    {
+      "name": "TerminalCancelCapabilities",
+      "references": [],
+      "shape": "d5532287bcaf1208ff725625f53e05f44b0d4f13d308713bd6a56fd9914823cb"
+    },
+    {
+      "name": "TerminalCapabilities",
+      "references": [
+        "TerminalCancelCapabilities"
+      ],
+      "shape": "aad6c8812db157a504fe5696d8e293d5afda915281024413a1b1cb8d73d2f57c"
+    },
+    {
+      "name": "TerminalExitStatus",
+      "references": [],
+      "shape": "de2d8dc75619081c6a5a622e78f98e075f85e09a69c6e2cf36180f0829fc5ce5"
+    },
+    {
+      "name": "TerminalId",
+      "references": [],
+      "shape": "0834f212b4838b91e4c6d776309cb2f9e57302384ec8e8cc1830ed7e7caf26da"
+    },
+    {
+      "name": "TerminalOutput",
+      "references": [],
+      "shape": "67382023fb5fea8a38988ec40e1ec3ae5a87395529860a5ea2cecc09e61cbea8"
+    },
+    {
+      "name": "TerminalOutputChunk",
+      "references": [
+        "TerminalId"
+      ],
+      "shape": "34ba0b315725641fb75bd280e8039b0e90920a9d03de03c8449459da2d6522da"
+    },
+    {
+      "name": "TerminalSize",
+      "references": [],
+      "shape": "9ad47ed61e5ef931b5754ea792c9c43d1f5356b6470baa613a455f3c1d68da51"
+    },
+    {
+      "name": "TerminalUpdate",
+      "references": [
+        "AbsolutePath",
+        "TerminalCapabilities",
+        "TerminalExitStatus",
+        "TerminalId",
+        "TerminalOutput",
+        "TerminalSize"
+      ],
+      "shape": "0532c2004b042b66b1bbb1a2e26b806e3e2e6ea83f62da7b40514c843f421684"
+    },
+    {
+      "name": "TextCommandInput",
+      "references": [],
+      "shape": "e280b956cdcd63cfe1293ab9198f9292a436739497d203d78ba854fa628ca886"
+    },
+    {
+      "name": "TextContent",
+      "references": [
+        "Annotations"
+      ],
+      "shape": "878626020cdb4b2c0f76983f6e5159a8e2974e54a9e84fb6572abcff604dafe6"
+    },
+    {
+      "name": "TextResourceContents",
+      "references": [
+        "MediaType"
+      ],
+      "shape": "d263c365af6ff3adf55b36df434bd647be559c7f427a46ca0a802bd78f04838a"
+    },
+    {
+      "name": "TitledMultiSelectItems",
+      "references": [
+        "EnumOption"
+      ],
+      "shape": "ea5a0ca239693465714899cc3bafc7571ef2d77af00516482fcdfa07ad8981ff"
+    },
+    {
+      "name": "ToolCallCancelCapabilities",
+      "references": [],
+      "shape": "ea84ce40c28f6c146c3e4834058973697f7efd4752fbdec7969c7762c0b1ea45"
+    },
+    {
+      "name": "ToolCallCapabilities",
+      "references": [
+        "ToolCallCancelCapabilities"
+      ],
+      "shape": "15a0cd1d2fcc827bb7f00dd510303f02d1666cda29ca951b2c31b5f027030838"
+    },
+    {
+      "name": "ToolCallContent",
+      "references": [
+        "Content",
+        "Diff",
+        "SessionReference",
+        "Terminal"
+      ],
+      "shape": "1d25b3c2f5990768888dd396a8c2fcca0a26c333e3c758eac6778ad1c9dd5e57"
+    },
+    {
+      "name": "ToolCallContentChunk",
+      "references": [
+        "ToolCallContent",
+        "ToolCallId"
+      ],
+      "shape": "272de9451a3b3e1ecb851f5da8a5655354594e6e72a76efb5ee4fd6d53161952"
+    },
+    {
+      "name": "ToolCallId",
+      "references": [],
+      "shape": "f21fa3f541aac48dab04da7f3edeec259b3b218fdf373472810f6e81e9b6291a"
+    },
+    {
+      "name": "ToolCallLocation",
+      "references": [
+        "AbsolutePath"
+      ],
+      "shape": "b05d147cb60a1eb3d357dbdcdb5c8bd21d4d50c52d820e21adb6fa10855d8a1f"
+    },
+    {
+      "name": "ToolCallPermissionSubject",
+      "references": [
+        "ToolCallUpdate"
+      ],
+      "shape": "de1c91c6b5fe7f61e4aed6d0f1908c31be30c02f63f17c52cb158ed72c82511a"
+    },
+    {
+      "name": "ToolCallStatus",
+      "references": [],
+      "shape": "7e7db9e83df3d6a1c60d84a008e6113111f9c373da5dc007d464ff890f65c4d7"
+    },
+    {
+      "name": "ToolCallUpdate",
+      "references": [
+        "ToolCallCapabilities",
+        "ToolCallContent",
+        "ToolCallId",
+        "ToolCallLocation",
+        "ToolCallStatus",
+        "ToolKind"
+      ],
+      "shape": "a82a58b44de6a289826e523ef01e33ba4aacb7c864ea58d1a405b19ce96c111a"
+    },
+    {
+      "name": "ToolKind",
+      "references": [],
+      "shape": "888b97727cdfd52708dc4ec754d39ef0b0c9f9abe1f9d231f5057eff827ece88"
+    },
+    {
+      "name": "UnarchiveSessionRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "0fa2f89ad741d9ff7d8c83f9c6de4e72e053d83d600c7c88f04cd5e897754204"
+    },
+    {
+      "name": "UnarchiveSessionResponse",
+      "references": [],
+      "shape": "234226c33c697441aa368f654f3240e42faa41f17fa1af5345218aca698908f4"
+    },
+    {
+      "name": "UnknownStateUpdate",
+      "references": [
+        "BackgroundWork"
+      ],
+      "shape": "16bb44fdad35f94c73cf50d3d7dc20346a990561f271f4472fc35f64bc773c6c"
+    },
+    {
+      "name": "UnsupportedProtocolVersionErrorData",
+      "references": [
+        "ProtocolVersion"
+      ],
+      "shape": "3199206c869b7dd21e20f1842f814d309eebee21041376b4aa3dfcce1821ea4b"
+    },
+    {
+      "name": "UpdateSessionNotification",
+      "references": [
+        "SessionId",
+        "SessionUpdate"
+      ],
+      "shape": "da63dbd6dfbb9dff53c7dbb99ae0013d6fa98e9ea8d618af0218089241af3612"
+    },
+    {
+      "name": "Usage",
+      "references": [],
+      "shape": "96d0ab16101731c4b43f70583310aeefc0a38ac769994b38c3ad481bf9f96942"
+    },
+    {
+      "name": "UsageUpdate",
+      "references": [
+        "Cost"
+      ],
+      "shape": "b41fc83305e8383148d47efd169512d5a762011a46b331e4aebde0297900686e"
+    },
+    {
+      "name": "UserMessage",
+      "references": [
+        "ContentBlock",
+        "MessageId"
+      ],
+      "shape": "20cc694563729c11925c3c36a2b1185450a2622d2c223b5067ec9966ef1157c7"
+    }
+  ],
+  "methods": [
+    {
+      "lane": "agent",
+      "name": "auth/login",
+      "parameterType": "LoginAuthRequest",
+      "resultType": "LoginAuthResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "auth/logout",
+      "parameterType": "LogoutAuthRequest",
+      "resultType": "LogoutAuthResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "auth/status",
+      "parameterType": "AuthStatusRequest",
+      "resultType": "AuthStatusResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "initialize",
+      "parameterType": "InitializeRequest",
+      "resultType": "InitializeResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "mcp/message",
+      "parameterType": "MessageMcpNotification",
+      "resultType": null
+    },
+    {
+      "lane": "agent",
+      "name": "providers/disable",
+      "parameterType": "DisableProviderRequest",
+      "resultType": "DisableProviderResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "providers/list",
+      "parameterType": "ListProvidersRequest",
+      "resultType": "ListProvidersResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "providers/set",
+      "parameterType": "SetProviderRequest",
+      "resultType": "SetProviderResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/archive",
+      "parameterType": "ArchiveSessionRequest",
+      "resultType": "ArchiveSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/cancel",
+      "parameterType": "CancelSessionNotification",
+      "resultType": null
+    },
+    {
+      "lane": "agent",
+      "name": "session/close",
+      "parameterType": "CloseSessionRequest",
+      "resultType": "CloseSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/delete",
+      "parameterType": "DeleteSessionRequest",
+      "resultType": "DeleteSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/fork",
+      "parameterType": "ForkSessionRequest",
+      "resultType": "ForkSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/list",
+      "parameterType": "ListSessionsRequest",
+      "resultType": "ListSessionsResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/new",
+      "parameterType": "NewSessionRequest",
+      "resultType": "NewSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/options",
+      "parameterType": "SessionOptionsRequest",
+      "resultType": "SessionOptionsResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/prompt",
+      "parameterType": "PromptRequest",
+      "resultType": "PromptResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/resume",
+      "parameterType": "ResumeSessionRequest",
+      "resultType": "ResumeSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/set_config_option",
+      "parameterType": "SetSessionConfigOptionRequest",
+      "resultType": "SetSessionConfigOptionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/set_title",
+      "parameterType": "SetSessionTitleRequest",
+      "resultType": "SetSessionTitleResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/status",
+      "parameterType": "SessionStatusRequest",
+      "resultType": "SessionStatusResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/unarchive",
+      "parameterType": "UnarchiveSessionRequest",
+      "resultType": "UnarchiveSessionResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "terminal/cancel",
+      "parameterType": "CancelTerminalRequest",
+      "resultType": "CancelTerminalResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "tool_call/cancel",
+      "parameterType": "CancelToolCallRequest",
+      "resultType": "CancelToolCallResponse"
+    },
+    {
+      "lane": "client",
+      "name": "auth/status_update",
+      "parameterType": "AuthStatusUpdateNotification",
+      "resultType": null
+    },
+    {
+      "lane": "client",
+      "name": "elicitation/complete",
+      "parameterType": "CompleteElicitationNotification",
+      "resultType": null
+    },
+    {
+      "lane": "client",
+      "name": "elicitation/create",
+      "parameterType": "CreateElicitationRequest",
+      "resultType": "CreateElicitationResponse"
+    },
+    {
+      "lane": "client",
+      "name": "mcp/message",
+      "parameterType": "MessageMcpRequest",
+      "resultType": "MessageMcpResponse"
+    },
+    {
+      "lane": "client",
+      "name": "session/request_permission",
+      "parameterType": "RequestPermissionRequest",
+      "resultType": "RequestPermissionResponse"
+    },
+    {
+      "lane": "client",
+      "name": "session/update",
+      "parameterType": "UpdateSessionNotification",
+      "resultType": null
+    },
+    {
+      "lane": "protocol",
+      "name": "$/cancel_request",
+      "parameterType": "CancelRequestNotification",
+      "resultType": null
+    },
+    {
+      "lane": "proxy",
+      "name": "proxy/initialize",
+      "parameterType": "InitializeProxyRequest",
+      "resultType": "InitializeProxyResponse"
+    },
+    {
+      "lane": "proxy",
+      "name": "proxy/successor",
+      "parameterType": "ProxySuccessorNotification",
+      "resultType": null
+    },
+    {
+      "lane": "proxy",
+      "name": "proxy/successor",
+      "parameterType": "ProxySuccessorRequest",
+      "resultType": "ProxySuccessorResponse"
+    }
+  ]
+}
