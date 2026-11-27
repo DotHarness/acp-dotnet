@@ -1,0 +1,94 @@
+name: Release SDK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acp-sdk-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: tag
+        name: Validate tag and source commit
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          $version = ([xml](Get-Content src/Directory.Build.props -Raw)).Project.PropertyGroup.VersionPrefix
+          if ($env:RELEASE_TAG -cnotmatch '\Av(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z' -or $env:RELEASE_TAG -cne "v$version") {
+            throw "Expected tag v$version for this SDK source, got $env:RELEASE_TAG."
+          }
+          git merge-base --is-ancestor HEAD "refs/remotes/origin/$env:DEFAULT_BRANCH"
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Release tags must point to a commit on the default branch.'
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+  verify:
+    needs: validate
+    uses: ./.github/workflows/verify.yml
+    with:
+      retain_packages: true
+
+  publish:
+    needs: [validate, verify]
+    runs-on: ubuntu-latest
+    environment: nuget-org
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: acp-nuget
+          path: artifacts/nuget
+      - name: Check NuGet publisher
+        shell: pwsh
+        env:
+          NUGET_USER: ${{ vars.NUGET_USER }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_USER)) {
+            throw 'Set NUGET_USER to the nuget.org username that created the Trusted Publishing policy.'
+          }
+      - name: Sign in to NuGet.org
+        id: nuget
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish tested packages to NuGet.org
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          $core = Get-Item "artifacts/nuget/DotHarness.Acp.$env:VERSION.nupkg"
+          $packages = @($core) + @(Get-ChildItem artifacts/nuget -File -Filter '*.nupkg' | Where-Object Name -CNE $core.Name)
+          foreach ($package in $packages) {
+            dotnet nuget push $package.FullName --source https://api.nuget.org/v3/index.json --api-key $env:NUGET_API_KEY --skip-duplicate
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $assets = @(Get-ChildItem artifacts/nuget -File -Filter '*.nupkg' | ForEach-Object FullName)
+          gh release create $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --verify-tag --title $env:RELEASE_TAG --generate-notes @assets
+          exit $LASTEXITCODE

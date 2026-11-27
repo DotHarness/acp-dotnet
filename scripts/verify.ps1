@@ -1,3 +1,5 @@
+param([string]$PackageOutputDirectory)
+
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..'
 Push-Location $root
@@ -17,7 +19,7 @@ try {
         node "tests/interop/$($case[0]).mjs" verify $case[1]
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
     }
-    & (Join-Path $PSScriptRoot 'verify-packages.ps1')
+    & (Join-Path $PSScriptRoot 'verify-packages.ps1') -OutputDirectory $PackageOutputDirectory
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 finally {

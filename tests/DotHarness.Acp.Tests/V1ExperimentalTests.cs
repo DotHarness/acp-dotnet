@@ -146,7 +146,7 @@ public sealed class V1ExperimentalTests
 
     private static async Task<(StdioTransport Left, StdioTransport Right)> ConnectAsync(CancellationToken ct)
     {
-        var name = "acp-v1-experimental-" + Guid.NewGuid().ToString("N");
+        var name = Guid.NewGuid().ToString("N");
         var left = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
         var right = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
         try

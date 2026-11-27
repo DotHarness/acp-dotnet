@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.1.0-preview.1</Version>
+    <VersionSuffix>$(AcpPreviewSuffix)</VersionSuffix>
     <Description>Experimental ACP v1 extensions and the ACP v2 preview for .NET.</Description>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
   </PropertyGroup>

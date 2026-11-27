@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Living |
 | Date | 2026-11-27 |
 
@@ -51,3 +51,11 @@ Stdio keeps protocol messages separate from diagnostics. Transport and stream ow
 The SDK targets .NET 10. The stable package carries the shared connection and v1 base API. A separate experimental package adds the v1 extended and v2 APIs. Registry and draft remote transports are optional and do not pull framework or networking dependencies into the stable protocol package beyond those needed by its own transport surface. Preview surfaces are versioned and identified independently from ACP wire versions. Stable packages do not advertise preview APIs as stable.
 
 The project publishes the exact upstream snapshots and the coverage achieved for each supported profile. An API is complete for a profile when every upstream method and declared schema variant has a supported typed representation and dispatch path, and the applicable behavioral and interoperability checks pass. Client and Agent support must be exercised against independent implementations. The [ACP TCK](https://agentclientprotocol.com/libraries/testing) covers part of Agent behavior and is not a certification or a substitute for Client and extension tests.
+
+## SDK releases
+
+Each SDK release uses a shared `X.Y.Z` version. The stable SDK and Registry packages use that version directly. The experimental SDK and remote transport packages add a `-preview.N` suffix. Package versions are independent of ACP wire versions and schema pins.
+
+A matching `vX.Y.Z` tag on a commit reachable from the default branch starts a release. The tagged source must pass the cross-platform checks and an isolated NuGet consumer test before publishing. NuGet receives the tested package artifacts, with the stable SDK uploaded before its dependents. The GitHub Release is created only after all four packages have been uploaded or are already available at their release versions.
+
+Only the release workflow can publish using the repository's NuGet Trusted Publishing policy. Version edits, branch pushes, pull requests, and upstream schema updates do not publish packages.

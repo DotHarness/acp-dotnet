@@ -1,3 +1,5 @@
+param([string]$OutputDirectory)
+
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $PSScriptRoot '..'
 $scratch = [IO.Directory]::CreateTempSubdirectory('acp-package-check-')
@@ -6,9 +8,10 @@ try {
     New-Item -ItemType Directory $feed | Out-Null
     $references = foreach ($name in 'DotHarness.Acp', 'DotHarness.Acp.Experimental', 'DotHarness.Acp.Registry', 'DotHarness.Acp.Transports.Remote') {
         $project = Join-Path $root "src/$name/$name.csproj"
-        dotnet pack $project -c Release --no-build --nologo -o $feed | Out-Host
+        dotnet pack $project -c Release --no-build --nologo -p:TreatWarningsAsErrors=true -o $feed | Out-Host
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
-        $version = ([xml](Get-Content -LiteralPath $project -Raw)).Project.PropertyGroup.Version
+        $version = dotnet msbuild $project -nologo -getProperty:PackageVersion
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
         "    <PackageReference Include=`"$name`" Version=`"[$version]`" />"
     }
 
@@ -47,6 +50,11 @@ Console.WriteLine("All four isolated NuGet packages loaded and exercised.");
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     dotnet run --project $consumer -c Release --no-restore
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+    if ($OutputDirectory) {
+        $destination = New-Item -ItemType Directory -Path $OutputDirectory -Force
+        Get-ChildItem -LiteralPath $feed -Filter '*.nupkg' -File | Copy-Item -Destination $destination.FullName
+    }
 }
 finally {
     $scratch.Delete($true)

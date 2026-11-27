@@ -1,5 +1,13 @@
 name: Verify SDK
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    inputs:
+      retain_packages:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,4 +31,12 @@ jobs:
           cache-dependency-path: tests/interop/package-lock.json
       - name: Verify contracts, interoperability and package consumption
         shell: pwsh
-        run: ./scripts/verify.ps1
+        env:
+          PACKAGE_OUTPUT_DIRECTORY: ${{ inputs.retain_packages && runner.os == 'Linux' && 'artifacts/nuget' || '' }}
+        run: ./scripts/verify.ps1 -PackageOutputDirectory $env:PACKAGE_OUTPUT_DIRECTORY
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.retain_packages && runner.os == 'Linux' }}
+        with:
+          name: acp-nuget
+          path: artifacts/nuget/*.nupkg
+          if-no-files-found: error
