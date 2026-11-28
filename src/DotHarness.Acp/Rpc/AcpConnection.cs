@@ -44,7 +44,7 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
     {
         lock (_gate)
         {
-            if (_started || _closed is not null)
+            if (_started || _preStartDisposed)
                 return;
             _started = true;
             _ = Task.Run(ReadLoopAsync);
@@ -165,29 +165,7 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
 
         if (cleanupPreStart)
         {
-            Exception? disposeFault = null;
-            try
-            {
-                await _transport.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception error)
-            {
-                disposeFault = error;
-            }
-
-            try
-            {
-                await _stopCallbacks.ConfigureAwait(false);
-            }
-            catch (AggregateException)
-            {
-            }
-            _stop.Dispose();
-
-            if (disposeFault is not null)
-                _completion.TrySetException(disposeFault);
-            else
-                _completion.TrySetResult();
+            await FinishShutdownAsync().ConfigureAwait(false);
             return;
         }
 
@@ -221,30 +199,35 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
         finally
         {
             Close(new EndOfStreamException("The ACP connection closed."));
-            try
-            {
-                await _transport.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception error)
-            {
-                _fault ??= error;
-            }
-
-            try
-            {
-                await _stopCallbacks.ConfigureAwait(false);
-            }
-            catch (AggregateException)
-            {
-                // Lifetime cancellation is terminal even if a cancellation callback fails.
-            }
-            _stop.Dispose();
-
-            if (_fault is not null)
-                _completion.TrySetException(_fault);
-            else
-                _completion.TrySetResult();
+            await FinishShutdownAsync().ConfigureAwait(false);
         }
+    }
+
+    private async Task FinishShutdownAsync()
+    {
+        try
+        {
+            await _transport.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            _fault ??= error;
+        }
+
+        try
+        {
+            await _stopCallbacks.ConfigureAwait(false);
+        }
+        catch (AggregateException)
+        {
+            // Lifetime cancellation is terminal even if a cancellation callback fails.
+        }
+        _stop.Dispose();
+
+        if (_fault is not null)
+            _completion.TrySetException(_fault);
+        else
+            _completion.TrySetResult();
     }
 
     private void Close(Exception reason, Exception? fault = null)

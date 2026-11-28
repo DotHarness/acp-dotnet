@@ -111,6 +111,46 @@ public sealed class SdkErgonomicsTests
     }
 
     [Fact]
+    public async Task PreStartWriteFailureStillCompletesShutdownAndPreservesFault()
+    {
+        var failing = new FailingWriteTransport();
+        await using var agent = new AcpV1Agent(failing, (_, conn) =>
+        {
+            Assert.Throws<IOException>(() => conn.NotifyAsync("_probe", Json("{}"), CancellationToken.None).GetAwaiter().GetResult());
+            return new MinimalAgent();
+        });
+
+        var error = await Assert.ThrowsAsync<IOException>(() => agent.Connection.Completion.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal("Write failed before start.", error.Message);
+        Assert.True(failing.Disposed);
+
+        var preStartWriteFault = new FailingWriteTransport(failDispose: true);
+        await using (var agentWithPreStartDispose = new AcpV1Agent(preStartWriteFault, (_, conn) =>
+        {
+            Assert.Throws<IOException>(() => conn.NotifyAsync("_probe", Json("{}"), CancellationToken.None).GetAwaiter().GetResult());
+            conn.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            conn.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            return new MinimalAgent();
+        }))
+        {
+            var completionError = await Assert.ThrowsAsync<IOException>(() => agentWithPreStartDispose.Connection.Completion);
+            Assert.Equal("Write failed before start.", completionError.Message);
+        }
+
+        var preStartDisposeFault = new FailingWriteTransport(failDispose: true);
+        await using (var agentWithDisposeFault = new AcpV1Agent(preStartDisposeFault, (_, conn) =>
+        {
+            conn.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            conn.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            return new MinimalAgent();
+        }))
+        {
+            var disposeError = await Assert.ThrowsAsync<InvalidOperationException>(() => agentWithDisposeFault.Connection.Completion);
+            Assert.Equal("Dispose failed.", disposeError.Message);
+        }
+    }
+
+    [Fact]
     public async Task RequestContextScheduleAfterReplyRunsStrictlyAfterReplyAndSkipsErrors()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -280,6 +320,23 @@ public sealed class SdkErgonomicsTests
                 Update = SessionUpdate.FromAvailableCommands([new AvailableCommand { Name = "should_not_fire", Description = "" }])
             }, token));
             throw new AcpRpcException(-32002, "Session not found.");
+        }
+    }
+
+    private sealed class FailingWriteTransport(bool failDispose = false) : IAcpTransport
+    {
+        public bool Disposed { get; private set; }
+
+        public ValueTask<ReadOnlyMemory<byte>?> ReadMessageAsync(CancellationToken ct = default) =>
+            ValueTask.FromResult<ReadOnlyMemory<byte>?>(null);
+
+        public ValueTask WriteMessageAsync(ReadOnlyMemory<byte> message, CancellationToken ct = default) =>
+            ValueTask.FromException(new IOException("Write failed before start."));
+
+        public ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return failDispose ? ValueTask.FromException(new InvalidOperationException("Dispose failed.")) : ValueTask.CompletedTask;
         }
     }
 
