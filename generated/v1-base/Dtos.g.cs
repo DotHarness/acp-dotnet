@@ -830,7 +830,7 @@ public abstract partial class AuthMethod
             var matches = AcpDtoWire.Select(value, [55, 56]);
             AuthMethod Materialize(int match) => match switch
             {
-                0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthMethodTerminal>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthMethodTerminal>(AcpDtoWire.Without(value, ["type"], options), options)),
                 1 => new Agent(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthMethodAgent>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -2448,11 +2448,11 @@ public abstract partial class ContentBlock
             var matches = AcpDtoWire.Select(value, [132, 133, 134, 135, 136]);
             ContentBlock Materialize(int match) => match switch
             {
-                0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V1.TextContent>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Image(AcpDtoWire.Read<global::DotHarness.Acp.V1.ImageContent>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Audio(AcpDtoWire.Read<global::DotHarness.Acp.V1.AudioContent>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new ResourceLink(AcpDtoWire.Read<global::DotHarness.Acp.V1.ResourceLink>(AcpDtoWire.Without(value, ["type"]), options)),
-                4 => new Resource(AcpDtoWire.Read<global::DotHarness.Acp.V1.EmbeddedResource>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V1.TextContent>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Image(AcpDtoWire.Read<global::DotHarness.Acp.V1.ImageContent>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Audio(AcpDtoWire.Read<global::DotHarness.Acp.V1.AudioContent>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new ResourceLink(AcpDtoWire.Read<global::DotHarness.Acp.V1.ResourceLink>(AcpDtoWire.Without(value, ["type"], options), options)),
+                4 => new Resource(AcpDtoWire.Read<global::DotHarness.Acp.V1.EmbeddedResource>(AcpDtoWire.Without(value, ["type"], options), options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             return Materialize(matches.Single());
@@ -4064,11 +4064,11 @@ public abstract partial class ElicitationPropertySchema
             var matches = AcpDtoWire.Select(value, [181, 182, 183, 184, 185, 186]);
             ElicitationPropertySchema Materialize(int match) => match switch
             {
-                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V1.StringPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Number(AcpDtoWire.Read<global::DotHarness.Acp.V1.NumberPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Integer(AcpDtoWire.Read<global::DotHarness.Acp.V1.IntegerPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new Boolean(AcpDtoWire.Read<global::DotHarness.Acp.V1.BooleanPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                4 => new Array(AcpDtoWire.Read<global::DotHarness.Acp.V1.MultiSelectPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V1.StringPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Number(AcpDtoWire.Read<global::DotHarness.Acp.V1.NumberPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Integer(AcpDtoWire.Read<global::DotHarness.Acp.V1.IntegerPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new Boolean(AcpDtoWire.Read<global::DotHarness.Acp.V1.BooleanPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                4 => new Array(AcpDtoWire.Read<global::DotHarness.Acp.V1.MultiSelectPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
                 5 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V1.ElicitationPropertySchemaOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -6038,8 +6038,8 @@ public abstract partial class McpServer
             var matches = AcpDtoWire.Select(value, [246, 247, 248]);
             McpServer Materialize(int match) => match switch
             {
-                0 => new Http(AcpDtoWire.Read<global::DotHarness.Acp.V1.McpServerHttp>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Sse(AcpDtoWire.Read<global::DotHarness.Acp.V1.McpServerSse>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Http(AcpDtoWire.Read<global::DotHarness.Acp.V1.McpServerHttp>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Sse(AcpDtoWire.Read<global::DotHarness.Acp.V1.McpServerSse>(AcpDtoWire.Without(value, ["type"], options), options)),
                 2 => new Stdio(AcpDtoWire.Read<global::DotHarness.Acp.V1.McpServerStdio>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -6302,7 +6302,7 @@ public abstract partial class MultiSelectItems
             var matches = AcpDtoWire.Select(value, [253, 254, 255]);
             MultiSelectItems Materialize(int match) => match switch
             {
-                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V1.StringMultiSelectItems>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V1.StringMultiSelectItems>(AcpDtoWire.Without(value, ["type"], options), options)),
                 1 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V1.MultiSelectItemsOtherPayload>(value, options)),
                 2 => new Titled(AcpDtoWire.Read<global::DotHarness.Acp.V1.TitledMultiSelectItems>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
@@ -7142,8 +7142,8 @@ public abstract partial class PlanUpdateContent
             var matches = AcpDtoWire.Select(value, [285, 286]);
             PlanUpdateContent Materialize(int match) => match switch
             {
-                0 => new Items(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanItems>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Markdown(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanMarkdown>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Items(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanItems>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Markdown(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanMarkdown>(AcpDtoWire.Without(value, ["type"], options), options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             return Materialize(matches.Single());
@@ -7611,7 +7611,7 @@ public abstract partial class RequestPermissionOutcome
             RequestPermissionOutcome Materialize(int match) => match switch
             {
                 0 => new Cancelled(AcpDtoWire.Read<global::DotHarness.Acp.V1.RequestPermissionOutcomeCancelledPayload>(value, options)),
-                1 => new Selected(AcpDtoWire.Read<global::DotHarness.Acp.V1.SelectedPermissionOutcome>(AcpDtoWire.Without(value, ["outcome"]), options)),
+                1 => new Selected(AcpDtoWire.Read<global::DotHarness.Acp.V1.SelectedPermissionOutcome>(AcpDtoWire.Without(value, ["outcome"], options), options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             return Materialize(matches.Single());
@@ -9484,25 +9484,25 @@ public abstract partial class SessionUpdate
             var matches = AcpDtoWire.Select(value, [352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370]);
             SessionUpdate Materialize(int match) => match switch
             {
-                0 => new UserMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                1 => new AgentMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                2 => new AgentThoughtChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                3 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V1.ToolCall>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                4 => new ToolCallUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.ToolCallUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                5 => new Plan(AcpDtoWire.Read<global::DotHarness.Acp.V1.Plan>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                6 => new PlanUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                7 => new PlanRemoved(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanRemoved>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                8 => new AvailableCommandsUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.AvailableCommandsUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                9 => new CurrentModeUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.CurrentModeUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                10 => new ConfigOptionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.ConfigOptionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                11 => new SessionInfoUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionInfoUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                12 => new UsageUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.UsageUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                13 => new Notice(AcpDtoWire.Read<global::DotHarness.Acp.V1.Notice>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                14 => new CompactionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.CompactionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                15 => new CompactionSummaryChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.CompactionSummaryChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                16 => new SubagentUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.SubagentUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                17 => new SessionMessage(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionMessage>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                18 => new SessionMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionMessageChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
+                0 => new UserMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                1 => new AgentMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                2 => new AgentThoughtChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                3 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V1.ToolCall>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                4 => new ToolCallUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.ToolCallUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                5 => new Plan(AcpDtoWire.Read<global::DotHarness.Acp.V1.Plan>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                6 => new PlanUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                7 => new PlanRemoved(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanRemoved>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                8 => new AvailableCommandsUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.AvailableCommandsUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                9 => new CurrentModeUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.CurrentModeUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                10 => new ConfigOptionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.ConfigOptionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                11 => new SessionInfoUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionInfoUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                12 => new UsageUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.UsageUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                13 => new Notice(AcpDtoWire.Read<global::DotHarness.Acp.V1.Notice>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                14 => new CompactionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.CompactionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                15 => new CompactionSummaryChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.CompactionSummaryChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                16 => new SubagentUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V1.SubagentUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                17 => new SessionMessage(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionMessage>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                18 => new SessionMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionMessageChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             return Materialize(matches.Single());
@@ -9894,10 +9894,10 @@ public abstract partial class StateUpdate
             var matches = AcpDtoWire.Select(value, [376, 377, 378, 379, 380]);
             StateUpdate Materialize(int match) => match switch
             {
-                0 => new Running(AcpDtoWire.Read<global::DotHarness.Acp.V1.RunningStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
-                1 => new Idle(AcpDtoWire.Read<global::DotHarness.Acp.V1.IdleStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
-                2 => new RequiresAction(AcpDtoWire.Read<global::DotHarness.Acp.V1.RequiresActionStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
-                3 => new Unknown(AcpDtoWire.Read<global::DotHarness.Acp.V1.UnknownStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
+                0 => new Running(AcpDtoWire.Read<global::DotHarness.Acp.V1.RunningStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
+                1 => new Idle(AcpDtoWire.Read<global::DotHarness.Acp.V1.IdleStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
+                2 => new RequiresAction(AcpDtoWire.Read<global::DotHarness.Acp.V1.RequiresActionStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
+                3 => new Unknown(AcpDtoWire.Read<global::DotHarness.Acp.V1.UnknownStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
                 4 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V1.StateUpdateOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -10767,10 +10767,10 @@ public abstract partial class ToolCallContent
             var matches = AcpDtoWire.Select(value, [410, 411, 412, 413]);
             ToolCallContent Materialize(int match) => match switch
             {
-                0 => new Content(AcpDtoWire.Read<global::DotHarness.Acp.V1.Content>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Diff(AcpDtoWire.Read<global::DotHarness.Acp.V1.Diff>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V1.Terminal>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionReference>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Content(AcpDtoWire.Read<global::DotHarness.Acp.V1.Content>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Diff(AcpDtoWire.Read<global::DotHarness.Acp.V1.Diff>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V1.Terminal>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionReference>(AcpDtoWire.Without(value, ["type"], options), options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             return Materialize(matches.Single());
@@ -12365,13 +12365,13 @@ internal static class AcpDtoWire
         return element;
     }
 
-    internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys)
+    internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys, JsonSerializerOptions options)
     {
         if (value.ValueKind != JsonValueKind.Object)
             return value;
 
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer))
+        using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = options.MaxDepth }))
         {
             writer.WriteStartObject();
             foreach (var field in value.EnumerateObject())
@@ -12381,7 +12381,7 @@ internal static class AcpDtoWire
             }
             writer.WriteEndObject();
         }
-        using var document = JsonDocument.Parse(buffer.WrittenMemory);
+        using var document = JsonDocument.Parse(buffer.WrittenMemory, new JsonDocumentOptions { MaxDepth = options.MaxDepth });
         return document.RootElement.Clone();
     }
 
@@ -12393,7 +12393,7 @@ internal static class AcpDtoWire
             throw new JsonException("Expected an ACP object.");
 
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer))
+        using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = options.MaxDepth }))
         {
             writer.WriteStartObject();
             foreach (var (key, literal) in tags)
@@ -12412,7 +12412,7 @@ internal static class AcpDtoWire
             }
             writer.WriteEndObject();
         }
-        using var document = JsonDocument.Parse(buffer.WrittenMemory);
+        using var document = JsonDocument.Parse(buffer.WrittenMemory, new JsonDocumentOptions { MaxDepth = options.MaxDepth });
         var tagged = document.RootElement.Clone();
         Require(tagged, shape, reading: false);
         return tagged;

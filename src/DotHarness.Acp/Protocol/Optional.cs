@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -18,7 +19,7 @@ public readonly record struct Optional<T>
 
     public T Value => HasValue ? _value : throw new InvalidOperationException("The field was omitted.");
 
-    public bool TryGetValue(out T value)
+    public bool TryGetValue([MaybeNullWhen(false)] out T value)
     {
         if (HasValue)
         {
@@ -30,7 +31,9 @@ public readonly record struct Optional<T>
         return false;
     }
 
-    public T GetValueOrDefault(T defaultValue = default!) => HasValue ? _value : defaultValue;
+    public T? GetValueOrDefault() => HasValue ? _value : default;
+
+    public T GetValueOrDefault(T defaultValue) => HasValue ? _value : defaultValue;
 
     public static Optional<T> OmitIfNull(T? value) => value is null ? default : new(value);
 

@@ -407,7 +407,7 @@ public static partial class DtoEmitter
                     var tagKeys = string.Join(", ", tags.Select(t => Literal(t.Key)));
                     _types.Append("                ").Append(index).Append(" => new ").Append(arm.Label)
                         .Append("(AcpDtoWire.Read<").Append(arm.Type.Code).Append(">(AcpDtoWire.Without(value, [")
-                        .Append(tagKeys).Append("]), options").Append(NullableArgument(arm.Type)).AppendLine(")),");
+                        .Append(tagKeys).Append("], options), options").Append(NullableArgument(arm.Type)).AppendLine(")),");
                 }
                 else
                 {
@@ -562,7 +562,7 @@ public static partial class DtoEmitter
                 return false;
 
             var targetSchema = _definitions[target];
-            if (!IsObject(targetSchema) || IsMap(targetSchema) || IsAliasType(targetSchema))
+            if (!IsObjectShaped(targetSchema) || IsMap(targetSchema) || IsAliasType(targetSchema))
                 return false;
 
             if (obj["properties"] is not JsonObject props || props.Count == 0)
@@ -586,6 +586,18 @@ public static partial class DtoEmitter
             refName = target;
             tags = tagList;
             return true;
+        }
+
+        private bool IsObjectShaped(JsonNode schema)
+        {
+            if (IsObject(schema))
+                return true;
+            if (schema is not JsonObject obj)
+                return false;
+            if (obj["$ref"] is { } reference)
+                return IsObjectShaped(_definitions[Resolve(reference, "object")]);
+            var branches = (obj["oneOf"] ?? obj["anyOf"]) as JsonArray;
+            return branches is { Count: > 0 } && branches.All(branch => branch is not null && IsObjectShaped(branch));
         }
 
         private bool IsParameterlessObject(JsonNode schema)

@@ -163,13 +163,13 @@ public static partial class DtoEmitter
                     return element;
                 }
 
-                internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys)
+                internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys, JsonSerializerOptions options)
                 {
                     if (value.ValueKind != JsonValueKind.Object)
                         return value;
 
                     var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-                    using (var writer = new Utf8JsonWriter(buffer))
+                    using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = options.MaxDepth }))
                     {
                         writer.WriteStartObject();
                         foreach (var field in value.EnumerateObject())
@@ -179,7 +179,7 @@ public static partial class DtoEmitter
                         }
                         writer.WriteEndObject();
                     }
-                    using var document = JsonDocument.Parse(buffer.WrittenMemory);
+                    using var document = JsonDocument.Parse(buffer.WrittenMemory, new JsonDocumentOptions { MaxDepth = options.MaxDepth });
                     return document.RootElement.Clone();
                 }
 
@@ -191,7 +191,7 @@ public static partial class DtoEmitter
                         throw new JsonException("Expected an ACP object.");
 
                     var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-                    using (var writer = new Utf8JsonWriter(buffer))
+                    using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = options.MaxDepth }))
                     {
                         writer.WriteStartObject();
                         foreach (var (key, literal) in tags)
@@ -210,7 +210,7 @@ public static partial class DtoEmitter
                         }
                         writer.WriteEndObject();
                     }
-                    using var document = JsonDocument.Parse(buffer.WrittenMemory);
+                    using var document = JsonDocument.Parse(buffer.WrittenMemory, new JsonDocumentOptions { MaxDepth = options.MaxDepth });
                     var tagged = document.RootElement.Clone();
                     Require(tagged, shape, reading: false);
                     return tagged;

@@ -64,15 +64,19 @@ internal sealed class EchoAgent(AcpClientCaller client) : IAcpAgentHandler
             }, ct);
         }
 
-        string state;
+        StateUpdate currentState;
         lock (session)
-            state = session.Work is null ? "idle" : "running";
+            currentState = session.Work is null ? new StateUpdate.Idle(new IdleStateUpdate.None()) : new StateUpdate.Running();
         await client.SessionUpdateAsync(new UpdateSessionNotification
         {
             SessionId = parameters.SessionId,
             Update = new SessionInfoUpdate { Title = "Echo session" }
         }, ct);
-        await SendAsync(parameters.SessionId, new { sessionUpdate = "state_update", state }, ct);
+        await client.SessionUpdateAsync(new UpdateSessionNotification
+        {
+            SessionId = parameters.SessionId,
+            Update = currentState
+        }, ct);
         return new ResumeSessionResponse();
     }
 
@@ -147,7 +151,11 @@ internal sealed class EchoAgent(AcpClientCaller client) : IAcpAgentHandler
         try
         {
             var id = parameters.SessionId;
-            await SendAsync(id, new { sessionUpdate = "state_update", state = "running" }, CancellationToken.None);
+            await client.SessionUpdateAsync(new UpdateSessionNotification
+            {
+                SessionId = id,
+                Update = new StateUpdate.Running()
+            }, CancellationToken.None);
             if (!work.IsCancellationRequested)
             {
                 var text = string.Concat(parameters.Prompt.OfType<ContentBlock.Text>().Select(block => block.Value.Text));
@@ -159,11 +167,11 @@ internal sealed class EchoAgent(AcpClientCaller client) : IAcpAgentHandler
                 await client.SessionUpdateAsync(update, CancellationToken.None);
                 session.History.Enqueue(update);
             }
-            await SendAsync(id, new
+            IdleStateUpdate idle = work.IsCancellationRequested ? new IdleStateUpdate.Cancelled() : new IdleStateUpdate.EndTurn();
+            await client.SessionUpdateAsync(new UpdateSessionNotification
             {
-                sessionUpdate = "state_update",
-                state = "idle",
-                stopReason = work.IsCancellationRequested ? "cancelled" : "end_turn"
+                SessionId = id,
+                Update = new StateUpdate.Idle(idle)
             }, CancellationToken.None);
         }
         catch (Exception error) when (error is IOException or OperationCanceledException)
@@ -190,15 +198,6 @@ internal sealed class EchoAgent(AcpClientCaller client) : IAcpAgentHandler
         if (!Path.IsPathFullyQualified(path.Value))
             throw new AcpRpcException(-32602, "A working directory must be an absolute path.");
     }
-
-    private Task SendAsync<T>(SessionId id, T body, CancellationToken ct) =>
-        client.SessionUpdateAsync(Update(id, JsonSerializer.SerializeToElement(body)), ct);
-
-    private static UpdateSessionNotification Update(SessionId id, JsonElement body) => new()
-    {
-        SessionId = id,
-        Update = body.Deserialize(V2AcpJsonContext.Default.SessionUpdate)!
-    };
 
     private Session GetSession(SessionId id) =>
         _sessions.TryGetValue(id.Value, out var session) ? session : throw UnknownSession(id);

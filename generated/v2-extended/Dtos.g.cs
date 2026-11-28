@@ -1180,8 +1180,8 @@ public abstract partial class AuthMethod
             var matches = AcpDtoWire.Select(value, [69, 70, 71]);
             AuthMethod Materialize(int match) => match switch
             {
-                0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AuthMethodTerminal>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Agent(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AuthMethodAgent>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AuthMethodTerminal>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Agent(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AuthMethodAgent>(AcpDtoWire.Without(value, ["type"], options), options)),
                 2 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AuthMethodOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -1601,8 +1601,8 @@ public abstract partial class AvailableCommand
             var matches = AcpDtoWire.Select(value, [82, 83, 84]);
             AvailableCommand Materialize(int match) => match switch
             {
-                0 => new Command(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Command>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Skill(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Skill>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Command(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Command>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Skill(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Skill>(AcpDtoWire.Without(value, ["type"], options), options)),
                 2 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AvailableCommandOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -1695,7 +1695,7 @@ public abstract partial class AvailableCommandInput
             var matches = AcpDtoWire.Select(value, [86, 87]);
             AvailableCommandInput Materialize(int match) => match switch
             {
-                0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TextCommandInput>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TextCommandInput>(AcpDtoWire.Without(value, ["type"], options), options)),
                 1 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AvailableCommandInputOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -1949,9 +1949,9 @@ public abstract partial class BackgroundWork
             var matches = AcpDtoWire.Select(value, [95, 96, 97, 98]);
             BackgroundWork Materialize(int match) => match switch
             {
-                0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundTerminal>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundToolCall>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Subagent(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundSubagent>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundTerminal>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundToolCall>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Subagent(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundSubagent>(AcpDtoWire.Without(value, ["type"], options), options)),
                 3 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BackgroundWorkOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -3710,12 +3710,12 @@ public abstract partial class ContentBlock
             var matches = AcpDtoWire.Select(value, [171, 172, 173, 174, 175, 176, 177]);
             ContentBlock Materialize(int match) => match switch
             {
-                0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TextContent>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Image(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ImageContent>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Audio(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AudioContent>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new ResourceLink(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ResourceLink>(AcpDtoWire.Without(value, ["type"]), options)),
-                4 => new Resource(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.EmbeddedResource>(AcpDtoWire.Without(value, ["type"]), options)),
-                5 => new Skill(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SkillReference>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TextContent>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Image(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ImageContent>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Audio(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AudioContent>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new ResourceLink(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ResourceLink>(AcpDtoWire.Without(value, ["type"], options), options)),
+                4 => new Resource(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.EmbeddedResource>(AcpDtoWire.Without(value, ["type"], options), options)),
+                5 => new Skill(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SkillReference>(AcpDtoWire.Without(value, ["type"], options), options)),
                 6 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentBlockOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -4671,12 +4671,12 @@ public abstract partial class CursorAnchor
             var matches = AcpDtoWire.Select(value, [199, 200, 201, 202, 203, 204, 205]);
             CursorAnchor Materialize(int match) => match switch
             {
-                0 => new UserMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new AgentMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new AgentThought(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new SessionMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"]), options)),
-                4 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorToolCallAnchor>(AcpDtoWire.Without(value, ["type"]), options)),
-                5 => new Compaction(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorCompactionAnchor>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new UserMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new AgentMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new AgentThought(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new SessionMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorMessageAnchor>(AcpDtoWire.Without(value, ["type"], options), options)),
+                4 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorToolCallAnchor>(AcpDtoWire.Without(value, ["type"], options), options)),
+                5 => new Compaction(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorCompactionAnchor>(AcpDtoWire.Without(value, ["type"], options), options)),
                 6 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorAnchorOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -6204,11 +6204,11 @@ public abstract partial class ElicitationPropertySchema
             var matches = AcpDtoWire.Select(value, [248, 249, 250, 251, 252, 253]);
             ElicitationPropertySchema Materialize(int match) => match switch
             {
-                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.StringPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Number(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.NumberPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Integer(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.IntegerPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new Boolean(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BooleanPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
-                4 => new Array(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.MultiSelectPropertySchema>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.StringPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Number(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.NumberPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Integer(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.IntegerPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new Boolean(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.BooleanPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
+                4 => new Array(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.MultiSelectPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
                 5 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ElicitationPropertySchemaOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -8889,9 +8889,9 @@ public abstract partial class McpServer
             var matches = AcpDtoWire.Select(value, [341, 342, 343, 344]);
             McpServer Materialize(int match) => match switch
             {
-                0 => new Http(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerHttp>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Acp(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerAcp>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Stdio(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerStdio>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Http(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerHttp>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Acp(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerAcp>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Stdio(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerStdio>(AcpDtoWire.Without(value, ["type"], options), options)),
                 3 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.McpServerOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -9489,7 +9489,7 @@ public abstract partial class MultiSelectItems
             var matches = AcpDtoWire.Select(value, [360, 361, 362]);
             MultiSelectItems Materialize(int match) => match switch
             {
-                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.StringMultiSelectItems>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.StringMultiSelectItems>(AcpDtoWire.Without(value, ["type"], options), options)),
                 1 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.MultiSelectItemsOtherPayload>(value, options)),
                 2 => new Titled(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TitledMultiSelectItems>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
@@ -10294,8 +10294,8 @@ public abstract partial class PlanUpdateContent
             var matches = AcpDtoWire.Select(value, [392, 393, 394]);
             PlanUpdateContent Materialize(int match) => match switch
             {
-                0 => new Items(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanItems>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Markdown(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanMarkdown>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Items(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanItems>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Markdown(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanMarkdown>(AcpDtoWire.Without(value, ["type"], options), options)),
                 2 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanUpdateContentOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -11696,7 +11696,7 @@ public abstract partial class ReplayFrom
             var matches = AcpDtoWire.Select(value, [435, 436]);
             ReplayFrom Materialize(int match) => match switch
             {
-                0 => new Start(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ReplayFromStart>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Start(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ReplayFromStart>(AcpDtoWire.Without(value, ["type"], options), options)),
                 1 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ReplayFromOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -11888,8 +11888,8 @@ public abstract partial class RequestPermissionOutcome
             var matches = AcpDtoWire.Select(value, [439, 440, 441]);
             RequestPermissionOutcome Materialize(int match) => match switch
             {
-                0 => new Cancelled(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CancelledPermissionOutcome>(AcpDtoWire.Without(value, ["outcome"]), options)),
-                1 => new Selected(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SelectedPermissionOutcome>(AcpDtoWire.Without(value, ["outcome"]), options)),
+                0 => new Cancelled(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CancelledPermissionOutcome>(AcpDtoWire.Without(value, ["outcome"], options), options)),
+                1 => new Selected(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SelectedPermissionOutcome>(AcpDtoWire.Without(value, ["outcome"], options), options)),
                 2 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.RequestPermissionOutcomeOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -12083,8 +12083,8 @@ public abstract partial class RequestPermissionSubject
             var matches = AcpDtoWire.Select(value, [448, 449, 450]);
             RequestPermissionSubject Materialize(int match) => match switch
             {
-                0 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallPermissionSubject>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Command(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CommandPermissionSubject>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new ToolCall(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallPermissionSubject>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Command(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CommandPermissionSubject>(AcpDtoWire.Without(value, ["type"], options), options)),
                 2 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.RequestPermissionSubjectOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -14070,822 +14070,6 @@ public sealed partial class SessionTitleCapabilities
     }
 }
 
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdatePayload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdatePayload
-{
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("state")]
-    public string State => "running";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdatePayload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdatePayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 510, reading: true);
-            return new()
-            {
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["background", "_meta", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdatePayload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["background", "_meta", "state", "sessionUpdate"], 510, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public string StopReason => "end_turn";
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 511, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 511, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public string StopReason => "max_tokens";
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 512, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 512, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public string StopReason => "max_turn_requests";
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 513, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 513, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public string StopReason => "refusal";
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 514, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 514, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public string StopReason => "cancelled";
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 515, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 515, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public string StopReason => "error";
-    [JsonPropertyName("error")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Error?> Error { get; init; }
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 516, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                Error = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Error?>(value, "error", 280, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "error", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            if (value.Error.HasValue)
-                fields.Add("error", AcpDtoWire.Element(value.Error.Value, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "error", "state", "sessionUpdate"], 516, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    public required string StopReason { get; init; }
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 517, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                StopReason = AcpDtoWire.Required<string>(value, "stopReason", 0, options),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 517, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload
-{
-    [JsonPropertyName("usage")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.Usage?> Usage { get; init; }
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("stopReason")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<AcpJsonNull> StopReason { get; init; }
-    [JsonPropertyName("state")]
-    public string State => "idle";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 518, reading: true);
-            return new()
-            {
-                Usage = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Usage?>(value, "usage", 296, options, nullable: true),
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                StopReason = AcpDtoWire.Optional<AcpJsonNull>(value, "stopReason", 52, options),
-                ExtensionData = AcpDtoWire.Extensions(value, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Usage.HasValue)
-                fields.Add("usage", AcpDtoWire.Element(value.Usage.Value, options));
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            if (value.StopReason.HasValue)
-                fields.Add("stopReason", AcpDtoWire.Element(value.StopReason.Value, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["usage", "background", "_meta", "stopReason", "state", "sessionUpdate"], 518, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdateCasePayload.WireConverter))]
-public abstract partial class SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-{
-    private SessionUpdateStateUpdatePayloadStateUpdateCasePayload() { }
-
-    public sealed class StateUpdate(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdate() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload Value { get; } = value;
-    }
-    public sealed class StateUpdateCase(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdateCase() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload Value { get; } = value;
-    }
-    public sealed class StateUpdate2(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdate2() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate3(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdate3() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate4(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdate4() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate5(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdate5() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate6(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate7(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload value) : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        public StateUpdate7() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload Value { get; } = value;
-    }
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload value) => new StateUpdate(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload value) => new StateUpdateCase(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload value) => new StateUpdate2(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload value) => new StateUpdate3(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload value) => new StateUpdate4(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload value) => new StateUpdate5(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload value) => new StateUpdate6(value);
-    public static implicit operator SessionUpdateStateUpdatePayloadStateUpdateCasePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload value) => new StateUpdate7(value);
-    public sealed class Ambiguous : SessionUpdateStateUpdatePayloadStateUpdateCasePayload
-    {
-        internal Ambiguous(JsonElement raw, IReadOnlyList<SessionUpdateStateUpdatePayloadStateUpdateCasePayload> candidates)
-        {
-            Raw = raw;
-            Candidates = candidates;
-        }
-        public JsonElement Raw { get; }
-        public IReadOnlyList<SessionUpdateStateUpdatePayloadStateUpdateCasePayload> Candidates { get; }
-    }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdateCasePayload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdateCasePayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 519, reading: true);
-            var matches = AcpDtoWire.Select(value, [511, 512, 513, 514, 515, 516, 517, 518]);
-            SessionUpdateStateUpdatePayloadStateUpdateCasePayload Materialize(int match) => match switch
-            {
-                0 => new StateUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload>(value, options)),
-                1 => new StateUpdateCase(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload>(value, options)),
-                2 => new StateUpdate2(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload>(value, options)),
-                3 => new StateUpdate3(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload>(value, options)),
-                4 => new StateUpdate4(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload>(value, options)),
-                5 => new StateUpdate5(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload>(value, options)),
-                6 => new StateUpdate6(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload>(value, options)),
-                7 => new StateUpdate7(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload>(value, options)),
-                _ => throw new JsonException("Unrecognized union branch.")
-            };
-            if (matches.Count > 1)
-                return new Ambiguous(value.Clone(), matches.Select(Materialize).ToArray());
-            return Materialize(matches.Single());
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdateCasePayload value, JsonSerializerOptions options)
-        {
-            var element = value switch
-            {
-                StateUpdate arm => AcpDtoWire.Case(arm.Value, 511, options),
-                StateUpdateCase arm => AcpDtoWire.Case(arm.Value, 512, options),
-                StateUpdate2 arm => AcpDtoWire.Case(arm.Value, 513, options),
-                StateUpdate3 arm => AcpDtoWire.Case(arm.Value, 514, options),
-                StateUpdate4 arm => AcpDtoWire.Case(arm.Value, 515, options),
-                StateUpdate5 arm => AcpDtoWire.Case(arm.Value, 516, options),
-                StateUpdate6 arm => AcpDtoWire.Case(arm.Value, 517, options),
-                StateUpdate7 arm => AcpDtoWire.Case(arm.Value, 518, options),
-                Ambiguous arm => arm.Raw,
-                _ => throw new JsonException("Unrecognized union branch.")
-            };
-            AcpDtoWire.Require(element, 519, reading: false);
-            element.WriteTo(writer);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdate2Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdate2Payload
-{
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("state")]
-    public string State => "requires_action";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdate2Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdate2Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 520, reading: true);
-            return new()
-            {
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["background", "_meta", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdate2Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["background", "_meta", "state", "sessionUpdate"], 520, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdate3Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdate3Payload
-{
-    [JsonPropertyName("background")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?> Background { get; init; }
-    [JsonPropertyName("_meta")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
-    [JsonPropertyName("state")]
-    public string State => "unknown";
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdate3Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdate3Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 521, reading: true);
-            return new()
-            {
-                Background = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.BackgroundWork[]?>(value, "background", 297, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["background", "_meta", "state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdate3Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            if (value.Background.HasValue)
-                fields.Add("background", AcpDtoWire.Element(value.Background.Value, options));
-            if (value.Meta.HasValue)
-                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["background", "_meta", "state", "sessionUpdate"], 521, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayloadStateUpdate4Payload.WireConverter))]
-public sealed partial class SessionUpdateStateUpdatePayloadStateUpdate4Payload
-{
-    [JsonPropertyName("state")]
-    public required string State { get; init; }
-    [JsonPropertyName("sessionUpdate")]
-    public string SessionUpdate => "state_update";
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayloadStateUpdate4Payload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayloadStateUpdate4Payload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 522, reading: true);
-            return new()
-            {
-                State = AcpDtoWire.Required<string>(value, "state", 0, options),
-                ExtensionData = AcpDtoWire.Extensions(value, ["state", "sessionUpdate"])
-            };
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayloadStateUpdate4Payload value, JsonSerializerOptions options)
-        {
-            if (value is null) throw new JsonException("Expected an ACP object.");
-            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            fields.Add("state", AcpDtoWire.Element(value.State, options));
-            fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state", "sessionUpdate"], 522, options);
-        }
-    }
-}
-
-[JsonConverter(typeof(SessionUpdateStateUpdatePayload.WireConverter))]
-public abstract partial class SessionUpdateStateUpdatePayload
-{
-    private SessionUpdateStateUpdatePayload() { }
-
-    public sealed class StateUpdate(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdatePayload value) : SessionUpdateStateUpdatePayload
-    {
-        public StateUpdate() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdatePayload Value { get; } = value;
-    }
-    public sealed class StateUpdateCase(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayload value) : SessionUpdateStateUpdatePayload
-    {
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayload Value { get; } = value;
-    }
-    public sealed class StateUpdate2(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate2Payload value) : SessionUpdateStateUpdatePayload
-    {
-        public StateUpdate2() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate2Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate3(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate3Payload value) : SessionUpdateStateUpdatePayload
-    {
-        public StateUpdate3() : this(new()) { }
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate3Payload Value { get; } = value;
-    }
-    public sealed class StateUpdate4(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate4Payload value) : SessionUpdateStateUpdatePayload
-    {
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate4Payload Value { get; } = value;
-    }
-    public static implicit operator SessionUpdateStateUpdatePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdatePayload value) => new StateUpdate(value);
-    public static implicit operator SessionUpdateStateUpdatePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayload value) => new StateUpdateCase(value);
-    public static implicit operator SessionUpdateStateUpdatePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate2Payload value) => new StateUpdate2(value);
-    public static implicit operator SessionUpdateStateUpdatePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate3Payload value) => new StateUpdate3(value);
-    public static implicit operator SessionUpdateStateUpdatePayload(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate4Payload value) => new StateUpdate4(value);
-    public sealed class Ambiguous : SessionUpdateStateUpdatePayload
-    {
-        internal Ambiguous(JsonElement raw, IReadOnlyList<SessionUpdateStateUpdatePayload> candidates)
-        {
-            Raw = raw;
-            Candidates = candidates;
-        }
-        public JsonElement Raw { get; }
-        public IReadOnlyList<SessionUpdateStateUpdatePayload> Candidates { get; }
-    }
-
-    public sealed class WireConverter : JsonConverter<SessionUpdateStateUpdatePayload>
-    {
-        public override bool HandleNull => true;
-        public override SessionUpdateStateUpdatePayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-        {
-            using var document = JsonDocument.ParseValue(ref reader);
-            var value = document.RootElement;
-            AcpDtoWire.Require(value, 523, reading: true);
-            var matches = AcpDtoWire.Select(value, [510, 519, 520, 521, 522]);
-            SessionUpdateStateUpdatePayload Materialize(int match) => match switch
-            {
-                0 => new StateUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdatePayload>(value, options)),
-                1 => new StateUpdateCase(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayload>(value, options)),
-                2 => new StateUpdate2(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate2Payload>(value, options)),
-                3 => new StateUpdate3(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate3Payload>(value, options)),
-                4 => new StateUpdate4(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate4Payload>(value, options)),
-                _ => throw new JsonException("Unrecognized union branch.")
-            };
-            if (matches.Count > 1)
-                return new Ambiguous(value.Clone(), matches.Select(Materialize).ToArray());
-            return Materialize(matches.Single());
-        }
-        public override void Write(Utf8JsonWriter writer, SessionUpdateStateUpdatePayload value, JsonSerializerOptions options)
-        {
-            var element = value switch
-            {
-                StateUpdate arm => AcpDtoWire.Case(arm.Value, 510, options),
-                StateUpdateCase arm => AcpDtoWire.Case(arm.Value, 519, options),
-                StateUpdate2 arm => AcpDtoWire.Case(arm.Value, 520, options),
-                StateUpdate3 arm => AcpDtoWire.Case(arm.Value, 521, options),
-                StateUpdate4 arm => AcpDtoWire.Case(arm.Value, 522, options),
-                Ambiguous arm => arm.Raw,
-                _ => throw new JsonException("Unrecognized union branch.")
-            };
-            AcpDtoWire.Require(element, 523, reading: false);
-            element.WriteTo(writer);
-        }
-    }
-}
-
 [JsonConverter(typeof(SessionUpdateOtherPayload.WireConverter))]
 public sealed partial class SessionUpdateOtherPayload
 {
@@ -14901,7 +14085,7 @@ public sealed partial class SessionUpdateOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 543, reading: true);
+            AcpDtoWire.Require(value, 530, reading: true);
             return new()
             {
                 SessionUpdate = AcpDtoWire.Required<string>(value, "sessionUpdate", 0, options),
@@ -14913,7 +14097,7 @@ public sealed partial class SessionUpdateOtherPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("sessionUpdate", AcpDtoWire.Element(value.SessionUpdate, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionUpdate"], 543, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionUpdate"], 530, options);
         }
     }
 }
@@ -14947,9 +14131,9 @@ public abstract partial class SessionUpdate
     {
         public global::DotHarness.Acp.V2.Experimental.AgentThought Value { get; } = value;
     }
-    public sealed class StateUpdate(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayload value) : SessionUpdate
+    public sealed class StateUpdate(global::DotHarness.Acp.V2.Experimental.StateUpdate value) : SessionUpdate
     {
-        public global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayload Value { get; } = value;
+        public global::DotHarness.Acp.V2.Experimental.StateUpdate Value { get; } = value;
     }
     public sealed class ToolCallContentChunk(global::DotHarness.Acp.V2.Experimental.ToolCallContentChunk value) : SessionUpdate
     {
@@ -15036,7 +14220,7 @@ public abstract partial class SessionUpdate
     public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.UserMessage value) => new UserMessage(value);
     public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.AgentMessage value) => new AgentMessage(value);
     public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.AgentThought value) => new AgentThought(value);
-    public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayload value) => new StateUpdate(value);
+    public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.StateUpdate value) => new StateUpdate(value);
     public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.ToolCallContentChunk value) => new ToolCallContentChunk(value);
     public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.ToolCallUpdate value) => new ToolCallUpdate(value);
     public static implicit operator SessionUpdate(global::DotHarness.Acp.V2.Experimental.TerminalUpdate value) => new TerminalUpdate(value);
@@ -15075,36 +14259,36 @@ public abstract partial class SessionUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 544, reading: true);
-            var matches = AcpDtoWire.Select(value, [504, 505, 506, 507, 508, 509, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543]);
+            AcpDtoWire.Require(value, 531, reading: true);
+            var matches = AcpDtoWire.Select(value, [504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530]);
             SessionUpdate Materialize(int match) => match switch
             {
-                0 => new UserMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                1 => new UserMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.UserMessage>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                2 => new AgentMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                3 => new AgentMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AgentMessage>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                4 => new AgentThoughtChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                5 => new AgentThought(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AgentThought>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                6 => new StateUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayload>(value, options)),
-                7 => new ToolCallContentChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                8 => new ToolCallUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                9 => new TerminalUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TerminalUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                10 => new TerminalOutputChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TerminalOutputChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                11 => new PlanUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                12 => new PlanRemoved(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanRemoved>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                13 => new AvailableCommandsUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AvailableCommandsUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                14 => new ConfigOptionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ConfigOptionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                15 => new SessionInfoUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionInfoUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                16 => new UsageUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.UsageUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                17 => new Notice(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Notice>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                18 => new CompactionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CompactionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                19 => new CompactionSummaryChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CompactionSummaryChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                20 => new ReplayComplete(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ReplayComplete>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                21 => new PromptSuggestionsUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PromptSuggestionsUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                22 => new CursorUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                23 => new SubagentUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SubagentUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                24 => new SessionMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionMessage>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
-                25 => new SessionMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionMessageChunk>(AcpDtoWire.Without(value, ["sessionUpdate"]), options)),
+                0 => new UserMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                1 => new UserMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.UserMessage>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                2 => new AgentMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                3 => new AgentMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AgentMessage>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                4 => new AgentThoughtChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                5 => new AgentThought(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AgentThought>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                6 => new StateUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.StateUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                7 => new ToolCallContentChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                8 => new ToolCallUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                9 => new TerminalUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TerminalUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                10 => new TerminalOutputChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.TerminalOutputChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                11 => new PlanUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                12 => new PlanRemoved(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PlanRemoved>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                13 => new AvailableCommandsUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.AvailableCommandsUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                14 => new ConfigOptionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ConfigOptionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                15 => new SessionInfoUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionInfoUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                16 => new UsageUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.UsageUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                17 => new Notice(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Notice>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                18 => new CompactionUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CompactionUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                19 => new CompactionSummaryChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CompactionSummaryChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                20 => new ReplayComplete(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ReplayComplete>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                21 => new PromptSuggestionsUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.PromptSuggestionsUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                22 => new CursorUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.CursorUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                23 => new SubagentUpdate(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SubagentUpdate>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                24 => new SessionMessage(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionMessage>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
+                25 => new SessionMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionMessageChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
                 26 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionUpdateOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -15122,31 +14306,31 @@ public abstract partial class SessionUpdate
                 AgentMessage arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_message\u0022")], 507, options),
                 AgentThoughtChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_thought_chunk\u0022")], 508, options),
                 AgentThought arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_thought\u0022")], 509, options),
-                StateUpdate arm => AcpDtoWire.Case(arm.Value, 523, options),
-                ToolCallContentChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call_content_chunk\u0022")], 524, options),
-                ToolCallUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call_update\u0022")], 525, options),
-                TerminalUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022terminal_update\u0022")], 526, options),
-                TerminalOutputChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022terminal_output_chunk\u0022")], 527, options),
-                PlanUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_update\u0022")], 528, options),
-                PlanRemoved arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_removed\u0022")], 529, options),
-                AvailableCommandsUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022available_commands_update\u0022")], 530, options),
-                ConfigOptionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022config_option_update\u0022")], 531, options),
-                SessionInfoUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_info_update\u0022")], 532, options),
-                UsageUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022usage_update\u0022")], 533, options),
-                Notice arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022notice\u0022")], 534, options),
-                CompactionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_update\u0022")], 535, options),
-                CompactionSummaryChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_summary_chunk\u0022")], 536, options),
-                ReplayComplete arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022replay_complete\u0022")], 537, options),
-                PromptSuggestionsUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022prompt_suggestions_update\u0022")], 538, options),
-                CursorUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022cursor_update\u0022")], 539, options),
-                SubagentUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022subagent_update\u0022")], 540, options),
-                SessionMessage arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message\u0022")], 541, options),
-                SessionMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message_chunk\u0022")], 542, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 543, options),
+                StateUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022state_update\u0022")], 510, options),
+                ToolCallContentChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call_content_chunk\u0022")], 511, options),
+                ToolCallUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call_update\u0022")], 512, options),
+                TerminalUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022terminal_update\u0022")], 513, options),
+                TerminalOutputChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022terminal_output_chunk\u0022")], 514, options),
+                PlanUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_update\u0022")], 515, options),
+                PlanRemoved arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_removed\u0022")], 516, options),
+                AvailableCommandsUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022available_commands_update\u0022")], 517, options),
+                ConfigOptionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022config_option_update\u0022")], 518, options),
+                SessionInfoUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_info_update\u0022")], 519, options),
+                UsageUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022usage_update\u0022")], 520, options),
+                Notice arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022notice\u0022")], 521, options),
+                CompactionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_update\u0022")], 522, options),
+                CompactionSummaryChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_summary_chunk\u0022")], 523, options),
+                ReplayComplete arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022replay_complete\u0022")], 524, options),
+                PromptSuggestionsUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022prompt_suggestions_update\u0022")], 525, options),
+                CursorUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022cursor_update\u0022")], 526, options),
+                SubagentUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022subagent_update\u0022")], 527, options),
+                SessionMessage arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message\u0022")], 528, options),
+                SessionMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message_chunk\u0022")], 529, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 530, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 544, reading: false);
+            AcpDtoWire.Require(element, 531, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -15177,13 +14361,13 @@ public sealed partial class SetProviderRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 545, reading: true);
+            AcpDtoWire.Require(value, 532, reading: true);
             return new()
             {
                 ProviderId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ProviderId>(value, "providerId", 236, options),
                 ApiType = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.LlmProtocol>(value, "apiType", 416, options),
                 BaseUrl = AcpDtoWire.Required<string>(value, "baseUrl", 101, options),
-                Headers = AcpDtoWire.Optional<Dictionary<string, string>>(value, "headers", 546, options),
+                Headers = AcpDtoWire.Optional<Dictionary<string, string>>(value, "headers", 533, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["providerId", "apiType", "baseUrl", "headers", "_meta"])
             };
@@ -15199,7 +14383,7 @@ public sealed partial class SetProviderRequest
                 fields.Add("headers", AcpDtoWire.Element(value.Headers.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["providerId", "apiType", "baseUrl", "headers", "_meta"], 545, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["providerId", "apiType", "baseUrl", "headers", "_meta"], 532, options);
         }
     }
 }
@@ -15262,7 +14446,7 @@ public sealed partial class SetSessionConfigOptionRequestIdPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 547, reading: true);
+            AcpDtoWire.Require(value, 534, reading: true);
             return new()
             {
                 SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionId>(value, "sessionId", 62, options),
@@ -15282,7 +14466,7 @@ public sealed partial class SetSessionConfigOptionRequestIdPayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 547, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 534, options);
         }
     }
 }
@@ -15311,7 +14495,7 @@ public sealed partial class SetSessionConfigOptionRequestBooleanPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 548, reading: true);
+            AcpDtoWire.Require(value, 535, reading: true);
             return new()
             {
                 SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionId>(value, "sessionId", 62, options),
@@ -15331,7 +14515,7 @@ public sealed partial class SetSessionConfigOptionRequestBooleanPayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 548, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 535, options);
         }
     }
 }
@@ -15360,7 +14544,7 @@ public sealed partial class SetSessionConfigOptionRequestOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 549, reading: true);
+            AcpDtoWire.Require(value, 536, reading: true);
             return new()
             {
                 SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionId>(value, "sessionId", 62, options),
@@ -15381,7 +14565,7 @@ public sealed partial class SetSessionConfigOptionRequestOtherPayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 549, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 536, options);
         }
     }
 }
@@ -15424,8 +14608,8 @@ public abstract partial class SetSessionConfigOptionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 550, reading: true);
-            var matches = AcpDtoWire.Select(value, [547, 548, 549]);
+            AcpDtoWire.Require(value, 537, reading: true);
+            var matches = AcpDtoWire.Select(value, [534, 535, 536]);
             SetSessionConfigOptionRequest Materialize(int match) => match switch
             {
                 0 => new Id(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SetSessionConfigOptionRequestIdPayload>(value, options)),
@@ -15441,13 +14625,13 @@ public abstract partial class SetSessionConfigOptionRequest
         {
             var element = value switch
             {
-                Id arm => AcpDtoWire.Case(arm.Value, 547, options),
-                Boolean arm => AcpDtoWire.Case(arm.Value, 548, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 549, options),
+                Id arm => AcpDtoWire.Case(arm.Value, 534, options),
+                Boolean arm => AcpDtoWire.Case(arm.Value, 535, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 536, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 550, reading: false);
+            AcpDtoWire.Require(element, 537, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -15511,7 +14695,7 @@ public sealed partial class SetSessionTitleRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 551, reading: true);
+            AcpDtoWire.Require(value, 538, reading: true);
             return new()
             {
                 SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionId>(value, "sessionId", 62, options),
@@ -15528,7 +14712,7 @@ public sealed partial class SetSessionTitleRequest
             fields.Add("title", AcpDtoWire.Element(value.Title, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "title", "_meta"], 551, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "title", "_meta"], 538, options);
         }
     }
 }
@@ -15551,7 +14735,7 @@ public sealed partial class SetSessionTitleResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 552, reading: true);
+            AcpDtoWire.Require(value, 539, reading: true);
             return new()
             {
                 Title = AcpDtoWire.Required<string>(value, "title", 0, options),
@@ -15566,7 +14750,7 @@ public sealed partial class SetSessionTitleResponse
             fields.Add("title", AcpDtoWire.Element(value.Title, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "_meta"], 552, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "_meta"], 539, options);
         }
     }
 }
@@ -15594,7 +14778,7 @@ public sealed partial class Skill
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 553, reading: true);
+            AcpDtoWire.Require(value, 540, reading: true);
             return new()
             {
                 Name = AcpDtoWire.Required<string>(value, "name", 0, options),
@@ -15614,7 +14798,7 @@ public sealed partial class Skill
                 fields.Add("path", AcpDtoWire.Element(value.Path.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "description", "path", "_meta"], 553, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "description", "path", "_meta"], 540, options);
         }
     }
 }
@@ -15637,7 +14821,7 @@ public sealed partial class SkillReference
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 554, reading: true);
+            AcpDtoWire.Require(value, 541, reading: true);
             return new()
             {
                 Name = AcpDtoWire.Required<string>(value, "name", 0, options),
@@ -15652,7 +14836,7 @@ public sealed partial class SkillReference
             fields.Add("name", AcpDtoWire.Element(value.Name, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "_meta"], 554, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "_meta"], 541, options);
         }
     }
 }
@@ -15672,7 +14856,7 @@ public sealed partial class StateUpdateOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 559, reading: true);
+            AcpDtoWire.Require(value, 546, reading: true);
             return new()
             {
                 State = AcpDtoWire.Required<string>(value, "state", 0, options),
@@ -15684,7 +14868,7 @@ public sealed partial class StateUpdateOtherPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("state", AcpDtoWire.Element(value.State, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state"], 559, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state"], 546, options);
         }
     }
 }
@@ -15740,14 +14924,14 @@ public abstract partial class StateUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 560, reading: true);
-            var matches = AcpDtoWire.Select(value, [555, 556, 557, 558, 559]);
+            AcpDtoWire.Require(value, 547, reading: true);
+            var matches = AcpDtoWire.Select(value, [542, 543, 544, 545, 546]);
             StateUpdate Materialize(int match) => match switch
             {
-                0 => new Running(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.RunningStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
-                1 => new Idle(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.IdleStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
-                2 => new RequiresAction(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.RequiresActionStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
-                3 => new Unknown(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.UnknownStateUpdate>(AcpDtoWire.Without(value, ["state"]), options)),
+                0 => new Running(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.RunningStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
+                1 => new Idle(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.IdleStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
+                2 => new RequiresAction(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.RequiresActionStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
+                3 => new Unknown(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.UnknownStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
                 4 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.StateUpdateOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -15759,15 +14943,15 @@ public abstract partial class StateUpdate
         {
             var element = value switch
             {
-                Running arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022running\u0022")], 555, options),
-                Idle arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022idle\u0022")], 556, options),
-                RequiresAction arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022requires_action\u0022")], 557, options),
-                Unknown arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022unknown\u0022")], 558, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 559, options),
+                Running arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022running\u0022")], 542, options),
+                Idle arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022idle\u0022")], 543, options),
+                RequiresAction arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022requires_action\u0022")], 544, options),
+                Unknown arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022unknown\u0022")], 545, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 546, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 560, reading: false);
+            AcpDtoWire.Require(element, 547, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -15788,13 +14972,13 @@ public readonly record struct StringFormat(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 561, reading: true);
+            AcpDtoWire.Require(value, 548, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, StringFormat value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 561, reading: false);
+            AcpDtoWire.Require(element, 548, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -15818,10 +15002,10 @@ public sealed partial class StringMultiSelectItems
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 562, reading: true);
+            AcpDtoWire.Require(value, 549, reading: true);
             return new()
             {
-                Enum = AcpDtoWire.Required<string[]>(value, "enum", 563, options),
+                Enum = AcpDtoWire.Required<string[]>(value, "enum", 550, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["enum", "_meta"])
             };
@@ -15833,7 +15017,7 @@ public sealed partial class StringMultiSelectItems
             fields.Add("enum", AcpDtoWire.Element(value.Enum, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["enum", "_meta"], 562, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["enum", "_meta"], 549, options);
         }
     }
 }
@@ -15878,17 +15062,17 @@ public sealed partial class StringPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 564, reading: true);
+            AcpDtoWire.Require(value, 551, reading: true);
             return new()
             {
                 Title = AcpDtoWire.Optional<string?>(value, "title", 59, options, nullable: true),
                 Description = AcpDtoWire.Optional<string?>(value, "description", 59, options, nullable: true),
-                MinLength = AcpDtoWire.Optional<uint?>(value, "minLength", 565, options, nullable: true),
-                MaxLength = AcpDtoWire.Optional<uint?>(value, "maxLength", 565, options, nullable: true),
-                Format = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.StringFormat?>(value, "format", 566, options, nullable: true),
+                MinLength = AcpDtoWire.Optional<uint?>(value, "minLength", 552, options, nullable: true),
+                MaxLength = AcpDtoWire.Optional<uint?>(value, "maxLength", 552, options, nullable: true),
+                Format = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.StringFormat?>(value, "format", 553, options, nullable: true),
                 Default = AcpDtoWire.Optional<string?>(value, "default", 59, options, nullable: true),
-                Enum = AcpDtoWire.Optional<string[]?>(value, "enum", 567, options, nullable: true),
-                OneOf = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.EnumOption[]?>(value, "oneOf", 568, options, nullable: true),
+                Enum = AcpDtoWire.Optional<string[]?>(value, "enum", 554, options, nullable: true),
+                OneOf = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.EnumOption[]?>(value, "oneOf", 555, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "description", "minLength", "maxLength", "format", "default", "enum", "oneOf", "_meta"])
             };
@@ -15915,7 +15099,7 @@ public sealed partial class StringPropertySchema
                 fields.Add("oneOf", AcpDtoWire.Element(value.OneOf.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minLength", "maxLength", "format", "default", "enum", "oneOf", "_meta"], 564, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minLength", "maxLength", "format", "default", "enum", "oneOf", "_meta"], 551, options);
         }
     }
 }
@@ -15939,10 +15123,10 @@ public sealed partial class SubagentSessionCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 569, reading: true);
+            AcpDtoWire.Require(value, 556, reading: true);
             return new()
             {
-                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.SessionCancelCapabilities?>(value, "cancel", 570, options, nullable: true),
+                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.SessionCancelCapabilities?>(value, "cancel", 557, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cancel", "_meta"])
             };
@@ -15955,7 +15139,7 @@ public sealed partial class SubagentSessionCapabilities
                 fields.Add("cancel", AcpDtoWire.Element(value.Cancel.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 569, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 556, options);
         }
     }
 }
@@ -15996,16 +15180,16 @@ public sealed partial class SubagentUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 571, reading: true);
+            AcpDtoWire.Require(value, 558, reading: true);
             return new()
             {
                 SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionId>(value, "sessionId", 62, options),
                 Title = AcpDtoWire.Optional<string?>(value, "title", 59, options, nullable: true),
                 Description = AcpDtoWire.Optional<string?>(value, "description", 59, options, nullable: true),
-                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.SubagentSessionCapabilities?>(value, "capabilities", 572, options, nullable: true),
+                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.SubagentSessionCapabilities?>(value, "capabilities", 559, options, nullable: true),
                 State = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.StateUpdate?>(value, "state", 499, options, nullable: true),
                 Cwd = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.AbsolutePath?>(value, "cwd", 328, options, nullable: true),
-                AdditionalDirectories = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.AbsolutePath[]?>(value, "additionalDirectories", 573, options, nullable: true),
+                AdditionalDirectories = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.AbsolutePath[]?>(value, "additionalDirectories", 560, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "title", "description", "capabilities", "state", "cwd", "additionalDirectories", "_meta"])
             };
@@ -16029,7 +15213,7 @@ public sealed partial class SubagentUpdate
                 fields.Add("additionalDirectories", AcpDtoWire.Element(value.AdditionalDirectories.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "title", "description", "capabilities", "state", "cwd", "additionalDirectories", "_meta"], 571, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "title", "description", "capabilities", "state", "cwd", "additionalDirectories", "_meta"], 558, options);
         }
     }
 }
@@ -16054,10 +15238,10 @@ public sealed partial class SystemPrompt
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 574, reading: true);
+            AcpDtoWire.Require(value, 561, reading: true);
             return new()
             {
-                Mode = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SystemPromptMode>(value, "mode", 575, options),
+                Mode = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SystemPromptMode>(value, "mode", 562, options),
                 Content = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ContentBlock[]>(value, "content", 402, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["mode", "content", "_meta"])
@@ -16071,7 +15255,7 @@ public sealed partial class SystemPrompt
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mode", "content", "_meta"], 574, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mode", "content", "_meta"], 561, options);
         }
     }
 }
@@ -16089,13 +15273,13 @@ public readonly record struct SystemPromptMode(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 576, reading: true);
+            AcpDtoWire.Require(value, 563, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SystemPromptMode value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 576, reading: false);
+            AcpDtoWire.Require(element, 563, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -16226,10 +15410,10 @@ public sealed partial class TerminalCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 577, reading: true);
+            AcpDtoWire.Require(value, 564, reading: true);
             return new()
             {
-                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalCancelCapabilities?>(value, "cancel", 578, options, nullable: true),
+                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalCancelCapabilities?>(value, "cancel", 565, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cancel", "_meta"])
             };
@@ -16242,7 +15426,7 @@ public sealed partial class TerminalCapabilities
                 fields.Add("cancel", AcpDtoWire.Element(value.Cancel.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 577, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 564, options);
         }
     }
 }
@@ -16269,7 +15453,7 @@ public sealed partial class TerminalExitStatus
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 579, reading: true);
+            AcpDtoWire.Require(value, 566, reading: true);
             return new()
             {
                 ExitCode = AcpDtoWire.Optional<long?>(value, "exitCode", 324, options, nullable: true),
@@ -16288,7 +15472,7 @@ public sealed partial class TerminalExitStatus
                 fields.Add("signal", AcpDtoWire.Element(value.Signal.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["exitCode", "signal", "_meta"], 579, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["exitCode", "signal", "_meta"], 566, options);
         }
     }
 }
@@ -16334,7 +15518,7 @@ public sealed partial class TerminalOutput
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 580, reading: true);
+            AcpDtoWire.Require(value, 567, reading: true);
             return new()
             {
                 Data = AcpDtoWire.Required<string>(value, "data", 0, options),
@@ -16349,7 +15533,7 @@ public sealed partial class TerminalOutput
             fields.Add("data", AcpDtoWire.Element(value.Data, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["data", "_meta"], 580, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["data", "_meta"], 567, options);
         }
     }
 }
@@ -16374,7 +15558,7 @@ public sealed partial class TerminalOutputChunk
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 581, reading: true);
+            AcpDtoWire.Require(value, 568, reading: true);
             return new()
             {
                 TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.TerminalId>(value, "terminalId", 92, options),
@@ -16391,7 +15575,7 @@ public sealed partial class TerminalOutputChunk
             fields.Add("data", AcpDtoWire.Element(value.Data, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "data", "_meta"], 581, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "data", "_meta"], 568, options);
         }
     }
 }
@@ -16416,11 +15600,11 @@ public sealed partial class TerminalSize
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 582, reading: true);
+            AcpDtoWire.Require(value, 569, reading: true);
             return new()
             {
-                Cols = AcpDtoWire.Required<ushort>(value, "cols", 583, options),
-                Rows = AcpDtoWire.Required<ushort>(value, "rows", 583, options),
+                Cols = AcpDtoWire.Required<ushort>(value, "cols", 570, options),
+                Rows = AcpDtoWire.Required<ushort>(value, "rows", 570, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cols", "rows", "_meta"])
             };
@@ -16433,7 +15617,7 @@ public sealed partial class TerminalSize
             fields.Add("rows", AcpDtoWire.Element(value.Rows, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cols", "rows", "_meta"], 582, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cols", "rows", "_meta"], 569, options);
         }
     }
 }
@@ -16474,16 +15658,16 @@ public sealed partial class TerminalUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 584, reading: true);
+            AcpDtoWire.Require(value, 571, reading: true);
             return new()
             {
                 TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.TerminalId>(value, "terminalId", 92, options),
                 Command = AcpDtoWire.Optional<string?>(value, "command", 59, options, nullable: true),
                 Cwd = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.AbsolutePath?>(value, "cwd", 388, options, nullable: true),
-                Output = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalOutput?>(value, "output", 585, options, nullable: true),
-                ExitStatus = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalExitStatus?>(value, "exitStatus", 586, options, nullable: true),
-                Size = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalSize?>(value, "size", 587, options, nullable: true),
-                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalCapabilities?>(value, "capabilities", 588, options, nullable: true),
+                Output = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalOutput?>(value, "output", 572, options, nullable: true),
+                ExitStatus = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalExitStatus?>(value, "exitStatus", 573, options, nullable: true),
+                Size = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalSize?>(value, "size", 574, options, nullable: true),
+                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.TerminalCapabilities?>(value, "capabilities", 575, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["terminalId", "command", "cwd", "output", "exitStatus", "size", "capabilities", "_meta"])
             };
@@ -16507,7 +15691,7 @@ public sealed partial class TerminalUpdate
                 fields.Add("capabilities", AcpDtoWire.Element(value.Capabilities.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "command", "cwd", "output", "exitStatus", "size", "capabilities", "_meta"], 584, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "command", "cwd", "output", "exitStatus", "size", "capabilities", "_meta"], 571, options);
         }
     }
 }
@@ -16530,7 +15714,7 @@ public sealed partial class TextCommandInput
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 589, reading: true);
+            AcpDtoWire.Require(value, 576, reading: true);
             return new()
             {
                 Hint = AcpDtoWire.Required<string>(value, "hint", 0, options),
@@ -16545,7 +15729,7 @@ public sealed partial class TextCommandInput
             fields.Add("hint", AcpDtoWire.Element(value.Hint, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["hint", "_meta"], 589, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["hint", "_meta"], 576, options);
         }
     }
 }
@@ -16571,7 +15755,7 @@ public sealed partial class TextContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 590, reading: true);
+            AcpDtoWire.Require(value, 577, reading: true);
             return new()
             {
                 Text = AcpDtoWire.Required<string>(value, "text", 0, options),
@@ -16589,7 +15773,7 @@ public sealed partial class TextContent
                 fields.Add("annotations", AcpDtoWire.Element(value.Annotations.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["text", "annotations", "_meta"], 590, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["text", "annotations", "_meta"], 577, options);
         }
     }
 }
@@ -16617,7 +15801,7 @@ public sealed partial class TextResourceContents
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 591, reading: true);
+            AcpDtoWire.Require(value, 578, reading: true);
             return new()
             {
                 Text = AcpDtoWire.Required<string>(value, "text", 0, options),
@@ -16637,7 +15821,7 @@ public sealed partial class TextResourceContents
                 fields.Add("mimeType", AcpDtoWire.Element(value.MimeType.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["text", "uri", "mimeType", "_meta"], 591, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["text", "uri", "mimeType", "_meta"], 578, options);
         }
     }
 }
@@ -16660,10 +15844,10 @@ public sealed partial class TitledMultiSelectItems
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 592, reading: true);
+            AcpDtoWire.Require(value, 579, reading: true);
             return new()
             {
-                AnyOf = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.EnumOption[]>(value, "anyOf", 593, options),
+                AnyOf = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.EnumOption[]>(value, "anyOf", 580, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["anyOf", "_meta"])
             };
@@ -16675,7 +15859,7 @@ public sealed partial class TitledMultiSelectItems
             fields.Add("anyOf", AcpDtoWire.Element(value.AnyOf, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["anyOf", "_meta"], 592, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["anyOf", "_meta"], 579, options);
         }
     }
 }
@@ -16733,10 +15917,10 @@ public sealed partial class ToolCallCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 594, reading: true);
+            AcpDtoWire.Require(value, 581, reading: true);
             return new()
             {
-                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallCancelCapabilities?>(value, "cancel", 595, options, nullable: true),
+                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallCancelCapabilities?>(value, "cancel", 582, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cancel", "_meta"])
             };
@@ -16749,7 +15933,7 @@ public sealed partial class ToolCallCapabilities
                 fields.Add("cancel", AcpDtoWire.Element(value.Cancel.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 594, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 581, options);
         }
     }
 }
@@ -16769,7 +15953,7 @@ public sealed partial class ToolCallContentOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 600, reading: true);
+            AcpDtoWire.Require(value, 587, reading: true);
             return new()
             {
                 Type = AcpDtoWire.Required<string>(value, "type", 0, options),
@@ -16781,7 +15965,7 @@ public sealed partial class ToolCallContentOtherPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type"], 600, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type"], 587, options);
         }
     }
 }
@@ -16834,14 +16018,14 @@ public abstract partial class ToolCallContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 601, reading: true);
-            var matches = AcpDtoWire.Select(value, [596, 597, 598, 599, 600]);
+            AcpDtoWire.Require(value, 588, reading: true);
+            var matches = AcpDtoWire.Select(value, [583, 584, 585, 586, 587]);
             ToolCallContent Materialize(int match) => match switch
             {
-                0 => new Content(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Content>(AcpDtoWire.Without(value, ["type"]), options)),
-                1 => new Diff(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Diff>(AcpDtoWire.Without(value, ["type"]), options)),
-                2 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Terminal>(AcpDtoWire.Without(value, ["type"]), options)),
-                3 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionReference>(AcpDtoWire.Without(value, ["type"]), options)),
+                0 => new Content(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Content>(AcpDtoWire.Without(value, ["type"], options), options)),
+                1 => new Diff(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Diff>(AcpDtoWire.Without(value, ["type"], options), options)),
+                2 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.Terminal>(AcpDtoWire.Without(value, ["type"], options), options)),
+                3 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.SessionReference>(AcpDtoWire.Without(value, ["type"], options), options)),
                 4 => new Other(AcpDtoWire.Read<global::DotHarness.Acp.V2.Experimental.ToolCallContentOtherPayload>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
@@ -16853,15 +16037,15 @@ public abstract partial class ToolCallContent
         {
             var element = value switch
             {
-                Content arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022content\u0022")], 596, options),
-                Diff arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022diff\u0022")], 597, options),
-                Terminal arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022terminal\u0022")], 598, options),
-                Session arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022session\u0022")], 599, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 600, options),
+                Content arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022content\u0022")], 583, options),
+                Diff arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022diff\u0022")], 584, options),
+                Terminal arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022terminal\u0022")], 585, options),
+                Session arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022session\u0022")], 586, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 587, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 601, reading: false);
+            AcpDtoWire.Require(element, 588, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -16887,11 +16071,11 @@ public sealed partial class ToolCallContentChunk
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 602, reading: true);
+            AcpDtoWire.Require(value, 589, reading: true);
             return new()
             {
                 ToolCallId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ToolCallId>(value, "toolCallId", 94, options),
-                Content = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ToolCallContent>(value, "content", 603, options),
+                Content = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ToolCallContent>(value, "content", 590, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["toolCallId", "content", "_meta"])
             };
@@ -16904,7 +16088,7 @@ public sealed partial class ToolCallContentChunk
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "content", "_meta"], 602, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "content", "_meta"], 589, options);
         }
     }
 }
@@ -16953,11 +16137,11 @@ public sealed partial class ToolCallLocation
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 604, reading: true);
+            AcpDtoWire.Require(value, 591, reading: true);
             return new()
             {
                 Path = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.AbsolutePath>(value, "path", 155, options),
-                Line = AcpDtoWire.Optional<uint?>(value, "line", 605, options, nullable: true),
+                Line = AcpDtoWire.Optional<uint?>(value, "line", 592, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["path", "line", "_meta"])
             };
@@ -16971,7 +16155,7 @@ public sealed partial class ToolCallLocation
                 fields.Add("line", AcpDtoWire.Element(value.Line.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["path", "line", "_meta"], 604, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["path", "line", "_meta"], 591, options);
         }
     }
 }
@@ -16994,10 +16178,10 @@ public sealed partial class ToolCallPermissionSubject
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 606, reading: true);
+            AcpDtoWire.Require(value, 593, reading: true);
             return new()
             {
-                ToolCall = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ToolCallUpdate>(value, "toolCall", 607, options),
+                ToolCall = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ToolCallUpdate>(value, "toolCall", 594, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["toolCall", "_meta"])
             };
@@ -17009,7 +16193,7 @@ public sealed partial class ToolCallPermissionSubject
             fields.Add("toolCall", AcpDtoWire.Element(value.ToolCall, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCall", "_meta"], 606, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCall", "_meta"], 593, options);
         }
     }
 }
@@ -17031,13 +16215,13 @@ public readonly record struct ToolCallStatus(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 608, reading: true);
+            AcpDtoWire.Require(value, 595, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ToolCallStatus value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 608, reading: false);
+            AcpDtoWire.Require(element, 595, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -17088,19 +16272,19 @@ public sealed partial class ToolCallUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 609, reading: true);
+            AcpDtoWire.Require(value, 596, reading: true);
             return new()
             {
                 ToolCallId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ToolCallId>(value, "toolCallId", 94, options),
                 Name = AcpDtoWire.Optional<string?>(value, "name", 59, options, nullable: true),
                 Title = AcpDtoWire.Optional<string?>(value, "title", 59, options, nullable: true),
-                Kind = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolKind?>(value, "kind", 610, options, nullable: true),
-                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallStatus?>(value, "status", 611, options, nullable: true),
-                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallContent[]?>(value, "content", 612, options, nullable: true),
-                Locations = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallLocation[]?>(value, "locations", 613, options, nullable: true),
-                RawInput = AcpDtoWire.Optional<JsonElement>(value, "rawInput", 614, options),
-                RawOutput = AcpDtoWire.Optional<JsonElement>(value, "rawOutput", 614, options),
-                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallCapabilities?>(value, "capabilities", 615, options, nullable: true),
+                Kind = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolKind?>(value, "kind", 597, options, nullable: true),
+                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallStatus?>(value, "status", 598, options, nullable: true),
+                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallContent[]?>(value, "content", 599, options, nullable: true),
+                Locations = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallLocation[]?>(value, "locations", 600, options, nullable: true),
+                RawInput = AcpDtoWire.Optional<JsonElement>(value, "rawInput", 601, options),
+                RawOutput = AcpDtoWire.Optional<JsonElement>(value, "rawOutput", 601, options),
+                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.ToolCallCapabilities?>(value, "capabilities", 602, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["toolCallId", "name", "title", "kind", "status", "content", "locations", "rawInput", "rawOutput", "capabilities", "_meta"])
             };
@@ -17130,7 +16314,7 @@ public sealed partial class ToolCallUpdate
                 fields.Add("capabilities", AcpDtoWire.Element(value.Capabilities.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "name", "title", "kind", "status", "content", "locations", "rawInput", "rawOutput", "capabilities", "_meta"], 609, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "name", "title", "kind", "status", "content", "locations", "rawInput", "rawOutput", "capabilities", "_meta"], 596, options);
         }
     }
 }
@@ -17156,13 +16340,13 @@ public readonly record struct ToolKind(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 616, reading: true);
+            AcpDtoWire.Require(value, 603, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ToolKind value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 616, reading: false);
+            AcpDtoWire.Require(element, 603, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -17300,11 +16484,11 @@ public sealed partial class UnsupportedProtocolVersionErrorData
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 617, reading: true);
+            AcpDtoWire.Require(value, 604, reading: true);
             return new()
             {
                 Requested = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ProtocolVersion>(value, "requested", 316, options),
-                Supported = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ProtocolVersion[]>(value, "supported", 618, options),
+                Supported = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.ProtocolVersion[]>(value, "supported", 605, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["requested", "supported", "_meta"])
             };
@@ -17317,7 +16501,7 @@ public sealed partial class UnsupportedProtocolVersionErrorData
             fields.Add("supported", AcpDtoWire.Element(value.Supported, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requested", "supported", "_meta"], 617, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requested", "supported", "_meta"], 604, options);
         }
     }
 }
@@ -17342,11 +16526,11 @@ public sealed partial class UpdateSessionNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 619, reading: true);
+            AcpDtoWire.Require(value, 606, reading: true);
             return new()
             {
                 SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionId>(value, "sessionId", 62, options),
-                Update = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionUpdate>(value, "update", 620, options),
+                Update = AcpDtoWire.Required<global::DotHarness.Acp.V2.Experimental.SessionUpdate>(value, "update", 607, options),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "update", "_meta"])
             };
@@ -17359,7 +16543,7 @@ public sealed partial class UpdateSessionNotification
             fields.Add("update", AcpDtoWire.Element(value.Update, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "update", "_meta"], 619, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "update", "_meta"], 606, options);
         }
     }
 }
@@ -17395,12 +16579,12 @@ public sealed partial class Usage
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 621, reading: true);
+            AcpDtoWire.Require(value, 608, reading: true);
             return new()
             {
-                TotalTokens = AcpDtoWire.Required<ulong>(value, "totalTokens", 622, options),
-                InputTokens = AcpDtoWire.Required<ulong>(value, "inputTokens", 622, options),
-                OutputTokens = AcpDtoWire.Required<ulong>(value, "outputTokens", 622, options),
+                TotalTokens = AcpDtoWire.Required<ulong>(value, "totalTokens", 609, options),
+                InputTokens = AcpDtoWire.Required<ulong>(value, "inputTokens", 609, options),
+                OutputTokens = AcpDtoWire.Required<ulong>(value, "outputTokens", 609, options),
                 ThoughtTokens = AcpDtoWire.Optional<ulong?>(value, "thoughtTokens", 455, options, nullable: true),
                 CachedReadTokens = AcpDtoWire.Optional<ulong?>(value, "cachedReadTokens", 455, options, nullable: true),
                 CachedWriteTokens = AcpDtoWire.Optional<ulong?>(value, "cachedWriteTokens", 455, options, nullable: true),
@@ -17423,7 +16607,7 @@ public sealed partial class Usage
                 fields.Add("cachedWriteTokens", AcpDtoWire.Element(value.CachedWriteTokens.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["totalTokens", "inputTokens", "outputTokens", "thoughtTokens", "cachedReadTokens", "cachedWriteTokens", "_meta"], 621, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["totalTokens", "inputTokens", "outputTokens", "thoughtTokens", "cachedReadTokens", "cachedWriteTokens", "_meta"], 608, options);
         }
     }
 }
@@ -17451,12 +16635,12 @@ public sealed partial class UsageUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 623, reading: true);
+            AcpDtoWire.Require(value, 610, reading: true);
             return new()
             {
-                Used = AcpDtoWire.Required<ulong>(value, "used", 622, options),
-                Size = AcpDtoWire.Required<ulong>(value, "size", 622, options),
-                Cost = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Cost?>(value, "cost", 624, options, nullable: true),
+                Used = AcpDtoWire.Required<ulong>(value, "used", 609, options),
+                Size = AcpDtoWire.Required<ulong>(value, "size", 609, options),
+                Cost = AcpDtoWire.Optional<global::DotHarness.Acp.V2.Experimental.Cost?>(value, "cost", 611, options, nullable: true),
                 Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["used", "size", "cost", "_meta"])
             };
@@ -17471,7 +16655,7 @@ public sealed partial class UsageUpdate
                 fields.Add("cost", AcpDtoWire.Element(value.Cost.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["used", "size", "cost", "_meta"], 623, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["used", "size", "cost", "_meta"], 610, options);
         }
     }
 }
@@ -17880,20 +17064,6 @@ public sealed partial class UserMessage
 [JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionTitleCapabilities))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdate))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateOtherPayload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate2Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate3Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdate4Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate2Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate3Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate4Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate5Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate6Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdate7Payload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdateCasePayload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdateCasePayloadStateUpdatePayload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SessionUpdateStateUpdatePayloadStateUpdatePayload))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SetProviderRequest))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SetProviderResponse))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V2.Experimental.SetSessionConfigOptionRequest))]
@@ -18504,19 +17674,6 @@ internal static class AcpDtoWire
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022agent_message\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AgentMessage\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022agent_thought_chunk\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ContentChunk\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022agent_thought\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AgentThought\u0022}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022running\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RunningStateUpdate\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022end_turn\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022max_tokens\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022max_turn_requests\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022refusal\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022cancelled\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022error\u0022}},\u0022required\u0022:[\u0022stopReason\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ErrorStopReason\u0022}]}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022}},\u0022required\u0022:[\u0022stopReason\u0022],\u0022not\u0022:{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022end_turn\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022max_tokens\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022max_turn_requests\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022refusal\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022cancelled\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022error\u0022}},\u0022required\u0022:[\u0022stopReason\u0022]}]},\u0022additionalProperties\u0022:true}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022usage\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Usage\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022background\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/BackgroundWork\u0022},\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true},\u0022stopReason\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}}},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022stopReason\u0022:{\u0022type\u0022:\u0022null\u0022}}}]}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/IdleStateUpdate\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022requires_action\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequiresActionStateUpdate\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022unknown\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/UnknownStateUpdate\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022}},\u0022required\u0022:[\u0022state\u0022],\u0022not\u0022:{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022running\u0022}},\u0022required\u0022:[\u0022state\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022idle\u0022}},\u0022required\u0022:[\u0022state\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022requires_action\u0022}},\u0022required\u0022:[\u0022state\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022unknown\u0022}},\u0022required\u0022:[\u0022state\u0022]}]},\u0022additionalProperties\u0022:true}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022state_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/StateUpdate\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022tool_call_content_chunk\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ToolCallContentChunk\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionUpdate\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022tool_call_update\u0022}},\u0022required\u0022:[\u0022sessionUpdate\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ToolCallUpdate\u0022}]}"),
@@ -19028,13 +18185,13 @@ internal static class AcpDtoWire
         return element;
     }
 
-    internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys)
+    internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys, JsonSerializerOptions options)
     {
         if (value.ValueKind != JsonValueKind.Object)
             return value;
 
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer))
+        using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = options.MaxDepth }))
         {
             writer.WriteStartObject();
             foreach (var field in value.EnumerateObject())
@@ -19044,7 +18201,7 @@ internal static class AcpDtoWire
             }
             writer.WriteEndObject();
         }
-        using var document = JsonDocument.Parse(buffer.WrittenMemory);
+        using var document = JsonDocument.Parse(buffer.WrittenMemory, new JsonDocumentOptions { MaxDepth = options.MaxDepth });
         return document.RootElement.Clone();
     }
 
@@ -19056,7 +18213,7 @@ internal static class AcpDtoWire
             throw new JsonException("Expected an ACP object.");
 
         var buffer = new System.Buffers.ArrayBufferWriter<byte>();
-        using (var writer = new Utf8JsonWriter(buffer))
+        using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { MaxDepth = options.MaxDepth }))
         {
             writer.WriteStartObject();
             foreach (var (key, literal) in tags)
@@ -19075,7 +18232,7 @@ internal static class AcpDtoWire
             }
             writer.WriteEndObject();
         }
-        using var document = JsonDocument.Parse(buffer.WrittenMemory);
+        using var document = JsonDocument.Parse(buffer.WrittenMemory, new JsonDocumentOptions { MaxDepth = options.MaxDepth });
         var tagged = document.RootElement.Clone();
         Require(tagged, shape, reading: false);
         return tagged;

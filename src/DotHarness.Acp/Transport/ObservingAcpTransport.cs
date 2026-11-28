@@ -44,9 +44,9 @@ public sealed class ObservingAcpTransport : IAcpTransport
         {
             await _inner.WriteMessageAsync(message, timeoutCts.Token).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException error) when (timeoutCts.IsCancellationRequested && !ct.IsCancellationRequested)
         {
-            throw new TimeoutException($"ACP transport write timed out after {timeout.TotalSeconds:F0}s.");
+            throw new TimeoutException($"ACP transport write timed out after {timeout.TotalSeconds:F0}s.", error);
         }
     }
 

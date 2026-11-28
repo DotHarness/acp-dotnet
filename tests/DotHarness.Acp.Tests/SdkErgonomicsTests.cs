@@ -6,6 +6,7 @@ using DotHarness.Acp.Protocol;
 using DotHarness.Acp.Rpc;
 using DotHarness.Acp.Transport;
 using DotHarness.Acp.V1;
+using V2 = DotHarness.Acp.V2;
 using Xunit;
 
 namespace DotHarness.Acp.Tests;
@@ -56,6 +57,57 @@ public sealed class SdkErgonomicsTests
             JsonSerializer.Deserialize(chunkJson, V1AcpJsonContext.Default.SessionUpdate));
         var text = Assert.IsType<ContentBlock.Text>(parsedChunk.Value.Content);
         Assert.Equal("streaming", text.Value.Text);
+    }
+
+    [Fact]
+    public void TaggedUnionsHonorConfiguredJsonMaxDepthAndReuseV2StateUpdate()
+    {
+        const int depth = 75;
+        var deepJson = new string('[', depth) + "1" + new string(']', depth);
+        var options = new JsonSerializerOptions
+        {
+            MaxDepth = 128,
+            TypeInfoResolver = V1AcpJsonContext.Default
+        };
+        var contentBlockInfo = (System.Text.Json.Serialization.Metadata.JsonTypeInfo<ContentBlock>)options.GetTypeInfo(typeof(ContentBlock));
+        using var deepDoc = JsonDocument.Parse(deepJson, new JsonDocumentOptions { MaxDepth = 128 });
+        ContentBlock block = new TextContent
+        {
+            Text = "deep",
+            ExtensionData = new Dictionary<string, JsonElement> { ["nested"] = deepDoc.RootElement.Clone() }
+        };
+
+        var serialized = JsonSerializer.Serialize(block, contentBlockInfo);
+        var deserialized = Assert.IsType<ContentBlock.Text>(JsonSerializer.Deserialize(serialized, contentBlockInfo));
+        Assert.Equal("deep", deserialized.Value.Text);
+
+        V2.StateUpdate state = new V2.StateUpdate.Idle(new V2.IdleStateUpdate.EndTurn());
+        V2.SessionUpdate v2Update = state;
+        var stateJson = JsonSerializer.Serialize(v2Update, V2.V2AcpJsonContext.Default.SessionUpdate);
+        var parsedState = Assert.IsType<V2.SessionUpdate.StateUpdate>(
+            JsonSerializer.Deserialize(stateJson, V2.V2AcpJsonContext.Default.SessionUpdate));
+        var idle = Assert.IsType<V2.StateUpdate.Idle>(parsedState.Value);
+        Assert.IsType<V2.IdleStateUpdate.EndTurn>(idle.Value);
+    }
+
+    [Fact]
+    public async Task HandlerFactoryReceivesPendingCompletionUntilConnectionCloses()
+    {
+        var (agentTransport, clientTransport) = ChannelTransport.Pair();
+        Task? capturedDuringFactory = null;
+        await using (var agent = new AcpV1Agent(agentTransport, (_, conn) =>
+        {
+            capturedDuringFactory = conn.Completion;
+            Assert.False(conn.Completion.IsCompleted);
+            return new MinimalAgent();
+        }))
+        {
+            Assert.Same(capturedDuringFactory, agent.Connection.Completion);
+            Assert.False(capturedDuringFactory!.IsCompleted);
+            await clientTransport.DisposeAsync();
+        }
+
+        Assert.True(capturedDuringFactory!.IsCompletedSuccessfully);
     }
 
     [Fact]
@@ -124,6 +176,8 @@ public sealed class SdkErgonomicsTests
         var router = new AcpExtensionRouter()
             .OnRequest("_demo/echo", ExtensionJson.Default.DemoRequest, ExtensionJson.Default.DemoResponse,
                 (req, _) => ValueTask.FromResult(new DemoResponse { Echoed = req.Message.ToUpperInvariant() }))
+            .OnRequest("_demo/nullable", ExtensionJson.Default.DemoRequest, ExtensionJson.Default.DemoResponse,
+                (_, _) => ValueTask.FromResult<DemoResponse>(null!))
             .OnNotification("_demo/ping", ExtensionJson.Default.DemoRequest, (req, _) =>
             {
                 notified.TrySetResult(req.Message);
@@ -145,6 +199,14 @@ public sealed class SdkErgonomicsTests
             ct: ct);
         Assert.Equal("HELLO", echoed.Echoed);
 
+        var nullableReply = await client.Connection.RequestAsync(
+            "_demo/nullable",
+            new DemoRequest { Message = "empty" },
+            ExtensionJson.Default.DemoRequest,
+            ExtensionJson.Default.DemoResponse,
+            ct: ct);
+        Assert.Null(nullableReply);
+
         await client.Connection.NotifyAsync(
             "_demo/ping",
             new DemoRequest { Message = "pong" },
@@ -157,7 +219,7 @@ public sealed class SdkErgonomicsTests
     }
 
     [Fact]
-    public async Task ObservingTransportEnforcesWriteTimeout()
+    public async Task ObservingTransportEnforcesWriteTimeoutAndPreservesInnerCancellation()
     {
         var writeCount = 0;
         await using var blocking = new BlockingWriteTransport();
@@ -166,9 +228,18 @@ public sealed class SdkErgonomicsTests
             onWrite: _ => writeCount++,
             writeTimeout: TimeSpan.FromMilliseconds(40));
 
-        await Assert.ThrowsAsync<TimeoutException>(() =>
+        var timeoutError = await Assert.ThrowsAsync<TimeoutException>(() =>
             observing.WriteMessageAsync("{}"u8.ToArray()).AsTask());
+        Assert.IsType<TaskCanceledException>(timeoutError.InnerException);
         Assert.Equal(1, writeCount);
+
+        await using var cancelling = new CancellingWriteTransport();
+        await using var observingInnerCancel = new ObservingAcpTransport(
+            cancelling,
+            writeTimeout: TimeSpan.FromSeconds(30));
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            observingInnerCancel.WriteMessageAsync("{}"u8.ToArray()).AsTask());
     }
 
     private static JsonElement Json(string raw) => JsonSerializer.Deserialize<JsonElement>(raw);
@@ -210,6 +281,17 @@ public sealed class SdkErgonomicsTests
             }, token));
             throw new AcpRpcException(-32002, "Session not found.");
         }
+    }
+
+    private sealed class CancellingWriteTransport : IAcpTransport
+    {
+        public ValueTask<ReadOnlyMemory<byte>?> ReadMessageAsync(CancellationToken ct = default) =>
+            ValueTask.FromResult<ReadOnlyMemory<byte>?>(null);
+
+        public ValueTask WriteMessageAsync(ReadOnlyMemory<byte> message, CancellationToken ct = default) =>
+            ValueTask.FromException(new OperationCanceledException("Inner transport cancelled."));
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 
     private sealed class BlockingWriteTransport : IAcpTransport
