@@ -21,16 +21,26 @@ internal sealed class V2Endpoint : IWireDispatcher
     private bool _otherRequest;
 
     internal V2Endpoint(IAcpTransport transport, Profile v2, Profile? v1, bool isClient,
-        IWireDispatcher? extension)
+        IWireDispatcher? extension, AcpConnectionOptions? options = null)
+        : this(transport, (_, _) => (v2, v1), isClient, extension, allowV1Fallback: v1 is not null, options)
     {
-        _v2 = v2;
-        _v1 = v1;
+    }
+
+    internal V2Endpoint(IAcpTransport transport,
+        Func<V2Endpoint, AcpConnection, (Profile V2, Profile? V1)> createProfiles,
+        bool isClient, IWireDispatcher? extension, bool allowV1Fallback = false, AcpConnectionOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(createProfiles);
         _isClient = isClient;
         _extension = extension;
         Connection = new AcpConnection(transport, this, new AcpConnectionOptions
         {
-            AllowNullRequestIds = v1 is not null
-        });
+            AllowNullRequestIds = allowV1Fallback || (options?.AllowNullRequestIds ?? false),
+            OrderHandlerAdmission = options?.OrderHandlerAdmission ?? false,
+            NotificationError = options?.NotificationError
+        }, autoStart: false);
+        (_v2, _v1) = createProfiles(this, Connection);
+        Connection.Start();
     }
 
     internal AcpConnection Connection { get; }

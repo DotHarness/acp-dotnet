@@ -207,7 +207,7 @@ public sealed class V1ExperimentalTests
             {
                 var result = await call(Read<MessageMcpRequest>(
                     """{"serverId":"mcp-s1","requestId":"r1","method":"fixture/call","sessionId":"s","params":{"sample":3}}"""), ct);
-                Assert.IsType<MessageMcpResponse.Case1>(result);
+                Assert.IsType<MessageMcpResponse.Result>(result);
                 await Notification.Task.WaitAsync(ct);
             }
             return Read<PromptResponse>(

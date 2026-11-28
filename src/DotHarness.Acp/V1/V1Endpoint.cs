@@ -15,18 +15,23 @@ internal sealed class V1Endpoint : IWireInvoker, IWireDispatcher
     private TaskCompletionSource<V1CapabilityPolicy?>? _handshake;
     private V1CapabilityPolicy? _capabilities;
 
-    internal V1Endpoint(IAcpTransport transport, IWireDispatcher handler, IWireDispatcher? extension,
-        bool isClient, Func<JsonElement, JsonElement, V1CapabilityPolicy>? createPolicy = null)
+    internal V1Endpoint(IAcpTransport transport, Func<IWireInvoker, AcpConnection, IWireDispatcher> createHandler,
+        IWireDispatcher? extension, bool isClient, Func<JsonElement, JsonElement, V1CapabilityPolicy>? createPolicy = null,
+        AcpConnectionOptions? options = null)
     {
-        _handler = handler;
+        ArgumentNullException.ThrowIfNull(createHandler);
         _extension = extension;
         IsClient = isClient;
         _createPolicy = createPolicy ?? V1CapabilityPolicy.FromInitialize;
         Connection = new AcpConnection(transport, this, new AcpConnectionOptions
         {
             AllowNullRequestIds = true,
-            FenceV1PromptReplies = IsClient
-        });
+            FenceV1PromptReplies = IsClient || (options?.FenceV1PromptReplies ?? false),
+            OrderHandlerAdmission = options?.OrderHandlerAdmission ?? false,
+            NotificationError = options?.NotificationError
+        }, autoStart: false);
+        _handler = createHandler(this, Connection);
+        Connection.Start();
     }
 
     internal AcpConnection Connection { get; }

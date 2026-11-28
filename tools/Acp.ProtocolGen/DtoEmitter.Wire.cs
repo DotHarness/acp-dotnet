@@ -163,6 +163,59 @@ public static partial class DtoEmitter
                     return element;
                 }
 
+                internal static JsonElement Without(JsonElement value, ReadOnlySpan<string> keys)
+                {
+                    if (value.ValueKind != JsonValueKind.Object)
+                        return value;
+
+                    var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+                    using (var writer = new Utf8JsonWriter(buffer))
+                    {
+                        writer.WriteStartObject();
+                        foreach (var field in value.EnumerateObject())
+                        {
+                            if (!keys.Contains(field.Name))
+                                field.WriteTo(writer);
+                        }
+                        writer.WriteEndObject();
+                    }
+                    using var document = JsonDocument.Parse(buffer.WrittenMemory);
+                    return document.RootElement.Clone();
+                }
+
+                internal static JsonElement TaggedCase<T>(T value, ReadOnlySpan<(string Key, string JsonLiteral)> tags,
+                    int shape, JsonSerializerOptions options)
+                {
+                    var element = Element(value, options);
+                    if (element.ValueKind != JsonValueKind.Object)
+                        throw new JsonException("Expected an ACP object.");
+
+                    var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+                    using (var writer = new Utf8JsonWriter(buffer))
+                    {
+                        writer.WriteStartObject();
+                        foreach (var (key, literal) in tags)
+                        {
+                            writer.WritePropertyName(key);
+                            writer.WriteRawValue(literal);
+                        }
+                        foreach (var field in element.EnumerateObject())
+                        {
+                            foreach (var (key, _) in tags)
+                            {
+                                if (field.NameEquals(key))
+                                    throw new JsonException($"Payload cannot override discriminator property '{key}'.");
+                            }
+                            field.WriteTo(writer);
+                        }
+                        writer.WriteEndObject();
+                    }
+                    using var document = JsonDocument.Parse(buffer.WrittenMemory);
+                    var tagged = document.RootElement.Clone();
+                    Require(tagged, shape, reading: false);
+                    return tagged;
+                }
+
                 internal static void Require(JsonElement value, int shape, bool reading)
                 {
                     if (!Matches(value, Shapes[shape], reading))

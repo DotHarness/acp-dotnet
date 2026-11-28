@@ -6,12 +6,42 @@ namespace DotHarness.Acp.V1;
 
 public sealed class AcpV1Client : IAsyncDisposable
 {
-    public AcpV1Client(IAcpTransport transport, IAcpClientHandler handler, IWireDispatcher? extension = null)
+    public AcpV1Client(
+        IAcpTransport transport,
+        IAcpClientHandler handler,
+        IWireDispatcher? extension = null,
+        AcpConnectionOptions? options = null)
+        : this(transport, (_, _) => handler ?? throw new ArgumentNullException(nameof(handler)), extension, options)
     {
-        ArgumentNullException.ThrowIfNull(handler);
-        var endpoint = new V1Endpoint(transport, new AcpClientDispatcher(handler), extension, isClient: true);
+    }
+
+    public AcpV1Client(
+        IAcpTransport transport,
+        Func<AcpAgentCaller, IAcpClientHandler> handlerFactory,
+        IWireDispatcher? extension = null,
+        AcpConnectionOptions? options = null)
+        : this(transport, (agent, _) => (handlerFactory ?? throw new ArgumentNullException(nameof(handlerFactory)))(agent),
+            extension, options)
+    {
+    }
+
+    public AcpV1Client(
+        IAcpTransport transport,
+        Func<AcpAgentCaller, AcpConnection, IAcpClientHandler> handlerFactory,
+        IWireDispatcher? extension = null,
+        AcpConnectionOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(handlerFactory);
+        AcpAgentCaller? caller = null;
+        var endpoint = new V1Endpoint(transport, (invoker, connection) =>
+        {
+            caller = new AcpAgentCaller(invoker);
+            var handler = handlerFactory(caller, connection)
+                ?? throw new InvalidOperationException("The ACP client handler factory returned null.");
+            return new AcpClientDispatcher(handler);
+        }, extension, isClient: true, options: options);
         Connection = endpoint.Connection;
-        Agent = new AcpAgentCaller(endpoint);
+        Agent = caller!;
     }
 
     public AcpConnection Connection { get; }

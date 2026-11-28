@@ -161,13 +161,20 @@ public sealed partial class AcpConnection
     private async Task RunRequestAsync(RpcId id, string method, JsonElement parameters, IncomingRequest request)
     {
         ReadOnlyMemory<byte> reply;
+        var succeeded = false;
+        var context = new AcpRequestContext(method);
         try
         {
             var token = request.Source.Token;
             token.ThrowIfCancellationRequested();
-            var result = await _dispatcher.DispatchRequestAsync(method, DispatchParameters(method, parameters), token)
-                .ConfigureAwait(false);
+            JsonElement result;
+            using (context.Enter())
+            {
+                result = await _dispatcher.DispatchRequestAsync(method, DispatchParameters(method, parameters), token)
+                    .ConfigureAwait(false);
+            }
             reply = RpcEnvelope.Result(id, result);
+            succeeded = true;
         }
         catch (UnknownAcpMethodException)
         {
@@ -190,15 +197,41 @@ public sealed partial class AcpConnection
             reply = RpcEnvelope.Error(id, -32603, "Internal error.");
         }
 
+        var callbacks = context.TakeCallbacks();
         lock (_gate)
             _incoming.Remove(id);
+        var written = false;
         try
         {
-            await WriteReplyAsync(reply).ConfigureAwait(false);
+            written = await WriteReplyAsync(reply).ConfigureAwait(false);
         }
         finally
         {
             await request.DisposeAsync().ConfigureAwait(false);
+        }
+
+        if (succeeded && written && callbacks is { Count: > 0 })
+            _ = RunAfterReplyAsync(callbacks);
+    }
+
+    private async Task RunAfterReplyAsync(IReadOnlyList<Func<CancellationToken, Task>> callbacks)
+    {
+        foreach (var callback in callbacks)
+        {
+            if (_lifetime.IsCancellationRequested)
+                return;
+            try
+            {
+                await callback(_lifetime).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception error)
+            {
+                ReportNotificationError(error);
+            }
         }
     }
 
@@ -222,15 +255,17 @@ public sealed partial class AcpConnection
     private void QueueError(RpcId id, int code, string message) =>
         _ = Task.Run(() => WriteReplyAsync(RpcEnvelope.Error(id, code, message)));
 
-    private async Task WriteReplyAsync(ReadOnlyMemory<byte> reply)
+    private async Task<bool> WriteReplyAsync(ReadOnlyMemory<byte> reply)
     {
         try
         {
             await WriteAsync(reply, CancellationToken.None).ConfigureAwait(false);
+            return true;
         }
         catch
         {
             // WriteAsync terminates the connection on transport failure.
+            return false;
         }
     }
 

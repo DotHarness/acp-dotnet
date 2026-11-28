@@ -273,7 +273,7 @@ public static partial class DtoEmitter
 
             var shape = Shape(schema);
             _types.Append("[JsonConverter(typeof(").Append(name).AppendLine(".WireConverter))]")
-                .Append("public sealed class ").AppendLine(name).AppendLine("{");
+                .Append("public sealed partial class ").AppendLine(name).AppendLine("{");
             foreach (var field in propertiesList)
             {
                 _types.Append("    [JsonPropertyName(").Append(Literal(field.Wire)).AppendLine(")]");
@@ -330,21 +330,58 @@ public static partial class DtoEmitter
 
         private void EmitUnion(string name, JsonNode schema, IReadOnlyList<JsonNode> variants, bool exclusive)
         {
+            var discriminator = schema is JsonObject parentObj
+                && parentObj["discriminator"] is JsonObject discObj
+                ? ReadString(discObj["propertyName"])
+                : null;
+            var usedLabels = new HashSet<string>(StringComparer.Ordinal)
+            {
+                name, "Ambiguous", "WireConverter", "Equals", "ToString", "GetHashCode", "GetType", "MemberwiseClone", "Finalize"
+            };
             var cases = variants.Select((variant, index) =>
             {
-                var label = "Case" + (index + 1);
-                return (Label: label, Type: TypeOf(variant, name + label + "Payload"), Shape: Shape(variant));
+                var label = UnionCaseLabel(variant, discriminator, usedLabels, index);
+                if (TryTaggedReference(variant, out var refName, out var tags))
+                {
+                    var refType = Named(refName);
+                    _metadata.Add(refType.Runtime);
+                    return (Label: label, Type: refType, Shape: Shape(variant), Tags: tags,
+                        Parameterless: IsParameterlessObject(_definitions[refName]));
+                }
+
+                var armType = TypeOf(variant, name + label + "Payload");
+                return (Label: label, Type: armType, Shape: Shape(variant),
+                    Tags: (IReadOnlyList<(string Key, string JsonLiteral)>?)null,
+                    Parameterless: IsParameterlessObject(variant));
             }).ToArray();
+
             var shape = Shape(schema);
             _types.Append("[JsonConverter(typeof(").Append(name).AppendLine(".WireConverter))]")
-                .Append("public abstract class ").AppendLine(name).AppendLine("{")
+                .Append("public abstract partial class ").AppendLine(name).AppendLine("{")
                 .Append("    private ").Append(name).AppendLine("() { }").AppendLine();
+
+            var armTypeCounts = cases.GroupBy(c => c.Type.Code, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
             foreach (var arm in cases)
             {
                 _types.Append("    public sealed class ").Append(arm.Label).Append('(').Append(arm.Type.Code)
-                    .Append(" value) : ").AppendLine(name).AppendLine("    {")
-                    .Append("        public ").Append(arm.Type.Code).AppendLine(" Value { get; } = value;")
+                    .Append(" value) : ").AppendLine(name).AppendLine("    {");
+                if (arm.Parameterless)
+                    _types.Append("        public ").Append(arm.Label).AppendLine("() : this(new()) { }");
+                _types.Append("        public ").Append(arm.Type.Code).AppendLine(" Value { get; } = value;")
                     .AppendLine("    }");
+            }
+
+            foreach (var arm in cases)
+            {
+                if (armTypeCounts[arm.Type.Code] == 1
+                    && arm.Type.Code != Qualify(name)
+                    && arm.Type.Code is not ("JsonElement" or "AcpJsonNull")
+                    && !arm.Type.Code.EndsWith('?'))
+                {
+                    _types.Append("    public static implicit operator ").Append(name).Append('(')
+                        .Append(arm.Type.Code).Append(" value) => new ").Append(arm.Label).AppendLine("(value);");
+                }
             }
 
             if (!exclusive && cases.Length > 1)
@@ -363,9 +400,22 @@ public static partial class DtoEmitter
                 .Append("            ").Append(name).AppendLine(" Materialize(int match) => match switch")
                 .AppendLine("            {");
             for (var index = 0; index < cases.Length; index++)
-                _types.Append("                ").Append(index).Append(" => new ").Append(cases[index].Label)
-                    .Append("(AcpDtoWire.Read<").Append(cases[index].Type.Code).Append(">(value, options")
-                    .Append(NullableArgument(cases[index].Type)).AppendLine(")),");
+            {
+                var arm = cases[index];
+                if (arm.Tags is { Count: > 0 } tags)
+                {
+                    var tagKeys = string.Join(", ", tags.Select(t => Literal(t.Key)));
+                    _types.Append("                ").Append(index).Append(" => new ").Append(arm.Label)
+                        .Append("(AcpDtoWire.Read<").Append(arm.Type.Code).Append(">(AcpDtoWire.Without(value, [")
+                        .Append(tagKeys).Append("]), options").Append(NullableArgument(arm.Type)).AppendLine(")),");
+                }
+                else
+                {
+                    _types.Append("                ").Append(index).Append(" => new ").Append(arm.Label)
+                        .Append("(AcpDtoWire.Read<").Append(arm.Type.Code).Append(">(value, options")
+                        .Append(NullableArgument(arm.Type)).AppendLine(")),");
+                }
+            }
             _types.AppendLine("                _ => throw new JsonException(\"Unrecognized union branch.\")")
                 .AppendLine("            };");
             if (!exclusive && cases.Length > 1)
@@ -375,14 +425,208 @@ public static partial class DtoEmitter
                 .Append("        public override void Write(Utf8JsonWriter writer, ").Append(name).AppendLine(" value, JsonSerializerOptions options)")
                 .AppendLine("        {").AppendLine("            var element = value switch").AppendLine("            {");
             foreach (var arm in cases)
-                _types.Append("                ").Append(arm.Label).Append(" arm => AcpDtoWire.Case(arm.Value, ")
-                    .Append(arm.Shape).AppendLine(", options),");
+            {
+                if (arm.Tags is { Count: > 0 } tags)
+                {
+                    var tagPairs = string.Join(", ", tags.Select(t => $"({Literal(t.Key)}, {Literal(t.JsonLiteral)})"));
+                    _types.Append("                ").Append(arm.Label).Append(" arm => AcpDtoWire.TaggedCase(arm.Value, [")
+                        .Append(tagPairs).Append("], ").Append(arm.Shape).AppendLine(", options),");
+                }
+                else
+                {
+                    _types.Append("                ").Append(arm.Label).Append(" arm => AcpDtoWire.Case(arm.Value, ")
+                        .Append(arm.Shape).AppendLine(", options),");
+                }
+            }
             if (!exclusive && cases.Length > 1)
                 _types.AppendLine("                Ambiguous arm => arm.Raw,");
             _types.AppendLine("                _ => throw new JsonException(\"Unrecognized union branch.\")").AppendLine("            };")
                 .Append("            AcpDtoWire.Require(element, ").Append(shape).AppendLine(", reading: false);")
                 .AppendLine("            element.WriteTo(writer);")
                 .AppendLine("        }").AppendLine("    }").AppendLine("}").AppendLine();
+        }
+
+        private string UnionCaseLabel(JsonNode variant, string? discriminator, HashSet<string> used, int index)
+        {
+            string? raw = null;
+            if (discriminator is not null)
+                raw = FindConstPropertyValue(variant, discriminator);
+            raw ??= FindSingleRequiredStringConstValue(variant);
+            raw ??= FindTitle(variant);
+            raw ??= SimpleReference(variant);
+            raw ??= PrimitiveKind(variant);
+
+            var basis = string.IsNullOrWhiteSpace(raw) ? "Case" + (index + 1) : Pascal(raw);
+            if (used.Add(basis))
+                return basis;
+            var candidate = basis + "Case";
+            for (var suffix = 2; !used.Add(candidate); suffix++)
+                candidate = basis + suffix;
+            return candidate;
+        }
+
+        private static string? FindTitle(JsonNode schema)
+        {
+            if (schema is not JsonObject obj)
+                return null;
+            if (ReadString(obj["title"]) is { Length: > 0 } title)
+                return title;
+            if (obj["allOf"] is JsonArray allOf)
+            {
+                for (var i = allOf.Count - 1; i >= 0; i--)
+                    if (allOf[i] is { } part && FindTitle(part) is { } nested)
+                        return nested;
+            }
+            return null;
+        }
+
+        private static string? FindConstPropertyValue(JsonNode schema, string propertyName)
+        {
+            if (schema is not JsonObject obj)
+                return null;
+            if (obj["properties"] is JsonObject props
+                && props[propertyName] is JsonObject propObj
+                && propObj["const"] is JsonValue constant
+                && constant.TryGetValue<string>(out var value)
+                && !string.IsNullOrWhiteSpace(value))
+            {
+                return value;
+            }
+
+            if (obj["allOf"] is JsonArray allOf)
+            {
+                for (var i = allOf.Count - 1; i >= 0; i--)
+                    if (allOf[i] is { } part && FindConstPropertyValue(part, propertyName) is { } found)
+                        return found;
+            }
+
+            return null;
+        }
+
+        private static string? FindSingleRequiredStringConstValue(JsonNode schema)
+        {
+            if (schema is not JsonObject obj)
+                return null;
+            if (obj["properties"] is JsonObject props)
+            {
+                var required = obj["required"] is JsonArray reqArr
+                    ? reqArr.Select(item => ReadString(item)).Where(s => s is not null).ToHashSet(StringComparer.Ordinal)
+                    : null;
+                string? match = null;
+                var multiple = false;
+                foreach (var (key, prop) in props)
+                {
+                    if (required is not null && !required.Contains(key))
+                        continue;
+                    if (prop is JsonObject propObj && propObj["const"] is JsonValue constant
+                        && constant.TryGetValue<string>(out var value) && !string.IsNullOrWhiteSpace(value))
+                    {
+                        if (match is not null)
+                        {
+                            multiple = true;
+                            break;
+                        }
+                        match = value;
+                    }
+                }
+                if (!multiple && match is not null)
+                    return match;
+            }
+
+            if (obj["allOf"] is JsonArray allOf)
+            {
+                for (var i = allOf.Count - 1; i >= 0; i--)
+                    if (allOf[i] is { } part && FindSingleRequiredStringConstValue(part) is { } nested)
+                        return nested;
+            }
+
+            return null;
+        }
+
+        private bool TryTaggedReference(JsonNode variant, out string refName, out IReadOnlyList<(string Key, string JsonLiteral)> tags)
+        {
+            refName = string.Empty;
+            tags = [];
+            if (variant is not JsonObject obj)
+                return false;
+
+            foreach (var (key, _) in obj)
+                if (key is not ("type" or "properties" or "required" or "allOf") && !Annotations.Contains(key))
+                    return false;
+
+            if (obj["type"] is { } typeNode && ReadString(typeNode) != "object")
+                return false;
+            if (obj["allOf"] is not JsonArray { Count: 1 } allOf || allOf[0] is null)
+                return false;
+            if (SimpleReference(allOf[0]!) is not { } target)
+                return false;
+
+            var targetSchema = _definitions[target];
+            if (!IsObject(targetSchema) || IsMap(targetSchema) || IsAliasType(targetSchema))
+                return false;
+
+            if (obj["properties"] is not JsonObject props || props.Count == 0)
+                return false;
+            var required = obj["required"] is JsonArray reqArr
+                ? reqArr.Select(item => ReadString(item)).Where(s => s is not null).ToHashSet(StringComparer.Ordinal)
+                : [];
+            if (required.Count != props.Count)
+                return false;
+
+            var tagList = new List<(string Key, string JsonLiteral)>();
+            foreach (var (key, prop) in props)
+            {
+                if (!required.Contains(key) || prop is not JsonObject propObj || propObj["const"] is not { } constant)
+                    return false;
+                if (SchemaDeclaresProperty(targetSchema, key))
+                    return false;
+                tagList.Add((key, constant.ToJsonString()));
+            }
+
+            refName = target;
+            tags = tagList;
+            return true;
+        }
+
+        private bool IsParameterlessObject(JsonNode schema)
+        {
+            if (SimpleReference(schema) is { } reference)
+                schema = _definitions[reference];
+            if (!IsObject(schema) || IsMap(schema) || IsAliasType(schema) || Split(schema, out _, out _))
+                return false;
+
+            var fields = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
+            var required = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var part in ObjectParts(schema))
+            {
+                if (part["properties"] is JsonObject properties)
+                    foreach (var (key, property) in properties)
+                        if (property is not null && (!fields.TryGetValue(key, out var old) || HasConstant(property) || !HasConstant(old)))
+                            fields[key] = property;
+                if (part["required"] is JsonArray names)
+                    foreach (var field in names)
+                        if (ReadString(field) is { } req)
+                            required.Add(req);
+            }
+
+            return !required.Any(key => !fields.TryGetValue(key, out var prop) || !HasConstant(prop));
+        }
+
+        private bool SchemaDeclaresProperty(JsonNode schema, string propertyName)
+        {
+            if (schema is not JsonObject obj)
+                return false;
+            if (obj["properties"] is JsonObject props && props.ContainsKey(propertyName))
+                return true;
+            if (obj["$ref"] is { } reference && SchemaDeclaresProperty(_definitions[Resolve(reference, "tag")], propertyName))
+                return true;
+            if (obj["allOf"] is JsonArray allOf && allOf.Any(part => part is not null && SchemaDeclaresProperty(part, propertyName)))
+                return true;
+            if (obj["oneOf"] is JsonArray oneOf && oneOf.Any(part => part is not null && SchemaDeclaresProperty(part, propertyName)))
+                return true;
+            if (obj["anyOf"] is JsonArray anyOf && anyOf.Any(part => part is not null && SchemaDeclaresProperty(part, propertyName)))
+                return true;
+            return false;
         }
 
         private void ConverterHeader(string name, string indent)

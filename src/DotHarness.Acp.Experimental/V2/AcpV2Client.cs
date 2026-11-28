@@ -6,12 +6,41 @@ namespace DotHarness.Acp.V2;
 
 public sealed class AcpV2Client : IAsyncDisposable
 {
-    public AcpV2Client(IAcpTransport transport, IAcpClientHandler handler, IWireDispatcher? extension = null)
+    public AcpV2Client(
+        IAcpTransport transport,
+        IAcpClientHandler handler,
+        IWireDispatcher? extension = null,
+        AcpConnectionOptions? options = null)
+        : this(transport, (_, _) => handler ?? throw new ArgumentNullException(nameof(handler)), extension, options)
     {
-        ArgumentNullException.ThrowIfNull(handler);
-        var endpoint = new V2Endpoint(transport, V2Endpoint.Profile.Base(new AcpClientDispatcher(handler)),
-            v1: null, isClient: true, extension);
-        Agent = new AcpAgentCaller(endpoint.CallerFor(2));
+    }
+
+    public AcpV2Client(
+        IAcpTransport transport,
+        Func<AcpAgentCaller, IAcpClientHandler> handlerFactory,
+        IWireDispatcher? extension = null,
+        AcpConnectionOptions? options = null)
+        : this(transport, (agent, _) => (handlerFactory ?? throw new ArgumentNullException(nameof(handlerFactory)))(agent),
+            extension, options)
+    {
+    }
+
+    public AcpV2Client(
+        IAcpTransport transport,
+        Func<AcpAgentCaller, AcpConnection, IAcpClientHandler> handlerFactory,
+        IWireDispatcher? extension = null,
+        AcpConnectionOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(handlerFactory);
+        AcpAgentCaller? agent = null;
+        var endpoint = new V2Endpoint(transport, (ep, connection) =>
+        {
+            agent = new AcpAgentCaller(ep.CallerFor(2));
+            var handler = handlerFactory(agent, connection)
+                ?? throw new InvalidOperationException("The ACP client handler factory returned null.");
+            return (V2Endpoint.Profile.Base(new AcpClientDispatcher(handler)), null);
+        }, isClient: true, extension, options: options);
+        Agent = agent!;
         Connection = endpoint.Connection;
     }
 

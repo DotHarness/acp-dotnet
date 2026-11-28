@@ -3,11 +3,9 @@ using System.Text.Json;
 using DotHarness.Acp.Rpc;
 using DotHarness.Acp.V2;
 
-internal sealed class EchoAgent : IAcpAgentHandler
+internal sealed class EchoAgent(AcpClientCaller client) : IAcpAgentHandler
 {
     private readonly ConcurrentDictionary<string, Session> _sessions = new(StringComparer.Ordinal);
-
-    public AcpClientCaller Client { get; set; } = null!;
 
     public ValueTask<InitializeResponse> InitializeAsync(InitializeRequest parameters, CancellationToken ct) =>
         ValueTask.FromResult(new InitializeResponse
@@ -27,10 +25,10 @@ internal sealed class EchoAgent : IAcpAgentHandler
 
     public ValueTask<ListSessionsResponse> SessionListAsync(ListSessionsRequest parameters, CancellationToken ct)
     {
-        if (parameters.Cursor.HasValue && parameters.Cursor.Value is { Value.Length: > 0 })
+        if (parameters.Cursor.GetValueOrDefault() is { Value.Length: > 0 })
             throw new AcpRpcException(-32602, "Unknown cursor.");
 
-        var cwd = parameters.Cwd.HasValue ? parameters.Cwd.Value : null;
+        var cwd = parameters.Cwd.GetValueOrDefault();
         if (cwd is { } directory)
             RequireAbsolute(directory);
 
@@ -49,27 +47,31 @@ internal sealed class EchoAgent : IAcpAgentHandler
         if (session.Cwd != parameters.Cwd)
             throw new AcpRpcException(-32602, "The session has a different working directory.");
 
-        var replay = parameters.ReplayFrom.HasValue ? parameters.ReplayFrom.Value : null;
-        if (replay is not null)
-        {
-            var source = JsonSerializer.SerializeToElement(replay, V2AcpJsonContext.Default.ReplayFrom);
-            if (!source.TryGetProperty("type", out var type) || !type.ValueEquals("start"))
-                throw new AcpRpcException(-32602, "This sample only supports replay from the start.");
-        }
+        var replay = parameters.ReplayFrom.GetValueOrDefault();
+        if (replay is not null && replay is not ReplayFrom.Start)
+            throw new AcpRpcException(-32602, "This sample only supports replay from the start.");
 
         lock (session)
             session.Active = true;
         if (replay is not null)
         {
             foreach (var update in session.History.ToArray())
-                await Client.SessionUpdateAsync(update, ct);
-            await SendAsync(parameters.SessionId, new { sessionUpdate = "replay_complete" }, ct);
+                await client.SessionUpdateAsync(update, ct);
+            await client.SessionUpdateAsync(new UpdateSessionNotification
+            {
+                SessionId = parameters.SessionId,
+                Update = new SessionUpdate.ReplayComplete()
+            }, ct);
         }
 
         string state;
         lock (session)
             state = session.Work is null ? "idle" : "running";
-        await SendAsync(parameters.SessionId, new { sessionUpdate = "session_info_update", title = "Echo session" }, ct);
+        await client.SessionUpdateAsync(new UpdateSessionNotification
+        {
+            SessionId = parameters.SessionId,
+            Update = new SessionInfoUpdate { Title = "Echo session" }
+        }, ct);
         await SendAsync(parameters.SessionId, new { sessionUpdate = "state_update", state }, ct);
         return new ResumeSessionResponse();
     }
@@ -111,11 +113,15 @@ internal sealed class EchoAgent : IAcpAgentHandler
                 user = new("user-" + Guid.NewGuid().ToString("n"));
             }
 
-            var userUpdate = Message(parameters.SessionId, user, "user_message", parameters.Prompt);
+            var userUpdate = new UpdateSessionNotification
+            {
+                SessionId = parameters.SessionId,
+                Update = SessionUpdate.FromUserMessage(user, parameters.Prompt)
+            };
             session.History.Enqueue(userUpdate);
             if (key is not null)
                 session.Inserted.Add(key, user);
-            await Client.SessionUpdateAsync(userUpdate, ct);
+            await client.SessionUpdateAsync(userUpdate, ct);
 
             _ = Task.Run(() => EchoAsync(parameters, session, work));
             handedOff = true;
@@ -144,9 +150,13 @@ internal sealed class EchoAgent : IAcpAgentHandler
             await SendAsync(id, new { sessionUpdate = "state_update", state = "running" }, CancellationToken.None);
             if (!work.IsCancellationRequested)
             {
-                var text = string.Concat(parameters.Prompt.OfType<ContentBlock.Case1>().Select(block => block.Value.Text));
-                var update = Message(id, new("agent-" + Guid.NewGuid().ToString("n")), "agent_message", [Text(text)]);
-                await Client.SessionUpdateAsync(update, CancellationToken.None);
+                var text = string.Concat(parameters.Prompt.OfType<ContentBlock.Text>().Select(block => block.Value.Text));
+                var update = new UpdateSessionNotification
+                {
+                    SessionId = id,
+                    Update = SessionUpdate.FromAgentMessage(new("agent-" + Guid.NewGuid().ToString("n")), ContentBlock.FromText(text))
+                };
+                await client.SessionUpdateAsync(update, CancellationToken.None);
                 session.History.Enqueue(update);
             }
             await SendAsync(id, new
@@ -182,10 +192,7 @@ internal sealed class EchoAgent : IAcpAgentHandler
     }
 
     private Task SendAsync<T>(SessionId id, T body, CancellationToken ct) =>
-        Client.SessionUpdateAsync(Update(id, JsonSerializer.SerializeToElement(body)), ct);
-
-    private static UpdateSessionNotification Message(SessionId id, MessageId messageId, string kind, ContentBlock[] content) =>
-        Update(id, JsonSerializer.SerializeToElement(new { sessionUpdate = kind, messageId = messageId.Value, content }));
+        client.SessionUpdateAsync(Update(id, JsonSerializer.SerializeToElement(body)), ct);
 
     private static UpdateSessionNotification Update(SessionId id, JsonElement body) => new()
     {
@@ -198,8 +205,6 @@ internal sealed class EchoAgent : IAcpAgentHandler
 
     private static AcpRpcException UnknownSession(SessionId id) =>
         new(-32002, "Unknown session.", JsonSerializer.SerializeToElement(new { sessionId = id.Value }));
-
-    public static ContentBlock Text(string text) => new ContentBlock.Case1(new ContentBlockCase1Payload { Text = text });
 
     private sealed class Session(AbsolutePath cwd)
     {

@@ -3,12 +3,10 @@ using System.Text.Json;
 using DotHarness.Acp.Rpc;
 using DotHarness.Acp.V1;
 
-internal sealed class EchoAgent : IAcpAgentHandler
+internal sealed class EchoAgent(AcpClientCaller client) : IAcpAgentHandler
 {
     private readonly ConcurrentDictionary<string, byte> _sessions = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _prompts = new(StringComparer.Ordinal);
-
-    public AcpClientCaller Client { get; set; } = null!;
 
     public ValueTask<InitializeResponse> InitializeAsync(InitializeRequest parameters, CancellationToken ct) =>
         ValueTask.FromResult(new InitializeResponse
@@ -36,17 +34,17 @@ internal sealed class EchoAgent : IAcpAgentHandler
 
         try
         {
-            var prompt = string.Concat(parameters.Prompt.OfType<ContentBlock.Case1>().Select(block => block.Value.Text));
-            await Client.SessionUpdateAsync(new SessionNotification
+            var prompt = string.Concat(parameters.Prompt.OfType<ContentBlock.Text>().Select(block => block.Value.Text));
+            await client.SessionUpdateAsync(new SessionNotification
             {
                 SessionId = parameters.SessionId,
-                Update = new SessionUpdate.Case2(new SessionUpdateCase2Payload { Content = Text(prompt) })
+                Update = SessionUpdate.FromAgentMessage(prompt)
             }, work.Token);
-            return new PromptResponse { StopReason = new(work.IsCancellationRequested ? "cancelled" : "end_turn") };
+            return new PromptResponse { StopReason = work.IsCancellationRequested ? StopReason.Cancelled : StopReason.EndTurn };
         }
         catch (OperationCanceledException) when (work.IsCancellationRequested)
         {
-            return new PromptResponse { StopReason = new("cancelled") };
+            return new PromptResponse { StopReason = StopReason.Cancelled };
         }
         finally
         {
@@ -62,6 +60,4 @@ internal sealed class EchoAgent : IAcpAgentHandler
             catch (ObjectDisposedException) { }
         }
     }
-
-    public static ContentBlock Text(string text) => new ContentBlock.Case1(new ContentBlockCase1Payload { Text = text });
 }

@@ -4,10 +4,8 @@ using DotHarness.Acp.V1;
 
 if (args is ["agent"])
 {
-    var echo = new EchoAgent();
     await using var agent = new AcpV1Agent(
-        new StdioTransport(Console.OpenStandardInput(), Console.OpenStandardOutput()), echo);
-    echo.Client = agent.Client;
+        StdioTransport.OpenStandardStreams(), client => new EchoAgent(client));
     await agent.Connection.Completion;
     return 0;
 }
@@ -43,7 +41,7 @@ if (args is ["client", var executable, .. var agentArgs])
         var result = await client.Agent.SessionPromptAsync(new PromptRequest
         {
             SessionId = session.SessionId,
-            Prompt = [EchoAgent.Text("Hello from .NET")]
+            Prompt = [ContentBlock.FromText("Hello from .NET")]
         }, ct);
         Console.WriteLine($"stopReason={result.StopReason.Value}");
     }
@@ -58,7 +56,7 @@ sealed class EchoClient : IAcpClientHandler
 {
     public ValueTask SessionUpdateAsync(SessionNotification parameters, CancellationToken ct)
     {
-        if (parameters.Update is SessionUpdate.Case2 { Value.Content: ContentBlock.Case1 text })
+        if (parameters.Update is SessionUpdate.AgentMessageChunk { Value.Content: ContentBlock.Text text })
             Console.WriteLine(text.Value.Text);
         return ValueTask.CompletedTask;
     }

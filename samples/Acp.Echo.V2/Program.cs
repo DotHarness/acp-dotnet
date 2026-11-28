@@ -5,10 +5,8 @@ using DotHarness.Acp.V2;
 
 if (args is ["agent"])
 {
-    var echo = new EchoAgent();
     await using var agent = new AcpV2Agent(
-        new StdioTransport(Console.OpenStandardInput(), Console.OpenStandardOutput()), echo);
-    echo.Client = agent.Client;
+        StdioTransport.OpenStandardStreams(), client => new EchoAgent(client));
     await agent.Connection.Completion;
     return 0;
 }
@@ -66,7 +64,7 @@ sealed class EchoClient : IAcpClientHandler
         var ack = await client.Agent.SessionPromptAsync(new PromptRequest
         {
             SessionId = session.SessionId,
-            Prompt = [EchoAgent.Text("Hello from .NET v2")]
+            Prompt = [ContentBlock.FromText("Hello from .NET v2")]
         }, ct);
         Console.WriteLine($"messageId={ack.MessageId.Value}");
         Console.WriteLine($"stopReason={await observer.Idle.Task.WaitAsync(ct)}");

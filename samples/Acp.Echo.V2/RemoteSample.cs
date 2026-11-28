@@ -13,9 +13,7 @@ internal static class RemoteSample
     {
         await using var remote = new AcpRemoteServer(async (_, transport, ct) =>
         {
-            var echo = new EchoAgent();
-            await using var agent = new AcpV2Agent(transport, echo);
-            echo.Client = agent.Client;
+            await using var agent = new AcpV2Agent(transport, client => new EchoAgent(client));
             await agent.Connection.Completion.WaitAsync(ct);
         }, new AcpRemoteOptions { AllowHttp11 = true });
 
