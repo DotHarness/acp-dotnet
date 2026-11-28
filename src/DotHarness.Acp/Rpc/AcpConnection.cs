@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using DotHarness.Acp.Protocol;
 using DotHarness.Acp.Transport;
 
@@ -14,7 +15,9 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly CancellationToken _lifetime;
     private readonly Dictionary<RpcId, PendingRequest> _pending = [];
-    private readonly Task _reader;
+    private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private bool _started;
+    private bool _preStartDisposed;
     private Exception? _closed;
     private Exception? _fault;
     private Task _stopCallbacks = Task.CompletedTask;
@@ -23,15 +26,32 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
     private long _nextId;
 
     public AcpConnection(IAcpTransport transport, IWireDispatcher dispatcher, AcpConnectionOptions? options = null)
+        : this(transport, dispatcher, options, autoStart: true)
+    {
+    }
+
+    internal AcpConnection(IAcpTransport transport, IWireDispatcher dispatcher, AcpConnectionOptions? options, bool autoStart)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _options = options ?? new AcpConnectionOptions();
         _lifetime = _stop.Token;
-        _reader = Task.Run(ReadLoopAsync);
+        if (autoStart)
+            Start();
     }
 
-    public Task Completion => _reader;
+    internal void Start()
+    {
+        lock (_gate)
+        {
+            if (_started || _preStartDisposed)
+                return;
+            _started = true;
+            _ = Task.Run(ReadLoopAsync);
+        }
+    }
+
+    public Task Completion => _completion.Task;
 
     internal void UseProtocolVersion(int version, bool fenceV1PromptReplies = false) =>
         Volatile.Write(ref _profile, new WireProfile(version == 1, version == 1 && fenceV1PromptReplies));
@@ -46,6 +66,31 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
 
     public Task<JsonElement> RequestAsync(string method, JsonElement parameters, CancellationToken ct) =>
         RequestAsync(method, parameters, AcpRequestCancellation.LocalWaitOnly, ct);
+
+    public async Task<TResult> RequestAsync<TParams, TResult>(
+        string method,
+        TParams parameters,
+        JsonTypeInfo<TParams> paramsTypeInfo,
+        JsonTypeInfo<TResult> resultTypeInfo,
+        AcpRequestCancellation cancellation = AcpRequestCancellation.LocalWaitOnly,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(paramsTypeInfo);
+        ArgumentNullException.ThrowIfNull(resultTypeInfo);
+        var encoded = JsonSerializer.SerializeToElement(parameters, paramsTypeInfo);
+        var result = await RequestAsync(method, encoded, cancellation, ct).ConfigureAwait(false);
+        return result.Deserialize(resultTypeInfo)!;
+    }
+
+    public Task NotifyAsync<TParams>(
+        string method,
+        TParams parameters,
+        JsonTypeInfo<TParams> paramsTypeInfo,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(paramsTypeInfo);
+        return NotifyAsync(method, JsonSerializer.SerializeToElement(parameters, paramsTypeInfo), ct);
+    }
 
     public async Task<JsonElement> RequestAsync(
         string method, JsonElement parameters, AcpRequestCancellation cancellation, CancellationToken ct = default)
@@ -110,9 +155,23 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         Close(new ObjectDisposedException(nameof(AcpConnection)));
+        bool cleanupPreStart;
+        lock (_gate)
+        {
+            cleanupPreStart = !_started && !_preStartDisposed;
+            if (cleanupPreStart)
+                _preStartDisposed = true;
+        }
+
+        if (cleanupPreStart)
+        {
+            await FinishShutdownAsync().ConfigureAwait(false);
+            return;
+        }
+
         try
         {
-            await _reader.ConfigureAwait(false);
+            await _completion.Task.ConfigureAwait(false);
         }
         catch when (_fault is not null)
         {
@@ -140,28 +199,35 @@ public sealed partial class AcpConnection : IWireInvoker, IAsyncDisposable
         finally
         {
             Close(new EndOfStreamException("The ACP connection closed."));
-            try
-            {
-                await _transport.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception error)
-            {
-                _fault ??= error;
-            }
+            await FinishShutdownAsync().ConfigureAwait(false);
+        }
+    }
 
-            try
-            {
-                await _stopCallbacks.ConfigureAwait(false);
-            }
-            catch (AggregateException)
-            {
-                // Lifetime cancellation is terminal even if a cancellation callback fails.
-            }
-            _stop.Dispose();
+    private async Task FinishShutdownAsync()
+    {
+        try
+        {
+            await _transport.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception error)
+        {
+            _fault ??= error;
         }
 
+        try
+        {
+            await _stopCallbacks.ConfigureAwait(false);
+        }
+        catch (AggregateException)
+        {
+            // Lifetime cancellation is terminal even if a cancellation callback fails.
+        }
+        _stop.Dispose();
+
         if (_fault is not null)
-            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(_fault);
+            _completion.TrySetException(_fault);
+        else
+            _completion.TrySetResult();
     }
 
     private void Close(Exception reason, Exception? fault = null)

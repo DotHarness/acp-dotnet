@@ -1,7 +1,7 @@
 <Project>
   <Import Project="../Directory.Build.props" />
   <PropertyGroup>
-    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionPrefix>0.2.0</VersionPrefix>
     <AcpPreviewSuffix>preview.1</AcpPreviewSuffix>
     <Authors>DotHarness</Authors>
     <PackageTags>acp;agent-client-protocol;json-rpc</PackageTags>

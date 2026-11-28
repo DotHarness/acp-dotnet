@@ -37,8 +37,8 @@ public sealed class StdioTransport : IAcpTransport
         _maxMessageBytes = maxMessageBytes;
     }
 
-    public static StdioTransport OpenStandardStreams() =>
-        new(Console.OpenStandardInput(), Console.OpenStandardOutput(), leaveOpen: true);
+    public static StdioTransport OpenStandardStreams(int maxMessageBytes = DefaultMaxMessageBytes) =>
+        new(Console.OpenStandardInput(), Console.OpenStandardOutput(), leaveOpen: true, maxMessageBytes);
 
     public async ValueTask<ReadOnlyMemory<byte>?> ReadMessageAsync(CancellationToken ct = default)
     {

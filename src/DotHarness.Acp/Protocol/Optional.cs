@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -18,7 +19,32 @@ public readonly record struct Optional<T>
 
     public T Value => HasValue ? _value : throw new InvalidOperationException("The field was omitted.");
 
+    public bool TryGetValue([MaybeNullWhen(false)] out T value)
+    {
+        if (HasValue)
+        {
+            value = _value;
+            return true;
+        }
+
+        value = default!;
+        return false;
+    }
+
+    public T? GetValueOrDefault() => HasValue ? _value : default;
+
+    public T GetValueOrDefault(T defaultValue) => HasValue ? _value : defaultValue;
+
+    public static Optional<T> OmitIfNull(T? value) => value is null ? default : new(value);
+
     public static implicit operator Optional<T>(T value) => new(value);
+}
+
+public static class Optional
+{
+    public static Optional<T> Some<T>(T value) => new(value);
+
+    public static Optional<T> None<T>() => default;
 }
 
 public sealed class OptionalJsonConverterFactory : JsonConverterFactory
