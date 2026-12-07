@@ -21,6 +21,7 @@ public static class AcpMethods
     public static IReadOnlyList<AcpMethodDescriptor> All { get; } =
         Array.AsReadOnly<AcpMethodDescriptor>(
         [
+            new("agent", "auth/status", typeof(AuthStatusRequest), typeof(AuthStatusResponse)),
             new("agent", "authenticate", typeof(AuthenticateRequest), typeof(AuthenticateResponse)),
             new("agent", "initialize", typeof(InitializeRequest), typeof(InitializeResponse)),
             new("agent", "logout", typeof(LogoutRequest), typeof(LogoutResponse)),
@@ -34,6 +35,7 @@ public static class AcpMethods
             new("agent", "session/resume", typeof(ResumeSessionRequest), typeof(ResumeSessionResponse)),
             new("agent", "session/set_config_option", typeof(SetSessionConfigOptionRequest), typeof(SetSessionConfigOptionResponse)),
             new("agent", "session/set_mode", typeof(SetSessionModeRequest), typeof(SetSessionModeResponse)),
+            new("client", "auth/status_update", typeof(AuthStatusUpdateNotification), null),
             new("client", "elicitation/complete", typeof(CompleteElicitationNotification), null),
             new("client", "elicitation/create", typeof(CreateElicitationRequest), typeof(CreateElicitationResponse)),
             new("client", "fs/read_text_file", typeof(ReadTextFileRequest), typeof(ReadTextFileResponse)),
@@ -52,6 +54,8 @@ public static class AcpMethods
 /// <summary>Default handlers reject requests and ignore notifications.</summary>
 public interface IAcpAgentHandler
 {
+    ValueTask<AuthStatusResponse> AuthStatusAsync(AuthStatusRequest parameters, CancellationToken ct) =>
+        ValueTask.FromException<AuthStatusResponse>(new UnknownAcpMethodException("auth/status"));
     ValueTask<AuthenticateResponse> AuthenticateAsync(AuthenticateRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<AuthenticateResponse>(new UnknownAcpMethodException("authenticate"));
     ValueTask<InitializeResponse> InitializeAsync(InitializeRequest parameters, CancellationToken ct) =>
@@ -81,6 +85,10 @@ public interface IAcpAgentHandler
 
 public sealed class AcpAgentCaller(IWireInvoker invoker)
 {
+    public async Task<AuthStatusResponse> AuthStatusAsync(AuthStatusRequest parameters, CancellationToken ct = default) =>
+        AcpBindingJson.Read<AuthStatusResponse>(await invoker.RequestAsync(
+            "auth/status", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
     public async Task<AuthenticateResponse> AuthenticateAsync(AuthenticateRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<AuthenticateResponse>(await invoker.RequestAsync(
             "authenticate", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
@@ -139,6 +147,8 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
     public async ValueTask<JsonElement> DispatchRequestAsync(string method, JsonElement parameters, CancellationToken ct) =>
         method switch
         {
+            "auth/status" => AcpBindingJson.Write(await handler.AuthStatusAsync(
+                AcpBindingJson.Read<AuthStatusRequest>(parameters), ct).ConfigureAwait(false)),
             "authenticate" => AcpBindingJson.Write(await handler.AuthenticateAsync(
                 AcpBindingJson.Read<AuthenticateRequest>(parameters), ct).ConfigureAwait(false)),
             "initialize" => AcpBindingJson.Write(await handler.InitializeAsync(
@@ -178,6 +188,7 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
 /// <summary>Default handlers reject requests and ignore notifications.</summary>
 public interface IAcpClientHandler
 {
+    ValueTask AuthStatusUpdateAsync(AuthStatusUpdateNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
     ValueTask ElicitationCompleteAsync(CompleteElicitationNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
     ValueTask<CreateElicitationResponse> ElicitationCreateAsync(CreateElicitationRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<CreateElicitationResponse>(new UnknownAcpMethodException("elicitation/create"));
@@ -202,6 +213,9 @@ public interface IAcpClientHandler
 
 public sealed class AcpClientCaller(IWireInvoker invoker)
 {
+    public Task AuthStatusUpdateAsync(AuthStatusUpdateNotification parameters, CancellationToken ct = default) =>
+        invoker.NotifyAsync("auth/status_update", AcpBindingJson.Write(parameters), ct);
+
     public Task ElicitationCompleteAsync(CompleteElicitationNotification parameters, CancellationToken ct = default) =>
         invoker.NotifyAsync("elicitation/complete", AcpBindingJson.Write(parameters), ct);
 
@@ -275,6 +289,8 @@ public sealed class AcpClientDispatcher(IAcpClientHandler handler) : IWireDispat
     public ValueTask DispatchNotificationAsync(string method, JsonElement parameters, CancellationToken ct) =>
         method switch
         {
+            "auth/status_update" => handler.AuthStatusUpdateAsync(
+                AcpBindingJson.Read<AuthStatusUpdateNotification>(parameters), ct),
             "elicitation/complete" => handler.ElicitationCompleteAsync(
                 AcpBindingJson.Read<CompleteElicitationNotification>(parameters), ct),
             "session/update" => handler.SessionUpdateAsync(

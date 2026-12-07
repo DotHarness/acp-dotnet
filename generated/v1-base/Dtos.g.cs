@@ -13,6 +13,9 @@ namespace DotHarness.Acp.V1;
 [JsonConverter(typeof(AgentAuthCapabilities.WireConverter))]
 public sealed partial class AgentAuthCapabilities
 {
+    [JsonPropertyName("status")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V1.AuthStatusCapabilities?> Status { get; init; }
     [JsonPropertyName("logout")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V1.LogoutCapabilities?> Logout { get; init; }
@@ -32,20 +35,23 @@ public sealed partial class AgentAuthCapabilities
             AcpDtoWire.Require(value, 0, reading: true);
             return new()
             {
-                Logout = AcpDtoWire.Optional<global::DotHarness.Acp.V1.LogoutCapabilities?>(value, "logout", 1, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                ExtensionData = AcpDtoWire.Extensions(value, ["logout", "_meta"])
+                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthStatusCapabilities?>(value, "status", 1, options, nullable: true),
+                Logout = AcpDtoWire.Optional<global::DotHarness.Acp.V1.LogoutCapabilities?>(value, "logout", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ExtensionData = AcpDtoWire.Extensions(value, ["status", "logout", "_meta"])
             };
         }
         public override void Write(Utf8JsonWriter writer, AgentAuthCapabilities value, JsonSerializerOptions options)
         {
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            if (value.Status.HasValue)
+                fields.Add("status", AcpDtoWire.Element(value.Status.Value, options));
             if (value.Logout.HasValue)
                 fields.Add("logout", AcpDtoWire.Element(value.Logout.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["logout", "_meta"], 0, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["status", "logout", "_meta"], 0, options);
         }
     }
 }
@@ -81,15 +87,15 @@ public sealed partial class AgentCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 3, reading: true);
+            AcpDtoWire.Require(value, 4, reading: true);
             return new()
             {
-                LoadSession = AcpDtoWire.Optional<bool>(value, "loadSession", 4, options),
-                PromptCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.PromptCapabilities>(value, "promptCapabilities", 5, options),
-                McpCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.McpCapabilities>(value, "mcpCapabilities", 6, options),
-                SessionCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionCapabilities>(value, "sessionCapabilities", 7, options),
-                Auth = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentAuthCapabilities>(value, "auth", 8, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                LoadSession = AcpDtoWire.Optional<bool>(value, "loadSession", 5, options),
+                PromptCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.PromptCapabilities>(value, "promptCapabilities", 6, options),
+                McpCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.McpCapabilities>(value, "mcpCapabilities", 7, options),
+                SessionCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionCapabilities>(value, "sessionCapabilities", 8, options),
+                Auth = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentAuthCapabilities>(value, "auth", 9, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["loadSession", "promptCapabilities", "mcpCapabilities", "sessionCapabilities", "auth", "_meta"])
             };
         }
@@ -109,7 +115,7 @@ public sealed partial class AgentCapabilities
                 fields.Add("auth", AcpDtoWire.Element(value.Auth.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["loadSession", "promptCapabilities", "mcpCapabilities", "sessionCapabilities", "auth", "_meta"], 3, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["loadSession", "promptCapabilities", "mcpCapabilities", "sessionCapabilities", "auth", "_meta"], 4, options);
         }
     }
 }
@@ -127,12 +133,17 @@ public abstract partial class AgentNotificationParamsValue
     {
         public global::DotHarness.Acp.V1.CompleteElicitationNotification Value { get; } = value;
     }
+    public sealed class AuthStatusUpdateNotification(global::DotHarness.Acp.V1.AuthStatusUpdateNotification value) : AgentNotificationParamsValue
+    {
+        public global::DotHarness.Acp.V1.AuthStatusUpdateNotification Value { get; } = value;
+    }
     public sealed class ExtNotification(global::DotHarness.Acp.V1.ExtNotification value) : AgentNotificationParamsValue
     {
         public global::DotHarness.Acp.V1.ExtNotification Value { get; } = value;
     }
     public static implicit operator AgentNotificationParamsValue(global::DotHarness.Acp.V1.SessionNotification value) => new SessionNotification(value);
     public static implicit operator AgentNotificationParamsValue(global::DotHarness.Acp.V1.CompleteElicitationNotification value) => new CompleteElicitationNotification(value);
+    public static implicit operator AgentNotificationParamsValue(global::DotHarness.Acp.V1.AuthStatusUpdateNotification value) => new AuthStatusUpdateNotification(value);
     public static implicit operator AgentNotificationParamsValue(global::DotHarness.Acp.V1.ExtNotification value) => new ExtNotification(value);
     public sealed class Ambiguous : AgentNotificationParamsValue
     {
@@ -152,13 +163,14 @@ public abstract partial class AgentNotificationParamsValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 12, reading: true);
-            var matches = AcpDtoWire.Select(value, [9, 10, 11]);
+            AcpDtoWire.Require(value, 14, reading: true);
+            var matches = AcpDtoWire.Select(value, [10, 11, 12, 13]);
             AgentNotificationParamsValue Materialize(int match) => match switch
             {
                 0 => new SessionNotification(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionNotification>(value, options)),
                 1 => new CompleteElicitationNotification(AcpDtoWire.Read<global::DotHarness.Acp.V1.CompleteElicitationNotification>(value, options)),
-                2 => new ExtNotification(AcpDtoWire.Read<global::DotHarness.Acp.V1.ExtNotification>(value, options)),
+                2 => new AuthStatusUpdateNotification(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthStatusUpdateNotification>(value, options)),
+                3 => new ExtNotification(AcpDtoWire.Read<global::DotHarness.Acp.V1.ExtNotification>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             if (matches.Count > 1)
@@ -169,13 +181,14 @@ public abstract partial class AgentNotificationParamsValue
         {
             var element = value switch
             {
-                SessionNotification arm => AcpDtoWire.Case(arm.Value, 9, options),
-                CompleteElicitationNotification arm => AcpDtoWire.Case(arm.Value, 10, options),
-                ExtNotification arm => AcpDtoWire.Case(arm.Value, 11, options),
+                SessionNotification arm => AcpDtoWire.Case(arm.Value, 10, options),
+                CompleteElicitationNotification arm => AcpDtoWire.Case(arm.Value, 11, options),
+                AuthStatusUpdateNotification arm => AcpDtoWire.Case(arm.Value, 12, options),
+                ExtNotification arm => AcpDtoWire.Case(arm.Value, 13, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 12, reading: false);
+            AcpDtoWire.Require(element, 14, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -199,11 +212,11 @@ public sealed partial class AgentNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 13, reading: true);
+            AcpDtoWire.Require(value, 15, reading: true);
             return new()
             {
-                Method = AcpDtoWire.Required<string>(value, "method", 14, options),
-                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentNotificationParamsValue?>(value, "params", 15, options, nullable: true),
+                Method = AcpDtoWire.Required<string>(value, "method", 16, options),
+                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentNotificationParamsValue?>(value, "params", 17, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["method", "params"])
             };
         }
@@ -214,7 +227,7 @@ public sealed partial class AgentNotification
             fields.Add("method", AcpDtoWire.Element(value.Method, options));
             if (value.Params.HasValue)
                 fields.Add("params", AcpDtoWire.Element(value.Params.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["method", "params"], 13, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["method", "params"], 15, options);
         }
     }
 }
@@ -292,8 +305,8 @@ public abstract partial class AgentRequestParamsValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 26, reading: true);
-            var matches = AcpDtoWire.Select(value, [16, 17, 18, 19, 20, 21, 22, 23, 24, 25]);
+            AcpDtoWire.Require(value, 28, reading: true);
+            var matches = AcpDtoWire.Select(value, [18, 19, 20, 21, 22, 23, 24, 25, 26, 27]);
             AgentRequestParamsValue Materialize(int match) => match switch
             {
                 0 => new WriteTextFileRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.WriteTextFileRequest>(value, options)),
@@ -316,20 +329,20 @@ public abstract partial class AgentRequestParamsValue
         {
             var element = value switch
             {
-                WriteTextFileRequest arm => AcpDtoWire.Case(arm.Value, 16, options),
-                ReadTextFileRequest arm => AcpDtoWire.Case(arm.Value, 17, options),
-                RequestPermissionRequest arm => AcpDtoWire.Case(arm.Value, 18, options),
-                CreateTerminalRequest arm => AcpDtoWire.Case(arm.Value, 19, options),
-                TerminalOutputRequest arm => AcpDtoWire.Case(arm.Value, 20, options),
-                ReleaseTerminalRequest arm => AcpDtoWire.Case(arm.Value, 21, options),
-                WaitForTerminalExitRequest arm => AcpDtoWire.Case(arm.Value, 22, options),
-                KillTerminalRequest arm => AcpDtoWire.Case(arm.Value, 23, options),
-                CreateElicitationRequest arm => AcpDtoWire.Case(arm.Value, 24, options),
-                ExtMethodRequest arm => AcpDtoWire.Case(arm.Value, 25, options),
+                WriteTextFileRequest arm => AcpDtoWire.Case(arm.Value, 18, options),
+                ReadTextFileRequest arm => AcpDtoWire.Case(arm.Value, 19, options),
+                RequestPermissionRequest arm => AcpDtoWire.Case(arm.Value, 20, options),
+                CreateTerminalRequest arm => AcpDtoWire.Case(arm.Value, 21, options),
+                TerminalOutputRequest arm => AcpDtoWire.Case(arm.Value, 22, options),
+                ReleaseTerminalRequest arm => AcpDtoWire.Case(arm.Value, 23, options),
+                WaitForTerminalExitRequest arm => AcpDtoWire.Case(arm.Value, 24, options),
+                KillTerminalRequest arm => AcpDtoWire.Case(arm.Value, 25, options),
+                CreateElicitationRequest arm => AcpDtoWire.Case(arm.Value, 26, options),
+                ExtMethodRequest arm => AcpDtoWire.Case(arm.Value, 27, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 26, reading: false);
+            AcpDtoWire.Require(element, 28, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -355,12 +368,12 @@ public sealed partial class AgentRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 27, reading: true);
+            AcpDtoWire.Require(value, 29, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 28, options),
-                Method = AcpDtoWire.Required<string>(value, "method", 14, options),
-                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentRequestParamsValue?>(value, "params", 29, options, nullable: true),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 30, options),
+                Method = AcpDtoWire.Required<string>(value, "method", 16, options),
+                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentRequestParamsValue?>(value, "params", 31, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "method", "params"])
             };
         }
@@ -372,7 +385,7 @@ public sealed partial class AgentRequest
             fields.Add("method", AcpDtoWire.Element(value.Method, options));
             if (value.Params.HasValue)
                 fields.Add("params", AcpDtoWire.Element(value.Params.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "method", "params"], 27, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "method", "params"], 29, options);
         }
     }
 }
@@ -395,6 +408,10 @@ public abstract partial class AgentResponseResultPayloadResultValue
     {
         public LogoutResponse() : this(new()) { }
         public global::DotHarness.Acp.V1.LogoutResponse Value { get; } = value;
+    }
+    public sealed class AuthStatusResponse(global::DotHarness.Acp.V1.AuthStatusResponse value) : AgentResponseResultPayloadResultValue
+    {
+        public global::DotHarness.Acp.V1.AuthStatusResponse Value { get; } = value;
     }
     public sealed class NewSessionResponse(global::DotHarness.Acp.V1.NewSessionResponse value) : AgentResponseResultPayloadResultValue
     {
@@ -444,6 +461,7 @@ public abstract partial class AgentResponseResultPayloadResultValue
     public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.InitializeResponse value) => new InitializeResponse(value);
     public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.AuthenticateResponse value) => new AuthenticateResponse(value);
     public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.LogoutResponse value) => new LogoutResponse(value);
+    public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.AuthStatusResponse value) => new AuthStatusResponse(value);
     public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.NewSessionResponse value) => new NewSessionResponse(value);
     public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.LoadSessionResponse value) => new LoadSessionResponse(value);
     public static implicit operator AgentResponseResultPayloadResultValue(global::DotHarness.Acp.V1.ListSessionsResponse value) => new ListSessionsResponse(value);
@@ -472,23 +490,24 @@ public abstract partial class AgentResponseResultPayloadResultValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 43, reading: true);
-            var matches = AcpDtoWire.Select(value, [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42]);
+            AcpDtoWire.Require(value, 46, reading: true);
+            var matches = AcpDtoWire.Select(value, [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]);
             AgentResponseResultPayloadResultValue Materialize(int match) => match switch
             {
                 0 => new InitializeResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.InitializeResponse>(value, options)),
                 1 => new AuthenticateResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthenticateResponse>(value, options)),
                 2 => new LogoutResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.LogoutResponse>(value, options)),
-                3 => new NewSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.NewSessionResponse>(value, options)),
-                4 => new LoadSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.LoadSessionResponse>(value, options)),
-                5 => new ListSessionsResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.ListSessionsResponse>(value, options)),
-                6 => new DeleteSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.DeleteSessionResponse>(value, options)),
-                7 => new ResumeSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.ResumeSessionResponse>(value, options)),
-                8 => new CloseSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.CloseSessionResponse>(value, options)),
-                9 => new SetSessionModeResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionModeResponse>(value, options)),
-                10 => new SetSessionConfigOptionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionConfigOptionResponse>(value, options)),
-                11 => new PromptResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.PromptResponse>(value, options)),
-                12 => new ExtMethodResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.ExtResponse>(value, options)),
+                3 => new AuthStatusResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthStatusResponse>(value, options)),
+                4 => new NewSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.NewSessionResponse>(value, options)),
+                5 => new LoadSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.LoadSessionResponse>(value, options)),
+                6 => new ListSessionsResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.ListSessionsResponse>(value, options)),
+                7 => new DeleteSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.DeleteSessionResponse>(value, options)),
+                8 => new ResumeSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.ResumeSessionResponse>(value, options)),
+                9 => new CloseSessionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.CloseSessionResponse>(value, options)),
+                10 => new SetSessionModeResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionModeResponse>(value, options)),
+                11 => new SetSessionConfigOptionResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionConfigOptionResponse>(value, options)),
+                12 => new PromptResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.PromptResponse>(value, options)),
+                13 => new ExtMethodResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.ExtResponse>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             if (matches.Count > 1)
@@ -499,23 +518,24 @@ public abstract partial class AgentResponseResultPayloadResultValue
         {
             var element = value switch
             {
-                InitializeResponse arm => AcpDtoWire.Case(arm.Value, 30, options),
-                AuthenticateResponse arm => AcpDtoWire.Case(arm.Value, 31, options),
-                LogoutResponse arm => AcpDtoWire.Case(arm.Value, 32, options),
-                NewSessionResponse arm => AcpDtoWire.Case(arm.Value, 33, options),
-                LoadSessionResponse arm => AcpDtoWire.Case(arm.Value, 34, options),
-                ListSessionsResponse arm => AcpDtoWire.Case(arm.Value, 35, options),
-                DeleteSessionResponse arm => AcpDtoWire.Case(arm.Value, 36, options),
-                ResumeSessionResponse arm => AcpDtoWire.Case(arm.Value, 37, options),
-                CloseSessionResponse arm => AcpDtoWire.Case(arm.Value, 38, options),
-                SetSessionModeResponse arm => AcpDtoWire.Case(arm.Value, 39, options),
-                SetSessionConfigOptionResponse arm => AcpDtoWire.Case(arm.Value, 40, options),
-                PromptResponse arm => AcpDtoWire.Case(arm.Value, 41, options),
-                ExtMethodResponse arm => AcpDtoWire.Case(arm.Value, 42, options),
+                InitializeResponse arm => AcpDtoWire.Case(arm.Value, 32, options),
+                AuthenticateResponse arm => AcpDtoWire.Case(arm.Value, 33, options),
+                LogoutResponse arm => AcpDtoWire.Case(arm.Value, 34, options),
+                AuthStatusResponse arm => AcpDtoWire.Case(arm.Value, 35, options),
+                NewSessionResponse arm => AcpDtoWire.Case(arm.Value, 36, options),
+                LoadSessionResponse arm => AcpDtoWire.Case(arm.Value, 37, options),
+                ListSessionsResponse arm => AcpDtoWire.Case(arm.Value, 38, options),
+                DeleteSessionResponse arm => AcpDtoWire.Case(arm.Value, 39, options),
+                ResumeSessionResponse arm => AcpDtoWire.Case(arm.Value, 40, options),
+                CloseSessionResponse arm => AcpDtoWire.Case(arm.Value, 41, options),
+                SetSessionModeResponse arm => AcpDtoWire.Case(arm.Value, 42, options),
+                SetSessionConfigOptionResponse arm => AcpDtoWire.Case(arm.Value, 43, options),
+                PromptResponse arm => AcpDtoWire.Case(arm.Value, 44, options),
+                ExtMethodResponse arm => AcpDtoWire.Case(arm.Value, 45, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 43, reading: false);
+            AcpDtoWire.Require(element, 46, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -538,11 +558,11 @@ public sealed partial class AgentResponseResultPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 44, reading: true);
+            AcpDtoWire.Require(value, 47, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 28, options),
-                Result = AcpDtoWire.Required<global::DotHarness.Acp.V1.AgentResponseResultPayloadResultValue>(value, "result", 43, options),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 30, options),
+                Result = AcpDtoWire.Required<global::DotHarness.Acp.V1.AgentResponseResultPayloadResultValue>(value, "result", 46, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "result"])
             };
         }
@@ -552,7 +572,7 @@ public sealed partial class AgentResponseResultPayload
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("id", AcpDtoWire.Element(value.Id, options));
             fields.Add("result", AcpDtoWire.Element(value.Result, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "result"], 44, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "result"], 47, options);
         }
     }
 }
@@ -574,11 +594,11 @@ public sealed partial class AgentResponseErrorPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 45, reading: true);
+            AcpDtoWire.Require(value, 48, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 28, options),
-                Error = AcpDtoWire.Required<global::DotHarness.Acp.V1.Error>(value, "error", 46, options),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 30, options),
+                Error = AcpDtoWire.Required<global::DotHarness.Acp.V1.Error>(value, "error", 49, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "error"])
             };
         }
@@ -588,7 +608,7 @@ public sealed partial class AgentResponseErrorPayload
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("id", AcpDtoWire.Element(value.Id, options));
             fields.Add("error", AcpDtoWire.Element(value.Error, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "error"], 45, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "error"], 48, options);
         }
     }
 }
@@ -626,8 +646,8 @@ public abstract partial class AgentResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 47, reading: true);
-            var matches = AcpDtoWire.Select(value, [44, 45]);
+            AcpDtoWire.Require(value, 50, reading: true);
+            var matches = AcpDtoWire.Select(value, [47, 48]);
             AgentResponse Materialize(int match) => match switch
             {
                 0 => new Result(AcpDtoWire.Read<global::DotHarness.Acp.V1.AgentResponseResultPayload>(value, options)),
@@ -642,12 +662,12 @@ public abstract partial class AgentResponse
         {
             var element = value switch
             {
-                Result arm => AcpDtoWire.Case(arm.Value, 44, options),
-                Error arm => AcpDtoWire.Case(arm.Value, 45, options),
+                Result arm => AcpDtoWire.Case(arm.Value, 47, options),
+                Error arm => AcpDtoWire.Case(arm.Value, 48, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 47, reading: false);
+            AcpDtoWire.Require(element, 50, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -678,13 +698,13 @@ public sealed partial class Annotations
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 48, reading: true);
+            AcpDtoWire.Require(value, 51, reading: true);
             return new()
             {
-                Audience = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Role[]?>(value, "audience", 49, options, nullable: true),
-                LastModified = AcpDtoWire.Optional<string?>(value, "lastModified", 50, options, nullable: true),
-                Priority = AcpDtoWire.Optional<double?>(value, "priority", 51, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Audience = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Role[]?>(value, "audience", 52, options, nullable: true),
+                LastModified = AcpDtoWire.Optional<string?>(value, "lastModified", 53, options, nullable: true),
+                Priority = AcpDtoWire.Optional<double?>(value, "priority", 54, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["audience", "lastModified", "priority", "_meta"])
             };
         }
@@ -700,7 +720,7 @@ public sealed partial class Annotations
                 fields.Add("priority", AcpDtoWire.Element(value.Priority.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["audience", "lastModified", "priority", "_meta"], 48, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["audience", "lastModified", "priority", "_meta"], 51, options);
         }
     }
 }
@@ -728,13 +748,13 @@ public sealed partial class AudioContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 52, reading: true);
+            AcpDtoWire.Require(value, 55, reading: true);
             return new()
             {
-                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 53, options, nullable: true),
-                Data = AcpDtoWire.Required<string>(value, "data", 14, options),
-                MimeType = AcpDtoWire.Required<string>(value, "mimeType", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 56, options, nullable: true),
+                Data = AcpDtoWire.Required<string>(value, "data", 16, options),
+                MimeType = AcpDtoWire.Required<string>(value, "mimeType", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["annotations", "data", "mimeType", "_meta"])
             };
         }
@@ -748,7 +768,75 @@ public sealed partial class AudioContent
             fields.Add("mimeType", AcpDtoWire.Element(value.MimeType, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "data", "mimeType", "_meta"], 52, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "data", "mimeType", "_meta"], 55, options);
+        }
+    }
+}
+
+[JsonConverter(typeof(AuthAccount.WireConverter))]
+public sealed partial class AuthAccount
+{
+    [JsonPropertyName("label")]
+    public required string Label { get; init; }
+    [JsonPropertyName("description")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<string?> Description { get; init; }
+    [JsonPropertyName("active")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<bool?> Active { get; init; }
+    [JsonPropertyName("name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<string?> Name { get; init; }
+    [JsonPropertyName("email")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<string?> Email { get; init; }
+    [JsonPropertyName("organization")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<string?> Organization { get; init; }
+    [JsonPropertyName("_meta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
+
+    public sealed class WireConverter : JsonConverter<AuthAccount>
+    {
+        public override bool HandleNull => true;
+        public override AuthAccount Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var value = document.RootElement;
+            AcpDtoWire.Require(value, 57, reading: true);
+            return new()
+            {
+                Label = AcpDtoWire.Required<string>(value, "label", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Active = AcpDtoWire.Optional<bool?>(value, "active", 58, options, nullable: true),
+                Name = AcpDtoWire.Optional<string?>(value, "name", 53, options, nullable: true),
+                Email = AcpDtoWire.Optional<string?>(value, "email", 53, options, nullable: true),
+                Organization = AcpDtoWire.Optional<string?>(value, "organization", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ExtensionData = AcpDtoWire.Extensions(value, ["label", "description", "active", "name", "email", "organization", "_meta"])
+            };
+        }
+        public override void Write(Utf8JsonWriter writer, AuthAccount value, JsonSerializerOptions options)
+        {
+            if (value is null) throw new JsonException("Expected an ACP object.");
+            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            fields.Add("label", AcpDtoWire.Element(value.Label, options));
+            if (value.Description.HasValue)
+                fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
+            if (value.Active.HasValue)
+                fields.Add("active", AcpDtoWire.Element(value.Active.Value, options));
+            if (value.Name.HasValue)
+                fields.Add("name", AcpDtoWire.Element(value.Name.Value, options));
+            if (value.Email.HasValue)
+                fields.Add("email", AcpDtoWire.Element(value.Email.Value, options));
+            if (value.Organization.HasValue)
+                fields.Add("organization", AcpDtoWire.Element(value.Organization.Value, options));
+            if (value.Meta.HasValue)
+                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["label", "description", "active", "name", "email", "organization", "_meta"], 57, options);
         }
     }
 }
@@ -772,11 +860,11 @@ public sealed partial class AuthCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 54, reading: true);
+            AcpDtoWire.Require(value, 59, reading: true);
             return new()
             {
-                Terminal = AcpDtoWire.Optional<bool>(value, "terminal", 4, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Terminal = AcpDtoWire.Optional<bool>(value, "terminal", 5, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["terminal", "_meta"])
             };
         }
@@ -788,7 +876,7 @@ public sealed partial class AuthCapabilities
                 fields.Add("terminal", AcpDtoWire.Element(value.Terminal.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminal", "_meta"], 54, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminal", "_meta"], 59, options);
         }
     }
 }
@@ -826,8 +914,8 @@ public abstract partial class AuthMethod
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 57, reading: true);
-            var matches = AcpDtoWire.Select(value, [55, 56]);
+            AcpDtoWire.Require(value, 62, reading: true);
+            var matches = AcpDtoWire.Select(value, [60, 61]);
             AuthMethod Materialize(int match) => match switch
             {
                 0 => new Terminal(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthMethodTerminal>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -842,12 +930,12 @@ public abstract partial class AuthMethod
         {
             var element = value switch
             {
-                Terminal arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022terminal\u0022")], 55, options),
-                Agent arm => AcpDtoWire.Case(arm.Value, 56, options),
+                Terminal arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022terminal\u0022")], 60, options),
+                Agent arm => AcpDtoWire.Case(arm.Value, 61, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 57, reading: false);
+            AcpDtoWire.Require(element, 62, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -876,13 +964,13 @@ public sealed partial class AuthMethodAgent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 58, reading: true);
+            AcpDtoWire.Require(value, 63, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthMethodId>(value, "id", 59, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthMethodId>(value, "id", 64, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "name", "description", "_meta"])
             };
         }
@@ -896,7 +984,7 @@ public sealed partial class AuthMethodAgent
                 fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "_meta"], 58, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "_meta"], 63, options);
         }
     }
 }
@@ -912,13 +1000,13 @@ public readonly record struct AuthMethodId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, AuthMethodId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -953,15 +1041,15 @@ public sealed partial class AuthMethodTerminal
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 60, reading: true);
+            AcpDtoWire.Require(value, 65, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthMethodId>(value, "id", 59, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Args = AcpDtoWire.Optional<string[]>(value, "args", 61, options),
-                Env = AcpDtoWire.Optional<Dictionary<string, string>>(value, "env", 62, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthMethodId>(value, "id", 64, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Args = AcpDtoWire.Optional<string[]>(value, "args", 66, options),
+                Env = AcpDtoWire.Optional<Dictionary<string, string>>(value, "env", 67, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "name", "description", "args", "env", "_meta"])
             };
         }
@@ -979,7 +1067,190 @@ public sealed partial class AuthMethodTerminal
                 fields.Add("env", AcpDtoWire.Element(value.Env.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "args", "env", "_meta"], 60, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "args", "env", "_meta"], 65, options);
+        }
+    }
+}
+
+[JsonConverter(typeof(AuthState.WireConverter))]
+public readonly record struct AuthState(string Value)
+{
+    public static implicit operator AuthState(string value) => new(value);
+    public static AuthState Authenticated { get; } = new("authenticated");
+    public static AuthState Unauthenticated { get; } = new("unauthenticated");
+    public static AuthState NotRequired { get; } = new("not_required");
+    public static AuthState Unknown { get; } = new("unknown");
+    public sealed class WireConverter : JsonConverter<AuthState>
+    {
+        public override bool HandleNull => true;
+        public override AuthState Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var value = document.RootElement;
+            AcpDtoWire.Require(value, 68, reading: true);
+            return new(AcpDtoWire.Read<string>(value, options));
+        }
+        public override void Write(Utf8JsonWriter writer, AuthState value, JsonSerializerOptions options)
+        {
+            var element = AcpDtoWire.Element(value.Value, options);
+            AcpDtoWire.Require(element, 68, reading: false);
+            element.WriteTo(writer);
+        }
+    }
+}
+
+[JsonConverter(typeof(AuthStatusCapabilities.WireConverter))]
+public sealed partial class AuthStatusCapabilities
+{
+    [JsonPropertyName("_meta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
+
+    public sealed class WireConverter : JsonConverter<AuthStatusCapabilities>
+    {
+        public override bool HandleNull => true;
+        public override AuthStatusCapabilities Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var value = document.RootElement;
+            AcpDtoWire.Require(value, 69, reading: true);
+            return new()
+            {
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
+            };
+        }
+        public override void Write(Utf8JsonWriter writer, AuthStatusCapabilities value, JsonSerializerOptions options)
+        {
+            if (value is null) throw new JsonException("Expected an ACP object.");
+            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            if (value.Meta.HasValue)
+                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
+        }
+    }
+}
+
+[JsonConverter(typeof(AuthStatusRequest.WireConverter))]
+public sealed partial class AuthStatusRequest
+{
+    [JsonPropertyName("_meta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
+
+    public sealed class WireConverter : JsonConverter<AuthStatusRequest>
+    {
+        public override bool HandleNull => true;
+        public override AuthStatusRequest Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var value = document.RootElement;
+            AcpDtoWire.Require(value, 69, reading: true);
+            return new()
+            {
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
+            };
+        }
+        public override void Write(Utf8JsonWriter writer, AuthStatusRequest value, JsonSerializerOptions options)
+        {
+            if (value is null) throw new JsonException("Expected an ACP object.");
+            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            if (value.Meta.HasValue)
+                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
+        }
+    }
+}
+
+[JsonConverter(typeof(AuthStatusResponse.WireConverter))]
+public sealed partial class AuthStatusResponse
+{
+    [JsonPropertyName("state")]
+    public required global::DotHarness.Acp.V1.AuthState State { get; init; }
+    [JsonPropertyName("accounts")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V1.AuthAccount[]> Accounts { get; init; }
+    [JsonPropertyName("_meta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
+
+    public sealed class WireConverter : JsonConverter<AuthStatusResponse>
+    {
+        public override bool HandleNull => true;
+        public override AuthStatusResponse Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var value = document.RootElement;
+            AcpDtoWire.Require(value, 70, reading: true);
+            return new()
+            {
+                State = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthState>(value, "state", 71, options),
+                Accounts = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthAccount[]>(value, "accounts", 72, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ExtensionData = AcpDtoWire.Extensions(value, ["state", "accounts", "_meta"])
+            };
+        }
+        public override void Write(Utf8JsonWriter writer, AuthStatusResponse value, JsonSerializerOptions options)
+        {
+            if (value is null) throw new JsonException("Expected an ACP object.");
+            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            fields.Add("state", AcpDtoWire.Element(value.State, options));
+            if (value.Accounts.HasValue)
+                fields.Add("accounts", AcpDtoWire.Element(value.Accounts.Value, options));
+            if (value.Meta.HasValue)
+                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state", "accounts", "_meta"], 70, options);
+        }
+    }
+}
+
+[JsonConverter(typeof(AuthStatusUpdateNotification.WireConverter))]
+public sealed partial class AuthStatusUpdateNotification
+{
+    [JsonPropertyName("state")]
+    public required global::DotHarness.Acp.V1.AuthState State { get; init; }
+    [JsonPropertyName("accounts")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<global::DotHarness.Acp.V1.AuthAccount[]> Accounts { get; init; }
+    [JsonPropertyName("_meta")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public global::DotHarness.Acp.Protocol.Optional<Dictionary<string, JsonElement>?> Meta { get; init; }
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? ExtensionData { get; init; }
+
+    public sealed class WireConverter : JsonConverter<AuthStatusUpdateNotification>
+    {
+        public override bool HandleNull => true;
+        public override AuthStatusUpdateNotification Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            using var document = JsonDocument.ParseValue(ref reader);
+            var value = document.RootElement;
+            AcpDtoWire.Require(value, 70, reading: true);
+            return new()
+            {
+                State = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthState>(value, "state", 71, options),
+                Accounts = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthAccount[]>(value, "accounts", 72, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ExtensionData = AcpDtoWire.Extensions(value, ["state", "accounts", "_meta"])
+            };
+        }
+        public override void Write(Utf8JsonWriter writer, AuthStatusUpdateNotification value, JsonSerializerOptions options)
+        {
+            if (value is null) throw new JsonException("Expected an ACP object.");
+            var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+            fields.Add("state", AcpDtoWire.Element(value.State, options));
+            if (value.Accounts.HasValue)
+                fields.Add("accounts", AcpDtoWire.Element(value.Accounts.Value, options));
+            if (value.Meta.HasValue)
+                fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state", "accounts", "_meta"], 70, options);
         }
     }
 }
@@ -1002,11 +1273,11 @@ public sealed partial class AuthenticateRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 63, reading: true);
+            AcpDtoWire.Require(value, 73, reading: true);
             return new()
             {
-                MethodId = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthMethodId>(value, "methodId", 59, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                MethodId = AcpDtoWire.Required<global::DotHarness.Acp.V1.AuthMethodId>(value, "methodId", 64, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["methodId", "_meta"])
             };
         }
@@ -1017,7 +1288,7 @@ public sealed partial class AuthenticateRequest
             fields.Add("methodId", AcpDtoWire.Element(value.MethodId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["methodId", "_meta"], 63, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["methodId", "_meta"], 73, options);
         }
     }
 }
@@ -1038,10 +1309,10 @@ public sealed partial class AuthenticateResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -1051,7 +1322,7 @@ public sealed partial class AuthenticateResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -1079,13 +1350,13 @@ public sealed partial class AvailableCommand
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 65, reading: true);
+            AcpDtoWire.Require(value, 74, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Required<string>(value, "description", 14, options),
-                Input = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AvailableCommandInput?>(value, "input", 66, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Required<string>(value, "description", 16, options),
+                Input = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AvailableCommandInput?>(value, "input", 75, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "description", "input", "_meta"])
             };
         }
@@ -1099,7 +1370,7 @@ public sealed partial class AvailableCommand
                 fields.Add("input", AcpDtoWire.Element(value.Input.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "description", "input", "_meta"], 65, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "description", "input", "_meta"], 74, options);
         }
     }
 }
@@ -1122,8 +1393,8 @@ public abstract partial class AvailableCommandInput
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 68, reading: true);
-            var matches = AcpDtoWire.Select(value, [67]);
+            AcpDtoWire.Require(value, 77, reading: true);
+            var matches = AcpDtoWire.Select(value, [76]);
             AvailableCommandInput Materialize(int match) => match switch
             {
                 0 => new Unstructured(AcpDtoWire.Read<global::DotHarness.Acp.V1.UnstructuredCommandInput>(value, options)),
@@ -1135,10 +1406,10 @@ public abstract partial class AvailableCommandInput
         {
             var element = value switch
             {
-                Unstructured arm => AcpDtoWire.Case(arm.Value, 67, options),
+                Unstructured arm => AcpDtoWire.Case(arm.Value, 76, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 68, reading: false);
+            AcpDtoWire.Require(element, 77, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -1162,11 +1433,11 @@ public sealed partial class AvailableCommandsUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 69, reading: true);
+            AcpDtoWire.Require(value, 78, reading: true);
             return new()
             {
-                AvailableCommands = AcpDtoWire.Required<global::DotHarness.Acp.V1.AvailableCommand[]>(value, "availableCommands", 70, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                AvailableCommands = AcpDtoWire.Required<global::DotHarness.Acp.V1.AvailableCommand[]>(value, "availableCommands", 79, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["availableCommands", "_meta"])
             };
         }
@@ -1177,7 +1448,7 @@ public sealed partial class AvailableCommandsUpdate
             fields.Add("availableCommands", AcpDtoWire.Element(value.AvailableCommands, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["availableCommands", "_meta"], 69, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["availableCommands", "_meta"], 78, options);
         }
     }
 }
@@ -1205,13 +1476,13 @@ public sealed partial class BlobResourceContents
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 71, reading: true);
+            AcpDtoWire.Require(value, 80, reading: true);
             return new()
             {
-                Blob = AcpDtoWire.Required<string>(value, "blob", 14, options),
-                MimeType = AcpDtoWire.Optional<string?>(value, "mimeType", 50, options, nullable: true),
-                Uri = AcpDtoWire.Required<string>(value, "uri", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Blob = AcpDtoWire.Required<string>(value, "blob", 16, options),
+                MimeType = AcpDtoWire.Optional<string?>(value, "mimeType", 53, options, nullable: true),
+                Uri = AcpDtoWire.Required<string>(value, "uri", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["blob", "mimeType", "uri", "_meta"])
             };
         }
@@ -1225,7 +1496,7 @@ public sealed partial class BlobResourceContents
             fields.Add("uri", AcpDtoWire.Element(value.Uri, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["blob", "mimeType", "uri", "_meta"], 71, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["blob", "mimeType", "uri", "_meta"], 80, options);
         }
     }
 }
@@ -1246,10 +1517,10 @@ public sealed partial class BooleanConfigOptionCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -1259,7 +1530,7 @@ public sealed partial class BooleanConfigOptionCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -1289,13 +1560,13 @@ public sealed partial class BooleanPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 72, reading: true);
+            AcpDtoWire.Require(value, 81, reading: true);
             return new()
             {
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Default = AcpDtoWire.Optional<bool?>(value, "default", 73, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Default = AcpDtoWire.Optional<bool?>(value, "default", 58, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "description", "default", "_meta"])
             };
         }
@@ -1311,7 +1582,7 @@ public sealed partial class BooleanPropertySchema
                 fields.Add("default", AcpDtoWire.Element(value.Default.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "default", "_meta"], 72, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "default", "_meta"], 81, options);
         }
     }
 }
@@ -1334,11 +1605,11 @@ public sealed partial class CancelNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 74, reading: true);
+            AcpDtoWire.Require(value, 82, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "_meta"])
             };
         }
@@ -1349,7 +1620,7 @@ public sealed partial class CancelNotification
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 74, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 82, options);
         }
     }
 }
@@ -1372,11 +1643,11 @@ public sealed partial class CancelRequestNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 76, reading: true);
+            AcpDtoWire.Require(value, 84, reading: true);
             return new()
             {
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["requestId", "_meta"])
             };
         }
@@ -1387,7 +1658,7 @@ public sealed partial class CancelRequestNotification
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestId", "_meta"], 76, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestId", "_meta"], 84, options);
         }
     }
 }
@@ -1429,17 +1700,17 @@ public sealed partial class ClientCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 77, reading: true);
+            AcpDtoWire.Require(value, 85, reading: true);
             return new()
             {
-                Fs = AcpDtoWire.Optional<global::DotHarness.Acp.V1.FileSystemCapabilities>(value, "fs", 78, options),
-                Terminal = AcpDtoWire.Optional<bool>(value, "terminal", 4, options),
-                Session = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientSessionCapabilities?>(value, "session", 79, options, nullable: true),
-                Subagents = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SubagentCapabilities?>(value, "subagents", 80, options, nullable: true),
-                Plan = AcpDtoWire.Optional<global::DotHarness.Acp.V1.PlanCapabilities?>(value, "plan", 81, options, nullable: true),
-                Auth = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthCapabilities>(value, "auth", 82, options),
-                Elicitation = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationCapabilities?>(value, "elicitation", 83, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Fs = AcpDtoWire.Optional<global::DotHarness.Acp.V1.FileSystemCapabilities>(value, "fs", 86, options),
+                Terminal = AcpDtoWire.Optional<bool>(value, "terminal", 5, options),
+                Session = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientSessionCapabilities?>(value, "session", 87, options, nullable: true),
+                Subagents = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SubagentCapabilities?>(value, "subagents", 88, options, nullable: true),
+                Plan = AcpDtoWire.Optional<global::DotHarness.Acp.V1.PlanCapabilities?>(value, "plan", 89, options, nullable: true),
+                Auth = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthCapabilities>(value, "auth", 90, options),
+                Elicitation = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationCapabilities?>(value, "elicitation", 91, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["fs", "terminal", "session", "subagents", "plan", "auth", "elicitation", "_meta"])
             };
         }
@@ -1463,7 +1734,7 @@ public sealed partial class ClientCapabilities
                 fields.Add("elicitation", AcpDtoWire.Element(value.Elicitation.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["fs", "terminal", "session", "subagents", "plan", "auth", "elicitation", "_meta"], 77, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["fs", "terminal", "session", "subagents", "plan", "auth", "elicitation", "_meta"], 85, options);
         }
     }
 }
@@ -1501,8 +1772,8 @@ public abstract partial class ClientNotificationParamsValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 85, reading: true);
-            var matches = AcpDtoWire.Select(value, [84, 11]);
+            AcpDtoWire.Require(value, 93, reading: true);
+            var matches = AcpDtoWire.Select(value, [92, 13]);
             ClientNotificationParamsValue Materialize(int match) => match switch
             {
                 0 => new CancelNotification(AcpDtoWire.Read<global::DotHarness.Acp.V1.CancelNotification>(value, options)),
@@ -1517,12 +1788,12 @@ public abstract partial class ClientNotificationParamsValue
         {
             var element = value switch
             {
-                CancelNotification arm => AcpDtoWire.Case(arm.Value, 84, options),
-                ExtNotification arm => AcpDtoWire.Case(arm.Value, 11, options),
+                CancelNotification arm => AcpDtoWire.Case(arm.Value, 92, options),
+                ExtNotification arm => AcpDtoWire.Case(arm.Value, 13, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 85, reading: false);
+            AcpDtoWire.Require(element, 93, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -1546,11 +1817,11 @@ public sealed partial class ClientNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 86, reading: true);
+            AcpDtoWire.Require(value, 94, reading: true);
             return new()
             {
-                Method = AcpDtoWire.Required<string>(value, "method", 14, options),
-                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientNotificationParamsValue?>(value, "params", 87, options, nullable: true),
+                Method = AcpDtoWire.Required<string>(value, "method", 16, options),
+                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientNotificationParamsValue?>(value, "params", 95, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["method", "params"])
             };
         }
@@ -1561,7 +1832,7 @@ public sealed partial class ClientNotification
             fields.Add("method", AcpDtoWire.Element(value.Method, options));
             if (value.Params.HasValue)
                 fields.Add("params", AcpDtoWire.Element(value.Params.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["method", "params"], 86, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["method", "params"], 94, options);
         }
     }
 }
@@ -1583,6 +1854,11 @@ public abstract partial class ClientRequestParamsValue
     {
         public LogoutRequest() : this(new()) { }
         public global::DotHarness.Acp.V1.LogoutRequest Value { get; } = value;
+    }
+    public sealed class AuthStatusRequest(global::DotHarness.Acp.V1.AuthStatusRequest value) : ClientRequestParamsValue
+    {
+        public AuthStatusRequest() : this(new()) { }
+        public global::DotHarness.Acp.V1.AuthStatusRequest Value { get; } = value;
     }
     public sealed class NewSessionRequest(global::DotHarness.Acp.V1.NewSessionRequest value) : ClientRequestParamsValue
     {
@@ -1628,6 +1904,7 @@ public abstract partial class ClientRequestParamsValue
     public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.InitializeRequest value) => new InitializeRequest(value);
     public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.AuthenticateRequest value) => new AuthenticateRequest(value);
     public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.LogoutRequest value) => new LogoutRequest(value);
+    public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.AuthStatusRequest value) => new AuthStatusRequest(value);
     public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.NewSessionRequest value) => new NewSessionRequest(value);
     public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.LoadSessionRequest value) => new LoadSessionRequest(value);
     public static implicit operator ClientRequestParamsValue(global::DotHarness.Acp.V1.ListSessionsRequest value) => new ListSessionsRequest(value);
@@ -1656,23 +1933,24 @@ public abstract partial class ClientRequestParamsValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 100, reading: true);
-            var matches = AcpDtoWire.Select(value, [88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 25]);
+            AcpDtoWire.Require(value, 109, reading: true);
+            var matches = AcpDtoWire.Select(value, [96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 27]);
             ClientRequestParamsValue Materialize(int match) => match switch
             {
                 0 => new InitializeRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.InitializeRequest>(value, options)),
                 1 => new AuthenticateRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthenticateRequest>(value, options)),
                 2 => new LogoutRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.LogoutRequest>(value, options)),
-                3 => new NewSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.NewSessionRequest>(value, options)),
-                4 => new LoadSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.LoadSessionRequest>(value, options)),
-                5 => new ListSessionsRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.ListSessionsRequest>(value, options)),
-                6 => new DeleteSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.DeleteSessionRequest>(value, options)),
-                7 => new ResumeSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.ResumeSessionRequest>(value, options)),
-                8 => new CloseSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.CloseSessionRequest>(value, options)),
-                9 => new SetSessionModeRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionModeRequest>(value, options)),
-                10 => new SetSessionConfigOptionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionConfigOptionRequest>(value, options)),
-                11 => new PromptRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.PromptRequest>(value, options)),
-                12 => new ExtMethodRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.ExtRequest>(value, options)),
+                3 => new AuthStatusRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.AuthStatusRequest>(value, options)),
+                4 => new NewSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.NewSessionRequest>(value, options)),
+                5 => new LoadSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.LoadSessionRequest>(value, options)),
+                6 => new ListSessionsRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.ListSessionsRequest>(value, options)),
+                7 => new DeleteSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.DeleteSessionRequest>(value, options)),
+                8 => new ResumeSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.ResumeSessionRequest>(value, options)),
+                9 => new CloseSessionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.CloseSessionRequest>(value, options)),
+                10 => new SetSessionModeRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionModeRequest>(value, options)),
+                11 => new SetSessionConfigOptionRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionConfigOptionRequest>(value, options)),
+                12 => new PromptRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.PromptRequest>(value, options)),
+                13 => new ExtMethodRequest(AcpDtoWire.Read<global::DotHarness.Acp.V1.ExtRequest>(value, options)),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
             if (matches.Count > 1)
@@ -1683,23 +1961,24 @@ public abstract partial class ClientRequestParamsValue
         {
             var element = value switch
             {
-                InitializeRequest arm => AcpDtoWire.Case(arm.Value, 88, options),
-                AuthenticateRequest arm => AcpDtoWire.Case(arm.Value, 89, options),
-                LogoutRequest arm => AcpDtoWire.Case(arm.Value, 90, options),
-                NewSessionRequest arm => AcpDtoWire.Case(arm.Value, 91, options),
-                LoadSessionRequest arm => AcpDtoWire.Case(arm.Value, 92, options),
-                ListSessionsRequest arm => AcpDtoWire.Case(arm.Value, 93, options),
-                DeleteSessionRequest arm => AcpDtoWire.Case(arm.Value, 94, options),
-                ResumeSessionRequest arm => AcpDtoWire.Case(arm.Value, 95, options),
-                CloseSessionRequest arm => AcpDtoWire.Case(arm.Value, 96, options),
-                SetSessionModeRequest arm => AcpDtoWire.Case(arm.Value, 97, options),
-                SetSessionConfigOptionRequest arm => AcpDtoWire.Case(arm.Value, 98, options),
-                PromptRequest arm => AcpDtoWire.Case(arm.Value, 99, options),
-                ExtMethodRequest arm => AcpDtoWire.Case(arm.Value, 25, options),
+                InitializeRequest arm => AcpDtoWire.Case(arm.Value, 96, options),
+                AuthenticateRequest arm => AcpDtoWire.Case(arm.Value, 97, options),
+                LogoutRequest arm => AcpDtoWire.Case(arm.Value, 98, options),
+                AuthStatusRequest arm => AcpDtoWire.Case(arm.Value, 99, options),
+                NewSessionRequest arm => AcpDtoWire.Case(arm.Value, 100, options),
+                LoadSessionRequest arm => AcpDtoWire.Case(arm.Value, 101, options),
+                ListSessionsRequest arm => AcpDtoWire.Case(arm.Value, 102, options),
+                DeleteSessionRequest arm => AcpDtoWire.Case(arm.Value, 103, options),
+                ResumeSessionRequest arm => AcpDtoWire.Case(arm.Value, 104, options),
+                CloseSessionRequest arm => AcpDtoWire.Case(arm.Value, 105, options),
+                SetSessionModeRequest arm => AcpDtoWire.Case(arm.Value, 106, options),
+                SetSessionConfigOptionRequest arm => AcpDtoWire.Case(arm.Value, 107, options),
+                PromptRequest arm => AcpDtoWire.Case(arm.Value, 108, options),
+                ExtMethodRequest arm => AcpDtoWire.Case(arm.Value, 27, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 100, reading: false);
+            AcpDtoWire.Require(element, 109, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -1725,12 +2004,12 @@ public sealed partial class ClientRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 101, reading: true);
+            AcpDtoWire.Require(value, 110, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 28, options),
-                Method = AcpDtoWire.Required<string>(value, "method", 14, options),
-                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientRequestParamsValue?>(value, "params", 102, options, nullable: true),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 30, options),
+                Method = AcpDtoWire.Required<string>(value, "method", 16, options),
+                Params = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientRequestParamsValue?>(value, "params", 111, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "method", "params"])
             };
         }
@@ -1742,7 +2021,7 @@ public sealed partial class ClientRequest
             fields.Add("method", AcpDtoWire.Element(value.Method, options));
             if (value.Params.HasValue)
                 fields.Add("params", AcpDtoWire.Element(value.Params.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "method", "params"], 101, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "method", "params"], 110, options);
         }
     }
 }
@@ -1824,8 +2103,8 @@ public abstract partial class ClientResponseResultPayloadResultValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 112, reading: true);
-            var matches = AcpDtoWire.Select(value, [103, 104, 105, 106, 107, 108, 109, 110, 111, 42]);
+            AcpDtoWire.Require(value, 121, reading: true);
+            var matches = AcpDtoWire.Select(value, [112, 113, 114, 115, 116, 117, 118, 119, 120, 45]);
             ClientResponseResultPayloadResultValue Materialize(int match) => match switch
             {
                 0 => new WriteTextFileResponse(AcpDtoWire.Read<global::DotHarness.Acp.V1.WriteTextFileResponse>(value, options)),
@@ -1848,20 +2127,20 @@ public abstract partial class ClientResponseResultPayloadResultValue
         {
             var element = value switch
             {
-                WriteTextFileResponse arm => AcpDtoWire.Case(arm.Value, 103, options),
-                ReadTextFileResponse arm => AcpDtoWire.Case(arm.Value, 104, options),
-                RequestPermissionResponse arm => AcpDtoWire.Case(arm.Value, 105, options),
-                CreateTerminalResponse arm => AcpDtoWire.Case(arm.Value, 106, options),
-                TerminalOutputResponse arm => AcpDtoWire.Case(arm.Value, 107, options),
-                ReleaseTerminalResponse arm => AcpDtoWire.Case(arm.Value, 108, options),
-                WaitForTerminalExitResponse arm => AcpDtoWire.Case(arm.Value, 109, options),
-                KillTerminalResponse arm => AcpDtoWire.Case(arm.Value, 110, options),
-                CreateElicitationResponse arm => AcpDtoWire.Case(arm.Value, 111, options),
-                ExtMethodResponse arm => AcpDtoWire.Case(arm.Value, 42, options),
+                WriteTextFileResponse arm => AcpDtoWire.Case(arm.Value, 112, options),
+                ReadTextFileResponse arm => AcpDtoWire.Case(arm.Value, 113, options),
+                RequestPermissionResponse arm => AcpDtoWire.Case(arm.Value, 114, options),
+                CreateTerminalResponse arm => AcpDtoWire.Case(arm.Value, 115, options),
+                TerminalOutputResponse arm => AcpDtoWire.Case(arm.Value, 116, options),
+                ReleaseTerminalResponse arm => AcpDtoWire.Case(arm.Value, 117, options),
+                WaitForTerminalExitResponse arm => AcpDtoWire.Case(arm.Value, 118, options),
+                KillTerminalResponse arm => AcpDtoWire.Case(arm.Value, 119, options),
+                CreateElicitationResponse arm => AcpDtoWire.Case(arm.Value, 120, options),
+                ExtMethodResponse arm => AcpDtoWire.Case(arm.Value, 45, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 112, reading: false);
+            AcpDtoWire.Require(element, 121, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -1884,11 +2163,11 @@ public sealed partial class ClientResponseResultPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 113, reading: true);
+            AcpDtoWire.Require(value, 122, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 28, options),
-                Result = AcpDtoWire.Required<global::DotHarness.Acp.V1.ClientResponseResultPayloadResultValue>(value, "result", 112, options),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 30, options),
+                Result = AcpDtoWire.Required<global::DotHarness.Acp.V1.ClientResponseResultPayloadResultValue>(value, "result", 121, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "result"])
             };
         }
@@ -1898,7 +2177,7 @@ public sealed partial class ClientResponseResultPayload
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("id", AcpDtoWire.Element(value.Id, options));
             fields.Add("result", AcpDtoWire.Element(value.Result, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "result"], 113, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "result"], 122, options);
         }
     }
 }
@@ -1920,11 +2199,11 @@ public sealed partial class ClientResponseErrorPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 45, reading: true);
+            AcpDtoWire.Require(value, 48, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 28, options),
-                Error = AcpDtoWire.Required<global::DotHarness.Acp.V1.Error>(value, "error", 46, options),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "id", 30, options),
+                Error = AcpDtoWire.Required<global::DotHarness.Acp.V1.Error>(value, "error", 49, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "error"])
             };
         }
@@ -1934,7 +2213,7 @@ public sealed partial class ClientResponseErrorPayload
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("id", AcpDtoWire.Element(value.Id, options));
             fields.Add("error", AcpDtoWire.Element(value.Error, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "error"], 45, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "error"], 48, options);
         }
     }
 }
@@ -1972,8 +2251,8 @@ public abstract partial class ClientResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 114, reading: true);
-            var matches = AcpDtoWire.Select(value, [113, 45]);
+            AcpDtoWire.Require(value, 123, reading: true);
+            var matches = AcpDtoWire.Select(value, [122, 48]);
             ClientResponse Materialize(int match) => match switch
             {
                 0 => new Result(AcpDtoWire.Read<global::DotHarness.Acp.V1.ClientResponseResultPayload>(value, options)),
@@ -1988,12 +2267,12 @@ public abstract partial class ClientResponse
         {
             var element = value switch
             {
-                Result arm => AcpDtoWire.Case(arm.Value, 113, options),
-                Error arm => AcpDtoWire.Case(arm.Value, 45, options),
+                Result arm => AcpDtoWire.Case(arm.Value, 122, options),
+                Error arm => AcpDtoWire.Case(arm.Value, 48, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 114, reading: false);
+            AcpDtoWire.Require(element, 123, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2024,13 +2303,13 @@ public sealed partial class ClientSessionCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 115, reading: true);
+            AcpDtoWire.Require(value, 124, reading: true);
             return new()
             {
-                Compaction = AcpDtoWire.Optional<global::DotHarness.Acp.V1.CompactionCapabilities?>(value, "compaction", 116, options, nullable: true),
-                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOptionsCapabilities?>(value, "configOptions", 117, options, nullable: true),
-                Notices = AcpDtoWire.Optional<global::DotHarness.Acp.V1.NoticeCapabilities?>(value, "notices", 118, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Compaction = AcpDtoWire.Optional<global::DotHarness.Acp.V1.CompactionCapabilities?>(value, "compaction", 125, options, nullable: true),
+                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOptionsCapabilities?>(value, "configOptions", 126, options, nullable: true),
+                Notices = AcpDtoWire.Optional<global::DotHarness.Acp.V1.NoticeCapabilities?>(value, "notices", 127, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["compaction", "configOptions", "notices", "_meta"])
             };
         }
@@ -2046,7 +2325,7 @@ public sealed partial class ClientSessionCapabilities
                 fields.Add("notices", AcpDtoWire.Element(value.Notices.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["compaction", "configOptions", "notices", "_meta"], 115, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["compaction", "configOptions", "notices", "_meta"], 124, options);
         }
     }
 }
@@ -2069,11 +2348,11 @@ public sealed partial class CloseSessionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 74, reading: true);
+            AcpDtoWire.Require(value, 82, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "_meta"])
             };
         }
@@ -2084,7 +2363,7 @@ public sealed partial class CloseSessionRequest
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 74, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 82, options);
         }
     }
 }
@@ -2105,10 +2384,10 @@ public sealed partial class CloseSessionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -2118,7 +2397,7 @@ public sealed partial class CloseSessionResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -2134,13 +2413,13 @@ public readonly record struct CompactionCapabilities(Dictionary<string, JsonElem
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 119, reading: true);
+            AcpDtoWire.Require(value, 128, reading: true);
             return new(AcpDtoWire.Read<Dictionary<string, JsonElement>>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, CompactionCapabilities value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 119, reading: false);
+            AcpDtoWire.Require(element, 128, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2157,13 +2436,13 @@ public readonly record struct CompactionId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, CompactionId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2184,13 +2463,13 @@ public readonly record struct CompactionStatus(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 120, reading: true);
+            AcpDtoWire.Require(value, 129, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, CompactionStatus value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 120, reading: false);
+            AcpDtoWire.Require(element, 129, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2216,12 +2495,12 @@ public sealed partial class CompactionSummaryChunk
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 121, reading: true);
+            AcpDtoWire.Require(value, 130, reading: true);
             return new()
             {
-                CompactionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.CompactionId>(value, "compactionId", 122, options),
-                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 123, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                CompactionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.CompactionId>(value, "compactionId", 131, options),
+                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 132, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["compactionId", "content", "_meta"])
             };
         }
@@ -2233,7 +2512,7 @@ public sealed partial class CompactionSummaryChunk
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["compactionId", "content", "_meta"], 121, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["compactionId", "content", "_meta"], 130, options);
         }
     }
 }
@@ -2264,14 +2543,14 @@ public sealed partial class CompactionUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 124, reading: true);
+            AcpDtoWire.Require(value, 133, reading: true);
             return new()
             {
-                CompactionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.CompactionId>(value, "compactionId", 122, options),
-                Status = AcpDtoWire.Required<global::DotHarness.Acp.V1.CompactionStatus>(value, "status", 125, options),
-                Summary = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ContentBlock[]?>(value, "summary", 126, options, nullable: true),
-                Error = AcpDtoWire.Optional<string?>(value, "error", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                CompactionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.CompactionId>(value, "compactionId", 131, options),
+                Status = AcpDtoWire.Required<global::DotHarness.Acp.V1.CompactionStatus>(value, "status", 134, options),
+                Summary = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ContentBlock[]?>(value, "summary", 135, options, nullable: true),
+                Error = AcpDtoWire.Optional<string?>(value, "error", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["compactionId", "status", "summary", "error", "_meta"])
             };
         }
@@ -2287,7 +2566,7 @@ public sealed partial class CompactionUpdate
                 fields.Add("error", AcpDtoWire.Element(value.Error.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["compactionId", "status", "summary", "error", "_meta"], 124, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["compactionId", "status", "summary", "error", "_meta"], 133, options);
         }
     }
 }
@@ -2310,11 +2589,11 @@ public sealed partial class CompleteElicitationNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 127, reading: true);
+            AcpDtoWire.Require(value, 136, reading: true);
             return new()
             {
-                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 128, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 137, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["elicitationId", "_meta"])
             };
         }
@@ -2325,7 +2604,7 @@ public sealed partial class CompleteElicitationNotification
             fields.Add("elicitationId", AcpDtoWire.Element(value.ElicitationId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["elicitationId", "_meta"], 127, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["elicitationId", "_meta"], 136, options);
         }
     }
 }
@@ -2348,11 +2627,11 @@ public sealed partial class ConfigOptionUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 129, reading: true);
+            AcpDtoWire.Require(value, 138, reading: true);
             return new()
             {
-                ConfigOptions = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigOption[]>(value, "configOptions", 130, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ConfigOptions = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigOption[]>(value, "configOptions", 139, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["configOptions", "_meta"])
             };
         }
@@ -2363,7 +2642,7 @@ public sealed partial class ConfigOptionUpdate
             fields.Add("configOptions", AcpDtoWire.Element(value.ConfigOptions, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["configOptions", "_meta"], 129, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["configOptions", "_meta"], 138, options);
         }
     }
 }
@@ -2386,11 +2665,11 @@ public sealed partial class Content
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 131, reading: true);
+            AcpDtoWire.Require(value, 140, reading: true);
             return new()
             {
-                ContentValue = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 123, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ContentValue = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 132, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["content", "_meta"])
             };
         }
@@ -2401,7 +2680,7 @@ public sealed partial class Content
             fields.Add("content", AcpDtoWire.Element(value.ContentValue, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "_meta"], 131, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "_meta"], 140, options);
         }
     }
 }
@@ -2444,8 +2723,8 @@ public abstract partial class ContentBlock
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 137, reading: true);
-            var matches = AcpDtoWire.Select(value, [132, 133, 134, 135, 136]);
+            AcpDtoWire.Require(value, 146, reading: true);
+            var matches = AcpDtoWire.Select(value, [141, 142, 143, 144, 145]);
             ContentBlock Materialize(int match) => match switch
             {
                 0 => new Text(AcpDtoWire.Read<global::DotHarness.Acp.V1.TextContent>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -2461,14 +2740,14 @@ public abstract partial class ContentBlock
         {
             var element = value switch
             {
-                Text arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022text\u0022")], 132, options),
-                Image arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022image\u0022")], 133, options),
-                Audio arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022audio\u0022")], 134, options),
-                ResourceLink arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022resource_link\u0022")], 135, options),
-                Resource arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022resource\u0022")], 136, options),
+                Text arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022text\u0022")], 141, options),
+                Image arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022image\u0022")], 142, options),
+                Audio arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022audio\u0022")], 143, options),
+                ResourceLink arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022resource_link\u0022")], 144, options),
+                Resource arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022resource\u0022")], 145, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 137, reading: false);
+            AcpDtoWire.Require(element, 146, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2495,12 +2774,12 @@ public sealed partial class ContentChunk
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 138, reading: true);
+            AcpDtoWire.Require(value, 147, reading: true);
             return new()
             {
-                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 123, options),
-                MessageId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.MessageId?>(value, "messageId", 139, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 132, options),
+                MessageId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.MessageId?>(value, "messageId", 148, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["content", "messageId", "_meta"])
             };
         }
@@ -2513,7 +2792,7 @@ public sealed partial class ContentChunk
                 fields.Add("messageId", AcpDtoWire.Element(value.MessageId.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "messageId", "_meta"], 138, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "messageId", "_meta"], 147, options);
         }
     }
 }
@@ -2538,12 +2817,12 @@ public sealed partial class Cost
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 140, reading: true);
+            AcpDtoWire.Require(value, 149, reading: true);
             return new()
             {
-                Amount = AcpDtoWire.Required<double>(value, "amount", 141, options),
-                Currency = AcpDtoWire.Required<string>(value, "currency", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Amount = AcpDtoWire.Required<double>(value, "amount", 150, options),
+                Currency = AcpDtoWire.Required<string>(value, "currency", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["amount", "currency", "_meta"])
             };
         }
@@ -2555,7 +2834,7 @@ public sealed partial class Cost
             fields.Add("currency", AcpDtoWire.Element(value.Currency, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["amount", "currency", "_meta"], 140, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["amount", "currency", "_meta"], 149, options);
         }
     }
 }
@@ -2587,14 +2866,14 @@ public sealed partial class CreateElicitationRequestFormPayloadFormPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 142, reading: true);
+            AcpDtoWire.Require(value, 151, reading: true);
             return new()
             {
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 143, options),
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 144, options, nullable: true),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 152, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 153, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["message", "_meta", "requestedSchema", "sessionId", "toolCallId", "mode"])
             };
         }
@@ -2610,7 +2889,7 @@ public sealed partial class CreateElicitationRequestFormPayloadFormPayload
             if (value.ToolCallId.HasValue)
                 fields.Add("toolCallId", AcpDtoWire.Element(value.ToolCallId.Value, options));
             fields.Add("mode", AcpDtoWire.Element(value.Mode, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "requestedSchema", "sessionId", "toolCallId", "mode"], 142, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "requestedSchema", "sessionId", "toolCallId", "mode"], 151, options);
         }
     }
 }
@@ -2639,13 +2918,13 @@ public sealed partial class CreateElicitationRequestFormPayloadFormCasePayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 145, reading: true);
+            AcpDtoWire.Require(value, 154, reading: true);
             return new()
             {
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 143, options),
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 152, options),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["message", "_meta", "requestedSchema", "requestId", "mode"])
             };
         }
@@ -2659,7 +2938,7 @@ public sealed partial class CreateElicitationRequestFormPayloadFormCasePayload
             fields.Add("requestedSchema", AcpDtoWire.Element(value.RequestedSchema, options));
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
             fields.Add("mode", AcpDtoWire.Element(value.Mode, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "requestedSchema", "requestId", "mode"], 145, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "requestedSchema", "requestId", "mode"], 154, options);
         }
     }
 }
@@ -2697,8 +2976,8 @@ public abstract partial class CreateElicitationRequestFormPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 146, reading: true);
-            var matches = AcpDtoWire.Select(value, [142, 145]);
+            AcpDtoWire.Require(value, 155, reading: true);
+            var matches = AcpDtoWire.Select(value, [151, 154]);
             CreateElicitationRequestFormPayload Materialize(int match) => match switch
             {
                 0 => new Form(AcpDtoWire.Read<global::DotHarness.Acp.V1.CreateElicitationRequestFormPayloadFormPayload>(value, options)),
@@ -2713,12 +2992,12 @@ public abstract partial class CreateElicitationRequestFormPayload
         {
             var element = value switch
             {
-                Form arm => AcpDtoWire.Case(arm.Value, 142, options),
-                FormCase arm => AcpDtoWire.Case(arm.Value, 145, options),
+                Form arm => AcpDtoWire.Case(arm.Value, 151, options),
+                FormCase arm => AcpDtoWire.Case(arm.Value, 154, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 146, reading: false);
+            AcpDtoWire.Require(element, 155, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2753,15 +3032,15 @@ public sealed partial class CreateElicitationRequestUrlPayloadUrlPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 147, reading: true);
+            AcpDtoWire.Require(value, 156, reading: true);
             return new()
             {
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 128, options),
-                Url = AcpDtoWire.Required<string>(value, "url", 148, options),
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 144, options, nullable: true),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 137, options),
+                Url = AcpDtoWire.Required<string>(value, "url", 157, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 153, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["message", "_meta", "elicitationId", "url", "sessionId", "toolCallId", "mode"])
             };
         }
@@ -2778,7 +3057,7 @@ public sealed partial class CreateElicitationRequestUrlPayloadUrlPayload
             if (value.ToolCallId.HasValue)
                 fields.Add("toolCallId", AcpDtoWire.Element(value.ToolCallId.Value, options));
             fields.Add("mode", AcpDtoWire.Element(value.Mode, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "elicitationId", "url", "sessionId", "toolCallId", "mode"], 147, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "elicitationId", "url", "sessionId", "toolCallId", "mode"], 156, options);
         }
     }
 }
@@ -2809,14 +3088,14 @@ public sealed partial class CreateElicitationRequestUrlPayloadUrlCasePayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 149, reading: true);
+            AcpDtoWire.Require(value, 158, reading: true);
             return new()
             {
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 128, options),
-                Url = AcpDtoWire.Required<string>(value, "url", 148, options),
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 137, options),
+                Url = AcpDtoWire.Required<string>(value, "url", 157, options),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["message", "_meta", "elicitationId", "url", "requestId", "mode"])
             };
         }
@@ -2831,7 +3110,7 @@ public sealed partial class CreateElicitationRequestUrlPayloadUrlCasePayload
             fields.Add("url", AcpDtoWire.Element(value.Url, options));
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
             fields.Add("mode", AcpDtoWire.Element(value.Mode, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "elicitationId", "url", "requestId", "mode"], 149, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "elicitationId", "url", "requestId", "mode"], 158, options);
         }
     }
 }
@@ -2869,8 +3148,8 @@ public abstract partial class CreateElicitationRequestUrlPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 150, reading: true);
-            var matches = AcpDtoWire.Select(value, [147, 149]);
+            AcpDtoWire.Require(value, 159, reading: true);
+            var matches = AcpDtoWire.Select(value, [156, 158]);
             CreateElicitationRequestUrlPayload Materialize(int match) => match switch
             {
                 0 => new Url(AcpDtoWire.Read<global::DotHarness.Acp.V1.CreateElicitationRequestUrlPayloadUrlPayload>(value, options)),
@@ -2885,12 +3164,12 @@ public abstract partial class CreateElicitationRequestUrlPayload
         {
             var element = value switch
             {
-                Url arm => AcpDtoWire.Case(arm.Value, 147, options),
-                UrlCase arm => AcpDtoWire.Case(arm.Value, 149, options),
+                Url arm => AcpDtoWire.Case(arm.Value, 156, options),
+                UrlCase arm => AcpDtoWire.Case(arm.Value, 158, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 150, reading: false);
+            AcpDtoWire.Require(element, 159, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -2921,14 +3200,14 @@ public sealed partial class CreateElicitationRequestOtherPayloadSessionPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 151, reading: true);
+            AcpDtoWire.Require(value, 160, reading: true);
             return new()
             {
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Mode = AcpDtoWire.Required<string>(value, "mode", 14, options),
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 144, options, nullable: true),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Mode = AcpDtoWire.Required<string>(value, "mode", 16, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 153, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["message", "_meta", "mode", "sessionId", "toolCallId"])
             };
         }
@@ -2943,7 +3222,7 @@ public sealed partial class CreateElicitationRequestOtherPayloadSessionPayload
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.ToolCallId.HasValue)
                 fields.Add("toolCallId", AcpDtoWire.Element(value.ToolCallId.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "mode", "sessionId", "toolCallId"], 151, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "mode", "sessionId", "toolCallId"], 160, options);
         }
     }
 }
@@ -2970,13 +3249,13 @@ public sealed partial class CreateElicitationRequestOtherPayloadRequestPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 152, reading: true);
+            AcpDtoWire.Require(value, 161, reading: true);
             return new()
             {
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Mode = AcpDtoWire.Required<string>(value, "mode", 14, options),
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Mode = AcpDtoWire.Required<string>(value, "mode", 16, options),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["message", "_meta", "mode", "requestId"])
             };
         }
@@ -2989,7 +3268,7 @@ public sealed partial class CreateElicitationRequestOtherPayloadRequestPayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("mode", AcpDtoWire.Element(value.Mode, options));
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "mode", "requestId"], 152, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["message", "_meta", "mode", "requestId"], 161, options);
         }
     }
 }
@@ -3027,8 +3306,8 @@ public abstract partial class CreateElicitationRequestOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 153, reading: true);
-            var matches = AcpDtoWire.Select(value, [151, 152]);
+            AcpDtoWire.Require(value, 162, reading: true);
+            var matches = AcpDtoWire.Select(value, [160, 161]);
             CreateElicitationRequestOtherPayload Materialize(int match) => match switch
             {
                 0 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V1.CreateElicitationRequestOtherPayloadSessionPayload>(value, options)),
@@ -3043,12 +3322,12 @@ public abstract partial class CreateElicitationRequestOtherPayload
         {
             var element = value switch
             {
-                Session arm => AcpDtoWire.Case(arm.Value, 151, options),
-                Request arm => AcpDtoWire.Case(arm.Value, 152, options),
+                Session arm => AcpDtoWire.Case(arm.Value, 160, options),
+                Request arm => AcpDtoWire.Case(arm.Value, 161, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 153, reading: false);
+            AcpDtoWire.Require(element, 162, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -3092,8 +3371,8 @@ public abstract partial class CreateElicitationRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 154, reading: true);
-            var matches = AcpDtoWire.Select(value, [146, 150, 153]);
+            AcpDtoWire.Require(value, 163, reading: true);
+            var matches = AcpDtoWire.Select(value, [155, 159, 162]);
             CreateElicitationRequest Materialize(int match) => match switch
             {
                 0 => new Form(AcpDtoWire.Read<global::DotHarness.Acp.V1.CreateElicitationRequestFormPayload>(value, options)),
@@ -3109,13 +3388,13 @@ public abstract partial class CreateElicitationRequest
         {
             var element = value switch
             {
-                Form arm => AcpDtoWire.Case(arm.Value, 146, options),
-                Url arm => AcpDtoWire.Case(arm.Value, 150, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 153, options),
+                Form arm => AcpDtoWire.Case(arm.Value, 155, options),
+                Url arm => AcpDtoWire.Case(arm.Value, 159, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 162, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 154, reading: false);
+            AcpDtoWire.Require(element, 163, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -3142,11 +3421,11 @@ public sealed partial class CreateElicitationResponseAcceptPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 155, reading: true);
+            AcpDtoWire.Require(value, 164, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Content = AcpDtoWire.Optional<Dictionary<string, global::DotHarness.Acp.V1.ElicitationContentValue>?>(value, "content", 156, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Content = AcpDtoWire.Optional<Dictionary<string, global::DotHarness.Acp.V1.ElicitationContentValue>?>(value, "content", 165, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "content", "action"])
             };
         }
@@ -3159,7 +3438,7 @@ public sealed partial class CreateElicitationResponseAcceptPayload
             if (value.Content.HasValue)
                 fields.Add("content", AcpDtoWire.Element(value.Content.Value, options));
             fields.Add("action", AcpDtoWire.Element(value.Action, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "content", "action"], 155, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "content", "action"], 164, options);
         }
     }
 }
@@ -3182,10 +3461,10 @@ public sealed partial class CreateElicitationResponseDeclinePayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 157, reading: true);
+            AcpDtoWire.Require(value, 166, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "action"])
             };
         }
@@ -3196,7 +3475,7 @@ public sealed partial class CreateElicitationResponseDeclinePayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("action", AcpDtoWire.Element(value.Action, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "action"], 157, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "action"], 166, options);
         }
     }
 }
@@ -3219,10 +3498,10 @@ public sealed partial class CreateElicitationResponseCancelPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 158, reading: true);
+            AcpDtoWire.Require(value, 167, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "action"])
             };
         }
@@ -3233,7 +3512,7 @@ public sealed partial class CreateElicitationResponseCancelPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("action", AcpDtoWire.Element(value.Action, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "action"], 158, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "action"], 167, options);
         }
     }
 }
@@ -3256,11 +3535,11 @@ public sealed partial class CreateElicitationResponseOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 159, reading: true);
+            AcpDtoWire.Require(value, 168, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Action = AcpDtoWire.Required<string>(value, "action", 14, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Action = AcpDtoWire.Required<string>(value, "action", 16, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "action"])
             };
         }
@@ -3271,7 +3550,7 @@ public sealed partial class CreateElicitationResponseOtherPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("action", AcpDtoWire.Element(value.Action, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "action"], 159, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "action"], 168, options);
         }
     }
 }
@@ -3322,8 +3601,8 @@ public abstract partial class CreateElicitationResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 160, reading: true);
-            var matches = AcpDtoWire.Select(value, [155, 157, 158, 159]);
+            AcpDtoWire.Require(value, 169, reading: true);
+            var matches = AcpDtoWire.Select(value, [164, 166, 167, 168]);
             CreateElicitationResponse Materialize(int match) => match switch
             {
                 0 => new Accept(AcpDtoWire.Read<global::DotHarness.Acp.V1.CreateElicitationResponseAcceptPayload>(value, options)),
@@ -3340,14 +3619,14 @@ public abstract partial class CreateElicitationResponse
         {
             var element = value switch
             {
-                Accept arm => AcpDtoWire.Case(arm.Value, 155, options),
-                Decline arm => AcpDtoWire.Case(arm.Value, 157, options),
-                Cancel arm => AcpDtoWire.Case(arm.Value, 158, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 159, options),
+                Accept arm => AcpDtoWire.Case(arm.Value, 164, options),
+                Decline arm => AcpDtoWire.Case(arm.Value, 166, options),
+                Cancel arm => AcpDtoWire.Case(arm.Value, 167, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 168, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 160, reading: false);
+            AcpDtoWire.Require(element, 169, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -3385,16 +3664,16 @@ public sealed partial class CreateTerminalRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 161, reading: true);
+            AcpDtoWire.Require(value, 170, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Command = AcpDtoWire.Required<string>(value, "command", 14, options),
-                Args = AcpDtoWire.Optional<string[]>(value, "args", 61, options),
-                Env = AcpDtoWire.Optional<global::DotHarness.Acp.V1.EnvVariable[]>(value, "env", 162, options),
-                Cwd = AcpDtoWire.Optional<string?>(value, "cwd", 163, options, nullable: true),
-                OutputByteLimit = AcpDtoWire.Optional<ulong?>(value, "outputByteLimit", 164, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Command = AcpDtoWire.Required<string>(value, "command", 16, options),
+                Args = AcpDtoWire.Optional<string[]>(value, "args", 66, options),
+                Env = AcpDtoWire.Optional<global::DotHarness.Acp.V1.EnvVariable[]>(value, "env", 171, options),
+                Cwd = AcpDtoWire.Optional<string?>(value, "cwd", 172, options, nullable: true),
+                OutputByteLimit = AcpDtoWire.Optional<ulong?>(value, "outputByteLimit", 173, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "command", "args", "env", "cwd", "outputByteLimit", "_meta"])
             };
         }
@@ -3414,7 +3693,7 @@ public sealed partial class CreateTerminalRequest
                 fields.Add("outputByteLimit", AcpDtoWire.Element(value.OutputByteLimit.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "command", "args", "env", "cwd", "outputByteLimit", "_meta"], 161, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "command", "args", "env", "cwd", "outputByteLimit", "_meta"], 170, options);
         }
     }
 }
@@ -3437,11 +3716,11 @@ public sealed partial class CreateTerminalResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 165, reading: true);
+            AcpDtoWire.Require(value, 174, reading: true);
             return new()
             {
-                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 166, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 175, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["terminalId", "_meta"])
             };
         }
@@ -3452,7 +3731,7 @@ public sealed partial class CreateTerminalResponse
             fields.Add("terminalId", AcpDtoWire.Element(value.TerminalId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "_meta"], 165, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "_meta"], 174, options);
         }
     }
 }
@@ -3475,11 +3754,11 @@ public sealed partial class CurrentModeUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 167, reading: true);
+            AcpDtoWire.Require(value, 176, reading: true);
             return new()
             {
-                CurrentModeId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "currentModeId", 168, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                CurrentModeId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "currentModeId", 177, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["currentModeId", "_meta"])
             };
         }
@@ -3490,7 +3769,7 @@ public sealed partial class CurrentModeUpdate
             fields.Add("currentModeId", AcpDtoWire.Element(value.CurrentModeId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentModeId", "_meta"], 167, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentModeId", "_meta"], 176, options);
         }
     }
 }
@@ -3513,11 +3792,11 @@ public sealed partial class DeleteSessionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 74, reading: true);
+            AcpDtoWire.Require(value, 82, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "_meta"])
             };
         }
@@ -3528,7 +3807,7 @@ public sealed partial class DeleteSessionRequest
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 74, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 82, options);
         }
     }
 }
@@ -3549,10 +3828,10 @@ public sealed partial class DeleteSessionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -3562,7 +3841,7 @@ public sealed partial class DeleteSessionResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -3590,13 +3869,13 @@ public sealed partial class Diff
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 169, reading: true);
+            AcpDtoWire.Require(value, 178, reading: true);
             return new()
             {
-                Path = AcpDtoWire.Required<string>(value, "path", 14, options),
-                OldText = AcpDtoWire.Optional<string?>(value, "oldText", 50, options, nullable: true),
-                NewText = AcpDtoWire.Required<string>(value, "newText", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Path = AcpDtoWire.Required<string>(value, "path", 16, options),
+                OldText = AcpDtoWire.Optional<string?>(value, "oldText", 53, options, nullable: true),
+                NewText = AcpDtoWire.Required<string>(value, "newText", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["path", "oldText", "newText", "_meta"])
             };
         }
@@ -3610,7 +3889,7 @@ public sealed partial class Diff
             fields.Add("newText", AcpDtoWire.Element(value.NewText, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["path", "oldText", "newText", "_meta"], 169, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["path", "oldText", "newText", "_meta"], 178, options);
         }
     }
 }
@@ -3631,10 +3910,10 @@ public sealed partial class ElicitationAcceptAction
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 170, reading: true);
+            AcpDtoWire.Require(value, 179, reading: true);
             return new()
             {
-                Content = AcpDtoWire.Optional<Dictionary<string, global::DotHarness.Acp.V1.ElicitationContentValue>?>(value, "content", 156, options, nullable: true),
+                Content = AcpDtoWire.Optional<Dictionary<string, global::DotHarness.Acp.V1.ElicitationContentValue>?>(value, "content", 165, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["content"])
             };
         }
@@ -3644,7 +3923,7 @@ public sealed partial class ElicitationAcceptAction
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Content.HasValue)
                 fields.Add("content", AcpDtoWire.Element(value.Content.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content"], 170, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content"], 179, options);
         }
     }
 }
@@ -3671,12 +3950,12 @@ public sealed partial class ElicitationCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 171, reading: true);
+            AcpDtoWire.Require(value, 180, reading: true);
             return new()
             {
-                Form = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationFormCapabilities?>(value, "form", 172, options, nullable: true),
-                Url = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationUrlCapabilities?>(value, "url", 173, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Form = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationFormCapabilities?>(value, "form", 181, options, nullable: true),
+                Url = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationUrlCapabilities?>(value, "url", 182, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["form", "url", "_meta"])
             };
         }
@@ -3690,7 +3969,7 @@ public sealed partial class ElicitationCapabilities
                 fields.Add("url", AcpDtoWire.Element(value.Url.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["form", "url", "_meta"], 171, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["form", "url", "_meta"], 180, options);
         }
     }
 }
@@ -3743,8 +4022,8 @@ public abstract partial class ElicitationContentValue
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 177, reading: true);
-            var matches = AcpDtoWire.Select(value, [14, 174, 141, 175, 176]);
+            AcpDtoWire.Require(value, 186, reading: true);
+            var matches = AcpDtoWire.Select(value, [16, 183, 150, 184, 185]);
             ElicitationContentValue Materialize(int match) => match switch
             {
                 0 => new String(AcpDtoWire.Read<string>(value, options)),
@@ -3762,15 +4041,15 @@ public abstract partial class ElicitationContentValue
         {
             var element = value switch
             {
-                String arm => AcpDtoWire.Case(arm.Value, 14, options),
-                Integer arm => AcpDtoWire.Case(arm.Value, 174, options),
-                Number arm => AcpDtoWire.Case(arm.Value, 141, options),
-                Boolean arm => AcpDtoWire.Case(arm.Value, 175, options),
-                StringArray arm => AcpDtoWire.Case(arm.Value, 176, options),
+                String arm => AcpDtoWire.Case(arm.Value, 16, options),
+                Integer arm => AcpDtoWire.Case(arm.Value, 183, options),
+                Number arm => AcpDtoWire.Case(arm.Value, 150, options),
+                Boolean arm => AcpDtoWire.Case(arm.Value, 184, options),
+                StringArray arm => AcpDtoWire.Case(arm.Value, 185, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 177, reading: false);
+            AcpDtoWire.Require(element, 186, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -3792,10 +4071,10 @@ public sealed partial class ElicitationFormCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -3805,7 +4084,7 @@ public sealed partial class ElicitationFormCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -3830,12 +4109,12 @@ public sealed partial class ElicitationFormModeSessionPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 178, reading: true);
+            AcpDtoWire.Require(value, 187, reading: true);
             return new()
             {
-                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 143, options),
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 144, options, nullable: true),
+                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 152, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 153, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["requestedSchema", "sessionId", "toolCallId"])
             };
         }
@@ -3847,7 +4126,7 @@ public sealed partial class ElicitationFormModeSessionPayload
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.ToolCallId.HasValue)
                 fields.Add("toolCallId", AcpDtoWire.Element(value.ToolCallId.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestedSchema", "sessionId", "toolCallId"], 178, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestedSchema", "sessionId", "toolCallId"], 187, options);
         }
     }
 }
@@ -3869,11 +4148,11 @@ public sealed partial class ElicitationFormModeRequestPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 179, reading: true);
+            AcpDtoWire.Require(value, 188, reading: true);
             return new()
             {
-                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 143, options),
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
+                RequestedSchema = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationSchema>(value, "requestedSchema", 152, options),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["requestedSchema", "requestId"])
             };
         }
@@ -3883,7 +4162,7 @@ public sealed partial class ElicitationFormModeRequestPayload
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("requestedSchema", AcpDtoWire.Element(value.RequestedSchema, options));
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestedSchema", "requestId"], 179, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestedSchema", "requestId"], 188, options);
         }
     }
 }
@@ -3921,8 +4200,8 @@ public abstract partial class ElicitationFormMode
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 180, reading: true);
-            var matches = AcpDtoWire.Select(value, [178, 179]);
+            AcpDtoWire.Require(value, 189, reading: true);
+            var matches = AcpDtoWire.Select(value, [187, 188]);
             ElicitationFormMode Materialize(int match) => match switch
             {
                 0 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V1.ElicitationFormModeSessionPayload>(value, options)),
@@ -3937,12 +4216,12 @@ public abstract partial class ElicitationFormMode
         {
             var element = value switch
             {
-                Session arm => AcpDtoWire.Case(arm.Value, 178, options),
-                Request arm => AcpDtoWire.Case(arm.Value, 179, options),
+                Session arm => AcpDtoWire.Case(arm.Value, 187, options),
+                Request arm => AcpDtoWire.Case(arm.Value, 188, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 180, reading: false);
+            AcpDtoWire.Require(element, 189, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -3959,13 +4238,13 @@ public readonly record struct ElicitationId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ElicitationId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -3986,10 +4265,10 @@ public sealed partial class ElicitationPropertySchemaOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 186, reading: true);
+            AcpDtoWire.Require(value, 195, reading: true);
             return new()
             {
-                Type = AcpDtoWire.Required<string>(value, "type", 14, options),
+                Type = AcpDtoWire.Required<string>(value, "type", 16, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["type"])
             };
         }
@@ -3998,7 +4277,7 @@ public sealed partial class ElicitationPropertySchemaOtherPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type"], 186, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type"], 195, options);
         }
     }
 }
@@ -4060,8 +4339,8 @@ public abstract partial class ElicitationPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 187, reading: true);
-            var matches = AcpDtoWire.Select(value, [181, 182, 183, 184, 185, 186]);
+            AcpDtoWire.Require(value, 196, reading: true);
+            var matches = AcpDtoWire.Select(value, [190, 191, 192, 193, 194, 195]);
             ElicitationPropertySchema Materialize(int match) => match switch
             {
                 0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V1.StringPropertySchema>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -4080,16 +4359,16 @@ public abstract partial class ElicitationPropertySchema
         {
             var element = value switch
             {
-                String arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022string\u0022")], 181, options),
-                Number arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022number\u0022")], 182, options),
-                Integer arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022integer\u0022")], 183, options),
-                Boolean arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022boolean\u0022")], 184, options),
-                Array arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022array\u0022")], 185, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 186, options),
+                String arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022string\u0022")], 190, options),
+                Number arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022number\u0022")], 191, options),
+                Integer arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022integer\u0022")], 192, options),
+                Boolean arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022boolean\u0022")], 193, options),
+                Array arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022array\u0022")], 194, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 195, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 187, reading: false);
+            AcpDtoWire.Require(element, 196, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4110,10 +4389,10 @@ public sealed partial class ElicitationRequestScope
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 188, reading: true);
+            AcpDtoWire.Require(value, 197, reading: true);
             return new()
             {
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["requestId"])
             };
         }
@@ -4122,7 +4401,7 @@ public sealed partial class ElicitationRequestScope
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestId"], 188, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["requestId"], 197, options);
         }
     }
 }
@@ -4158,15 +4437,15 @@ public sealed partial class ElicitationSchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 189, reading: true);
+            AcpDtoWire.Require(value, 198, reading: true);
             return new()
             {
-                Type = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationSchemaType>(value, "type", 190, options),
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Properties = AcpDtoWire.Optional<Dictionary<string, global::DotHarness.Acp.V1.ElicitationPropertySchema>>(value, "properties", 191, options),
-                Required = AcpDtoWire.Optional<string[]?>(value, "required", 192, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Type = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ElicitationSchemaType>(value, "type", 199, options),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Properties = AcpDtoWire.Optional<Dictionary<string, global::DotHarness.Acp.V1.ElicitationPropertySchema>>(value, "properties", 200, options),
+                Required = AcpDtoWire.Optional<string[]?>(value, "required", 201, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["type", "title", "properties", "required", "description", "_meta"])
             };
         }
@@ -4186,7 +4465,7 @@ public sealed partial class ElicitationSchema
                 fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type", "title", "properties", "required", "description", "_meta"], 189, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type", "title", "properties", "required", "description", "_meta"], 198, options);
         }
     }
 }
@@ -4203,13 +4482,13 @@ public readonly record struct ElicitationSchemaType(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 193, reading: true);
+            AcpDtoWire.Require(value, 202, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ElicitationSchemaType value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 193, reading: false);
+            AcpDtoWire.Require(element, 202, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4233,11 +4512,11 @@ public sealed partial class ElicitationSessionScope
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 194, reading: true);
+            AcpDtoWire.Require(value, 203, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 144, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 153, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "toolCallId"])
             };
         }
@@ -4248,7 +4527,7 @@ public sealed partial class ElicitationSessionScope
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.ToolCallId.HasValue)
                 fields.Add("toolCallId", AcpDtoWire.Element(value.ToolCallId.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "toolCallId"], 194, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "toolCallId"], 203, options);
         }
     }
 }
@@ -4269,10 +4548,10 @@ public sealed partial class ElicitationUrlCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -4282,7 +4561,7 @@ public sealed partial class ElicitationUrlCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -4309,13 +4588,13 @@ public sealed partial class ElicitationUrlModeSessionPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 195, reading: true);
+            AcpDtoWire.Require(value, 204, reading: true);
             return new()
             {
-                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 128, options),
-                Url = AcpDtoWire.Required<string>(value, "url", 148, options),
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 144, options, nullable: true),
+                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 137, options),
+                Url = AcpDtoWire.Required<string>(value, "url", 157, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCallId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallId?>(value, "toolCallId", 153, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["elicitationId", "url", "sessionId", "toolCallId"])
             };
         }
@@ -4328,7 +4607,7 @@ public sealed partial class ElicitationUrlModeSessionPayload
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.ToolCallId.HasValue)
                 fields.Add("toolCallId", AcpDtoWire.Element(value.ToolCallId.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["elicitationId", "url", "sessionId", "toolCallId"], 195, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["elicitationId", "url", "sessionId", "toolCallId"], 204, options);
         }
     }
 }
@@ -4352,12 +4631,12 @@ public sealed partial class ElicitationUrlModeRequestPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 196, reading: true);
+            AcpDtoWire.Require(value, 205, reading: true);
             return new()
             {
-                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 128, options),
-                Url = AcpDtoWire.Required<string>(value, "url", 148, options),
-                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 28, options),
+                ElicitationId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ElicitationId>(value, "elicitationId", 137, options),
+                Url = AcpDtoWire.Required<string>(value, "url", 157, options),
+                RequestId = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestId>(value, "requestId", 30, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["elicitationId", "url", "requestId"])
             };
         }
@@ -4368,7 +4647,7 @@ public sealed partial class ElicitationUrlModeRequestPayload
             fields.Add("elicitationId", AcpDtoWire.Element(value.ElicitationId, options));
             fields.Add("url", AcpDtoWire.Element(value.Url, options));
             fields.Add("requestId", AcpDtoWire.Element(value.RequestId, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["elicitationId", "url", "requestId"], 196, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["elicitationId", "url", "requestId"], 205, options);
         }
     }
 }
@@ -4406,8 +4685,8 @@ public abstract partial class ElicitationUrlMode
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 197, reading: true);
-            var matches = AcpDtoWire.Select(value, [195, 196]);
+            AcpDtoWire.Require(value, 206, reading: true);
+            var matches = AcpDtoWire.Select(value, [204, 205]);
             ElicitationUrlMode Materialize(int match) => match switch
             {
                 0 => new Session(AcpDtoWire.Read<global::DotHarness.Acp.V1.ElicitationUrlModeSessionPayload>(value, options)),
@@ -4422,12 +4701,12 @@ public abstract partial class ElicitationUrlMode
         {
             var element = value switch
             {
-                Session arm => AcpDtoWire.Case(arm.Value, 195, options),
-                Request arm => AcpDtoWire.Case(arm.Value, 196, options),
+                Session arm => AcpDtoWire.Case(arm.Value, 204, options),
+                Request arm => AcpDtoWire.Case(arm.Value, 205, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 197, reading: false);
+            AcpDtoWire.Require(element, 206, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4454,12 +4733,12 @@ public sealed partial class EmbeddedResource
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 198, reading: true);
+            AcpDtoWire.Require(value, 207, reading: true);
             return new()
             {
-                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 53, options, nullable: true),
-                Resource = AcpDtoWire.Required<global::DotHarness.Acp.V1.EmbeddedResourceResource>(value, "resource", 199, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 56, options, nullable: true),
+                Resource = AcpDtoWire.Required<global::DotHarness.Acp.V1.EmbeddedResourceResource>(value, "resource", 208, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["annotations", "resource", "_meta"])
             };
         }
@@ -4472,7 +4751,7 @@ public sealed partial class EmbeddedResource
             fields.Add("resource", AcpDtoWire.Element(value.Resource, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "resource", "_meta"], 198, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "resource", "_meta"], 207, options);
         }
     }
 }
@@ -4510,8 +4789,8 @@ public abstract partial class EmbeddedResourceResource
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 202, reading: true);
-            var matches = AcpDtoWire.Select(value, [200, 201]);
+            AcpDtoWire.Require(value, 211, reading: true);
+            var matches = AcpDtoWire.Select(value, [209, 210]);
             EmbeddedResourceResource Materialize(int match) => match switch
             {
                 0 => new TextResourceContents(AcpDtoWire.Read<global::DotHarness.Acp.V1.TextResourceContents>(value, options)),
@@ -4526,12 +4805,12 @@ public abstract partial class EmbeddedResourceResource
         {
             var element = value switch
             {
-                TextResourceContents arm => AcpDtoWire.Case(arm.Value, 200, options),
-                BlobResourceContents arm => AcpDtoWire.Case(arm.Value, 201, options),
+                TextResourceContents arm => AcpDtoWire.Case(arm.Value, 209, options),
+                BlobResourceContents arm => AcpDtoWire.Case(arm.Value, 210, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 202, reading: false);
+            AcpDtoWire.Require(element, 211, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4560,13 +4839,13 @@ public sealed partial class EnumOption
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 203, reading: true);
+            AcpDtoWire.Require(value, 212, reading: true);
             return new()
             {
-                Const = AcpDtoWire.Required<string>(value, "const", 14, options),
-                Title = AcpDtoWire.Required<string>(value, "title", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Const = AcpDtoWire.Required<string>(value, "const", 16, options),
+                Title = AcpDtoWire.Required<string>(value, "title", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["const", "title", "description", "_meta"])
             };
         }
@@ -4580,7 +4859,7 @@ public sealed partial class EnumOption
                 fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["const", "title", "description", "_meta"], 203, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["const", "title", "description", "_meta"], 212, options);
         }
     }
 }
@@ -4605,12 +4884,12 @@ public sealed partial class EnvVariable
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 204, reading: true);
+            AcpDtoWire.Require(value, 213, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Value = AcpDtoWire.Required<string>(value, "value", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Value = AcpDtoWire.Required<string>(value, "value", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "value", "_meta"])
             };
         }
@@ -4622,7 +4901,7 @@ public sealed partial class EnvVariable
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "value", "_meta"], 204, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "value", "_meta"], 213, options);
         }
     }
 }
@@ -4647,12 +4926,12 @@ public sealed partial class Error
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 205, reading: true);
+            AcpDtoWire.Require(value, 214, reading: true);
             return new()
             {
-                Code = AcpDtoWire.Required<global::DotHarness.Acp.V1.ErrorCode>(value, "code", 206, options),
-                Message = AcpDtoWire.Required<string>(value, "message", 14, options),
-                Data = AcpDtoWire.Optional<JsonElement>(value, "data", 207, options),
+                Code = AcpDtoWire.Required<global::DotHarness.Acp.V1.ErrorCode>(value, "code", 215, options),
+                Message = AcpDtoWire.Required<string>(value, "message", 16, options),
+                Data = AcpDtoWire.Optional<JsonElement>(value, "data", 216, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["code", "message", "data"])
             };
         }
@@ -4664,7 +4943,7 @@ public sealed partial class Error
             fields.Add("message", AcpDtoWire.Element(value.Message, options));
             if (value.Data.HasValue)
                 fields.Add("data", AcpDtoWire.Element(value.Data.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["code", "message", "data"], 205, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["code", "message", "data"], 214, options);
         }
     }
 }
@@ -4688,13 +4967,13 @@ public readonly record struct ErrorCode(int Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 208, reading: true);
+            AcpDtoWire.Require(value, 217, reading: true);
             return new(AcpDtoWire.Read<int>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ErrorCode value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 208, reading: false);
+            AcpDtoWire.Require(element, 217, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4716,10 +4995,10 @@ public sealed partial class ErrorStopReason
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 209, reading: true);
+            AcpDtoWire.Require(value, 218, reading: true);
             return new()
             {
-                Error = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Error?>(value, "error", 210, options, nullable: true),
+                Error = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Error?>(value, "error", 219, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["error"])
             };
         }
@@ -4729,7 +5008,7 @@ public sealed partial class ErrorStopReason
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Error.HasValue)
                 fields.Add("error", AcpDtoWire.Element(value.Error.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["error"], 209, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["error"], 218, options);
         }
     }
 }
@@ -4745,13 +5024,13 @@ public readonly record struct ExtNotification(JsonElement Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 211, reading: true);
+            AcpDtoWire.Require(value, 220, reading: true);
             return new(AcpDtoWire.Read<JsonElement>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ExtNotification value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 211, reading: false);
+            AcpDtoWire.Require(element, 220, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4768,13 +5047,13 @@ public readonly record struct ExtRequest(JsonElement Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 211, reading: true);
+            AcpDtoWire.Require(value, 220, reading: true);
             return new(AcpDtoWire.Read<JsonElement>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ExtRequest value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 211, reading: false);
+            AcpDtoWire.Require(element, 220, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4791,13 +5070,13 @@ public readonly record struct ExtResponse(JsonElement Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 211, reading: true);
+            AcpDtoWire.Require(value, 220, reading: true);
             return new(AcpDtoWire.Read<JsonElement>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ExtResponse value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 211, reading: false);
+            AcpDtoWire.Require(element, 220, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -4825,12 +5104,12 @@ public sealed partial class FileSystemCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 212, reading: true);
+            AcpDtoWire.Require(value, 221, reading: true);
             return new()
             {
-                ReadTextFile = AcpDtoWire.Optional<bool>(value, "readTextFile", 4, options),
-                WriteTextFile = AcpDtoWire.Optional<bool>(value, "writeTextFile", 4, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ReadTextFile = AcpDtoWire.Optional<bool>(value, "readTextFile", 5, options),
+                WriteTextFile = AcpDtoWire.Optional<bool>(value, "writeTextFile", 5, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["readTextFile", "writeTextFile", "_meta"])
             };
         }
@@ -4844,7 +5123,7 @@ public sealed partial class FileSystemCapabilities
                 fields.Add("writeTextFile", AcpDtoWire.Element(value.WriteTextFile.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["readTextFile", "writeTextFile", "_meta"], 212, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["readTextFile", "writeTextFile", "_meta"], 221, options);
         }
     }
 }
@@ -4869,12 +5148,12 @@ public sealed partial class HttpHeader
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 204, reading: true);
+            AcpDtoWire.Require(value, 213, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Value = AcpDtoWire.Required<string>(value, "value", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Value = AcpDtoWire.Required<string>(value, "value", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "value", "_meta"])
             };
         }
@@ -4886,7 +5165,7 @@ public sealed partial class HttpHeader
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "value", "_meta"], 204, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "value", "_meta"], 213, options);
         }
     }
 }
@@ -4909,10 +5188,10 @@ public sealed partial class IdleStateUpdateEndTurnPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 213, reading: true);
+            AcpDtoWire.Require(value, 222, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -4923,7 +5202,7 @@ public sealed partial class IdleStateUpdateEndTurnPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 213, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 222, options);
         }
     }
 }
@@ -4946,10 +5225,10 @@ public sealed partial class IdleStateUpdateMaxTokensPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 214, reading: true);
+            AcpDtoWire.Require(value, 223, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -4960,7 +5239,7 @@ public sealed partial class IdleStateUpdateMaxTokensPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 214, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 223, options);
         }
     }
 }
@@ -4983,10 +5262,10 @@ public sealed partial class IdleStateUpdateMaxTurnRequestsPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 215, reading: true);
+            AcpDtoWire.Require(value, 224, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -4997,7 +5276,7 @@ public sealed partial class IdleStateUpdateMaxTurnRequestsPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 215, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 224, options);
         }
     }
 }
@@ -5020,10 +5299,10 @@ public sealed partial class IdleStateUpdateRefusalPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 216, reading: true);
+            AcpDtoWire.Require(value, 225, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -5034,7 +5313,7 @@ public sealed partial class IdleStateUpdateRefusalPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 216, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 225, options);
         }
     }
 }
@@ -5057,10 +5336,10 @@ public sealed partial class IdleStateUpdateCancelledPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 217, reading: true);
+            AcpDtoWire.Require(value, 226, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -5071,7 +5350,7 @@ public sealed partial class IdleStateUpdateCancelledPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 217, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 226, options);
         }
     }
 }
@@ -5097,11 +5376,11 @@ public sealed partial class IdleStateUpdateErrorPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 218, reading: true);
+            AcpDtoWire.Require(value, 227, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Error = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Error?>(value, "error", 210, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Error = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Error?>(value, "error", 219, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason", "error"])
             };
         }
@@ -5114,7 +5393,7 @@ public sealed partial class IdleStateUpdateErrorPayload
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
             if (value.Error.HasValue)
                 fields.Add("error", AcpDtoWire.Element(value.Error.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason", "error"], 218, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason", "error"], 227, options);
         }
     }
 }
@@ -5137,11 +5416,11 @@ public sealed partial class IdleStateUpdateOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 219, reading: true);
+            AcpDtoWire.Require(value, 228, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                StopReason = AcpDtoWire.Required<string>(value, "stopReason", 14, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                StopReason = AcpDtoWire.Required<string>(value, "stopReason", 16, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -5152,7 +5431,7 @@ public sealed partial class IdleStateUpdateOtherPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 219, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 228, options);
         }
     }
 }
@@ -5176,11 +5455,11 @@ public sealed partial class IdleStateUpdateNonePayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 220, reading: true);
+            AcpDtoWire.Require(value, 229, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                StopReason = AcpDtoWire.Optional<AcpJsonNull>(value, "stopReason", 221, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                StopReason = AcpDtoWire.Optional<AcpJsonNull>(value, "stopReason", 230, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta", "stopReason"])
             };
         }
@@ -5192,7 +5471,7 @@ public sealed partial class IdleStateUpdateNonePayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             if (value.StopReason.HasValue)
                 fields.Add("stopReason", AcpDtoWire.Element(value.StopReason.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 220, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta", "stopReason"], 229, options);
         }
     }
 }
@@ -5267,8 +5546,8 @@ public abstract partial class IdleStateUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 222, reading: true);
-            var matches = AcpDtoWire.Select(value, [213, 214, 215, 216, 217, 218, 219, 220]);
+            AcpDtoWire.Require(value, 231, reading: true);
+            var matches = AcpDtoWire.Select(value, [222, 223, 224, 225, 226, 227, 228, 229]);
             IdleStateUpdate Materialize(int match) => match switch
             {
                 0 => new EndTurn(AcpDtoWire.Read<global::DotHarness.Acp.V1.IdleStateUpdateEndTurnPayload>(value, options)),
@@ -5289,18 +5568,18 @@ public abstract partial class IdleStateUpdate
         {
             var element = value switch
             {
-                EndTurn arm => AcpDtoWire.Case(arm.Value, 213, options),
-                MaxTokens arm => AcpDtoWire.Case(arm.Value, 214, options),
-                MaxTurnRequests arm => AcpDtoWire.Case(arm.Value, 215, options),
-                Refusal arm => AcpDtoWire.Case(arm.Value, 216, options),
-                Cancelled arm => AcpDtoWire.Case(arm.Value, 217, options),
-                Error arm => AcpDtoWire.Case(arm.Value, 218, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 219, options),
-                None arm => AcpDtoWire.Case(arm.Value, 220, options),
+                EndTurn arm => AcpDtoWire.Case(arm.Value, 222, options),
+                MaxTokens arm => AcpDtoWire.Case(arm.Value, 223, options),
+                MaxTurnRequests arm => AcpDtoWire.Case(arm.Value, 224, options),
+                Refusal arm => AcpDtoWire.Case(arm.Value, 225, options),
+                Cancelled arm => AcpDtoWire.Case(arm.Value, 226, options),
+                Error arm => AcpDtoWire.Case(arm.Value, 227, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 228, options),
+                None arm => AcpDtoWire.Case(arm.Value, 229, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 222, reading: false);
+            AcpDtoWire.Require(element, 231, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -5332,14 +5611,14 @@ public sealed partial class ImageContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 223, reading: true);
+            AcpDtoWire.Require(value, 232, reading: true);
             return new()
             {
-                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 53, options, nullable: true),
-                Data = AcpDtoWire.Required<string>(value, "data", 14, options),
-                MimeType = AcpDtoWire.Required<string>(value, "mimeType", 14, options),
-                Uri = AcpDtoWire.Optional<string?>(value, "uri", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 56, options, nullable: true),
+                Data = AcpDtoWire.Required<string>(value, "data", 16, options),
+                MimeType = AcpDtoWire.Required<string>(value, "mimeType", 16, options),
+                Uri = AcpDtoWire.Optional<string?>(value, "uri", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["annotations", "data", "mimeType", "uri", "_meta"])
             };
         }
@@ -5355,7 +5634,7 @@ public sealed partial class ImageContent
                 fields.Add("uri", AcpDtoWire.Element(value.Uri.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "data", "mimeType", "uri", "_meta"], 223, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "data", "mimeType", "uri", "_meta"], 232, options);
         }
     }
 }
@@ -5383,13 +5662,13 @@ public sealed partial class Implementation
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 224, reading: true);
+            AcpDtoWire.Require(value, 233, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Version = AcpDtoWire.Required<string>(value, "version", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Version = AcpDtoWire.Required<string>(value, "version", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "title", "version", "_meta"])
             };
         }
@@ -5403,7 +5682,7 @@ public sealed partial class Implementation
             fields.Add("version", AcpDtoWire.Element(value.Version, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "title", "version", "_meta"], 224, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "title", "version", "_meta"], 233, options);
         }
     }
 }
@@ -5432,13 +5711,13 @@ public sealed partial class InitializeRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 225, reading: true);
+            AcpDtoWire.Require(value, 234, reading: true);
             return new()
             {
-                ProtocolVersion = AcpDtoWire.Required<global::DotHarness.Acp.V1.ProtocolVersion>(value, "protocolVersion", 226, options),
-                ClientCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientCapabilities>(value, "clientCapabilities", 227, options),
-                ClientInfo = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Implementation?>(value, "clientInfo", 228, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ProtocolVersion = AcpDtoWire.Required<global::DotHarness.Acp.V1.ProtocolVersion>(value, "protocolVersion", 235, options),
+                ClientCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ClientCapabilities>(value, "clientCapabilities", 236, options),
+                ClientInfo = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Implementation?>(value, "clientInfo", 237, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["protocolVersion", "clientCapabilities", "clientInfo", "_meta"])
             };
         }
@@ -5453,7 +5732,7 @@ public sealed partial class InitializeRequest
                 fields.Add("clientInfo", AcpDtoWire.Element(value.ClientInfo.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["protocolVersion", "clientCapabilities", "clientInfo", "_meta"], 225, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["protocolVersion", "clientCapabilities", "clientInfo", "_meta"], 234, options);
         }
     }
 }
@@ -5485,14 +5764,14 @@ public sealed partial class InitializeResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 229, reading: true);
+            AcpDtoWire.Require(value, 238, reading: true);
             return new()
             {
-                ProtocolVersion = AcpDtoWire.Required<global::DotHarness.Acp.V1.ProtocolVersion>(value, "protocolVersion", 226, options),
-                AgentCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentCapabilities>(value, "agentCapabilities", 230, options),
-                AuthMethods = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthMethod[]>(value, "authMethods", 231, options),
-                AgentInfo = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Implementation?>(value, "agentInfo", 228, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ProtocolVersion = AcpDtoWire.Required<global::DotHarness.Acp.V1.ProtocolVersion>(value, "protocolVersion", 235, options),
+                AgentCapabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AgentCapabilities>(value, "agentCapabilities", 239, options),
+                AuthMethods = AcpDtoWire.Optional<global::DotHarness.Acp.V1.AuthMethod[]>(value, "authMethods", 240, options),
+                AgentInfo = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Implementation?>(value, "agentInfo", 237, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["protocolVersion", "agentCapabilities", "authMethods", "agentInfo", "_meta"])
             };
         }
@@ -5509,7 +5788,7 @@ public sealed partial class InitializeResponse
                 fields.Add("agentInfo", AcpDtoWire.Element(value.AgentInfo.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["protocolVersion", "agentCapabilities", "authMethods", "agentInfo", "_meta"], 229, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["protocolVersion", "agentCapabilities", "authMethods", "agentInfo", "_meta"], 238, options);
         }
     }
 }
@@ -5545,15 +5824,15 @@ public sealed partial class IntegerPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 232, reading: true);
+            AcpDtoWire.Require(value, 241, reading: true);
             return new()
             {
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Minimum = AcpDtoWire.Optional<long?>(value, "minimum", 233, options, nullable: true),
-                Maximum = AcpDtoWire.Optional<long?>(value, "maximum", 233, options, nullable: true),
-                Default = AcpDtoWire.Optional<long?>(value, "default", 234, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Minimum = AcpDtoWire.Optional<long?>(value, "minimum", 242, options, nullable: true),
+                Maximum = AcpDtoWire.Optional<long?>(value, "maximum", 242, options, nullable: true),
+                Default = AcpDtoWire.Optional<long?>(value, "default", 243, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "description", "minimum", "maximum", "default", "_meta"])
             };
         }
@@ -5573,7 +5852,7 @@ public sealed partial class IntegerPropertySchema
                 fields.Add("default", AcpDtoWire.Element(value.Default.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minimum", "maximum", "default", "_meta"], 232, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minimum", "maximum", "default", "_meta"], 241, options);
         }
     }
 }
@@ -5598,12 +5877,12 @@ public sealed partial class KillTerminalRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 235, reading: true);
+            AcpDtoWire.Require(value, 244, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 166, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 175, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "terminalId", "_meta"])
             };
         }
@@ -5615,7 +5894,7 @@ public sealed partial class KillTerminalRequest
             fields.Add("terminalId", AcpDtoWire.Element(value.TerminalId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 235, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 244, options);
         }
     }
 }
@@ -5636,10 +5915,10 @@ public sealed partial class KillTerminalResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -5649,7 +5928,7 @@ public sealed partial class KillTerminalResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -5676,12 +5955,12 @@ public sealed partial class ListSessionsRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 236, reading: true);
+            AcpDtoWire.Require(value, 245, reading: true);
             return new()
             {
-                Cwd = AcpDtoWire.Optional<string?>(value, "cwd", 163, options, nullable: true),
-                Cursor = AcpDtoWire.Optional<string?>(value, "cursor", 163, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Cwd = AcpDtoWire.Optional<string?>(value, "cwd", 172, options, nullable: true),
+                Cursor = AcpDtoWire.Optional<string?>(value, "cursor", 172, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cwd", "cursor", "_meta"])
             };
         }
@@ -5695,7 +5974,7 @@ public sealed partial class ListSessionsRequest
                 fields.Add("cursor", AcpDtoWire.Element(value.Cursor.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cwd", "cursor", "_meta"], 236, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cwd", "cursor", "_meta"], 245, options);
         }
     }
 }
@@ -5721,12 +6000,12 @@ public sealed partial class ListSessionsResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 237, reading: true);
+            AcpDtoWire.Require(value, 246, reading: true);
             return new()
             {
-                Sessions = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionInfo[]>(value, "sessions", 238, options),
-                NextCursor = AcpDtoWire.Optional<string?>(value, "nextCursor", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Sessions = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionInfo[]>(value, "sessions", 247, options),
+                NextCursor = AcpDtoWire.Optional<string?>(value, "nextCursor", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessions", "nextCursor", "_meta"])
             };
         }
@@ -5739,7 +6018,7 @@ public sealed partial class ListSessionsResponse
                 fields.Add("nextCursor", AcpDtoWire.Element(value.NextCursor.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessions", "nextCursor", "_meta"], 237, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessions", "nextCursor", "_meta"], 246, options);
         }
     }
 }
@@ -5772,15 +6051,15 @@ public sealed partial class LoadSessionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 239, reading: true);
+            AcpDtoWire.Require(value, 248, reading: true);
             return new()
             {
-                McpServers = AcpDtoWire.Required<global::DotHarness.Acp.V1.McpServer[]>(value, "mcpServers", 240, options),
-                Cwd = AcpDtoWire.Required<string>(value, "cwd", 14, options),
-                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 61, options),
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SystemPrompt?>(value, "systemPrompt", 241, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                McpServers = AcpDtoWire.Required<global::DotHarness.Acp.V1.McpServer[]>(value, "mcpServers", 249, options),
+                Cwd = AcpDtoWire.Required<string>(value, "cwd", 16, options),
+                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 66, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SystemPrompt?>(value, "systemPrompt", 250, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["mcpServers", "cwd", "additionalDirectories", "sessionId", "systemPrompt", "_meta"])
             };
         }
@@ -5797,7 +6076,7 @@ public sealed partial class LoadSessionRequest
                 fields.Add("systemPrompt", AcpDtoWire.Element(value.SystemPrompt.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mcpServers", "cwd", "additionalDirectories", "sessionId", "systemPrompt", "_meta"], 239, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mcpServers", "cwd", "additionalDirectories", "sessionId", "systemPrompt", "_meta"], 248, options);
         }
     }
 }
@@ -5824,12 +6103,12 @@ public sealed partial class LoadSessionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 242, reading: true);
+            AcpDtoWire.Require(value, 251, reading: true);
             return new()
             {
-                Modes = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionModeState?>(value, "modes", 243, options, nullable: true),
-                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOption[]?>(value, "configOptions", 244, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Modes = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionModeState?>(value, "modes", 252, options, nullable: true),
+                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOption[]?>(value, "configOptions", 253, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["modes", "configOptions", "_meta"])
             };
         }
@@ -5843,7 +6122,7 @@ public sealed partial class LoadSessionResponse
                 fields.Add("configOptions", AcpDtoWire.Element(value.ConfigOptions.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["modes", "configOptions", "_meta"], 242, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["modes", "configOptions", "_meta"], 251, options);
         }
     }
 }
@@ -5864,10 +6143,10 @@ public sealed partial class LogoutCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -5877,7 +6156,7 @@ public sealed partial class LogoutCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -5898,10 +6177,10 @@ public sealed partial class LogoutRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -5911,7 +6190,7 @@ public sealed partial class LogoutRequest
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -5932,10 +6211,10 @@ public sealed partial class LogoutResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -5945,7 +6224,7 @@ public sealed partial class LogoutResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -5972,12 +6251,12 @@ public sealed partial class McpCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 245, reading: true);
+            AcpDtoWire.Require(value, 254, reading: true);
             return new()
             {
-                Http = AcpDtoWire.Optional<bool>(value, "http", 4, options),
-                Sse = AcpDtoWire.Optional<bool>(value, "sse", 4, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Http = AcpDtoWire.Optional<bool>(value, "http", 5, options),
+                Sse = AcpDtoWire.Optional<bool>(value, "sse", 5, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["http", "sse", "_meta"])
             };
         }
@@ -5991,7 +6270,7 @@ public sealed partial class McpCapabilities
                 fields.Add("sse", AcpDtoWire.Element(value.Sse.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["http", "sse", "_meta"], 245, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["http", "sse", "_meta"], 254, options);
         }
     }
 }
@@ -6034,8 +6313,8 @@ public abstract partial class McpServer
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 249, reading: true);
-            var matches = AcpDtoWire.Select(value, [246, 247, 248]);
+            AcpDtoWire.Require(value, 258, reading: true);
+            var matches = AcpDtoWire.Select(value, [255, 256, 257]);
             McpServer Materialize(int match) => match switch
             {
                 0 => new Http(AcpDtoWire.Read<global::DotHarness.Acp.V1.McpServerHttp>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -6051,13 +6330,13 @@ public abstract partial class McpServer
         {
             var element = value switch
             {
-                Http arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022http\u0022")], 246, options),
-                Sse arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022sse\u0022")], 247, options),
-                Stdio arm => AcpDtoWire.Case(arm.Value, 248, options),
+                Http arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022http\u0022")], 255, options),
+                Sse arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022sse\u0022")], 256, options),
+                Stdio arm => AcpDtoWire.Case(arm.Value, 257, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 249, reading: false);
+            AcpDtoWire.Require(element, 258, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6085,13 +6364,13 @@ public sealed partial class McpServerHttp
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 250, reading: true);
+            AcpDtoWire.Require(value, 259, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Url = AcpDtoWire.Required<string>(value, "url", 14, options),
-                Headers = AcpDtoWire.Required<global::DotHarness.Acp.V1.HttpHeader[]>(value, "headers", 251, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Url = AcpDtoWire.Required<string>(value, "url", 16, options),
+                Headers = AcpDtoWire.Required<global::DotHarness.Acp.V1.HttpHeader[]>(value, "headers", 260, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "url", "headers", "_meta"])
             };
         }
@@ -6104,7 +6383,7 @@ public sealed partial class McpServerHttp
             fields.Add("headers", AcpDtoWire.Element(value.Headers, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "url", "headers", "_meta"], 250, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "url", "headers", "_meta"], 259, options);
         }
     }
 }
@@ -6131,13 +6410,13 @@ public sealed partial class McpServerSse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 250, reading: true);
+            AcpDtoWire.Require(value, 259, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Url = AcpDtoWire.Required<string>(value, "url", 14, options),
-                Headers = AcpDtoWire.Required<global::DotHarness.Acp.V1.HttpHeader[]>(value, "headers", 251, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Url = AcpDtoWire.Required<string>(value, "url", 16, options),
+                Headers = AcpDtoWire.Required<global::DotHarness.Acp.V1.HttpHeader[]>(value, "headers", 260, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "url", "headers", "_meta"])
             };
         }
@@ -6150,7 +6429,7 @@ public sealed partial class McpServerSse
             fields.Add("headers", AcpDtoWire.Element(value.Headers, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "url", "headers", "_meta"], 250, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "url", "headers", "_meta"], 259, options);
         }
     }
 }
@@ -6179,14 +6458,14 @@ public sealed partial class McpServerStdio
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 252, reading: true);
+            AcpDtoWire.Require(value, 261, reading: true);
             return new()
             {
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Command = AcpDtoWire.Required<string>(value, "command", 14, options),
-                Args = AcpDtoWire.Required<string[]>(value, "args", 61, options),
-                Env = AcpDtoWire.Required<global::DotHarness.Acp.V1.EnvVariable[]>(value, "env", 162, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Command = AcpDtoWire.Required<string>(value, "command", 16, options),
+                Args = AcpDtoWire.Required<string[]>(value, "args", 66, options),
+                Env = AcpDtoWire.Required<global::DotHarness.Acp.V1.EnvVariable[]>(value, "env", 171, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["name", "command", "args", "env", "_meta"])
             };
         }
@@ -6200,7 +6479,7 @@ public sealed partial class McpServerStdio
             fields.Add("env", AcpDtoWire.Element(value.Env, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "command", "args", "env", "_meta"], 252, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["name", "command", "args", "env", "_meta"], 261, options);
         }
     }
 }
@@ -6216,13 +6495,13 @@ public readonly record struct MessageId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, MessageId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6243,10 +6522,10 @@ public sealed partial class MultiSelectItemsOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 254, reading: true);
+            AcpDtoWire.Require(value, 263, reading: true);
             return new()
             {
-                Type = AcpDtoWire.Required<string>(value, "type", 14, options),
+                Type = AcpDtoWire.Required<string>(value, "type", 16, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["type"])
             };
         }
@@ -6255,7 +6534,7 @@ public sealed partial class MultiSelectItemsOtherPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type"], 254, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["type"], 263, options);
         }
     }
 }
@@ -6298,8 +6577,8 @@ public abstract partial class MultiSelectItems
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 256, reading: true);
-            var matches = AcpDtoWire.Select(value, [253, 254, 255]);
+            AcpDtoWire.Require(value, 265, reading: true);
+            var matches = AcpDtoWire.Select(value, [262, 263, 264]);
             MultiSelectItems Materialize(int match) => match switch
             {
                 0 => new String(AcpDtoWire.Read<global::DotHarness.Acp.V1.StringMultiSelectItems>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -6315,13 +6594,13 @@ public abstract partial class MultiSelectItems
         {
             var element = value switch
             {
-                String arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022string\u0022")], 253, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 254, options),
-                Titled arm => AcpDtoWire.Case(arm.Value, 255, options),
+                String arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022string\u0022")], 262, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 263, options),
+                Titled arm => AcpDtoWire.Case(arm.Value, 264, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 256, reading: false);
+            AcpDtoWire.Require(element, 265, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6360,16 +6639,16 @@ public sealed partial class MultiSelectPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 257, reading: true);
+            AcpDtoWire.Require(value, 266, reading: true);
             return new()
             {
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                MinItems = AcpDtoWire.Optional<ulong?>(value, "minItems", 164, options, nullable: true),
-                MaxItems = AcpDtoWire.Optional<ulong?>(value, "maxItems", 164, options, nullable: true),
-                Items = AcpDtoWire.Required<global::DotHarness.Acp.V1.MultiSelectItems>(value, "items", 258, options),
-                Default = AcpDtoWire.Optional<string[]?>(value, "default", 259, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                MinItems = AcpDtoWire.Optional<ulong?>(value, "minItems", 173, options, nullable: true),
+                MaxItems = AcpDtoWire.Optional<ulong?>(value, "maxItems", 173, options, nullable: true),
+                Items = AcpDtoWire.Required<global::DotHarness.Acp.V1.MultiSelectItems>(value, "items", 267, options),
+                Default = AcpDtoWire.Optional<string[]?>(value, "default", 268, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "description", "minItems", "maxItems", "items", "default", "_meta"])
             };
         }
@@ -6390,7 +6669,7 @@ public sealed partial class MultiSelectPropertySchema
                 fields.Add("default", AcpDtoWire.Element(value.Default.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minItems", "maxItems", "items", "default", "_meta"], 257, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minItems", "maxItems", "items", "default", "_meta"], 266, options);
         }
     }
 }
@@ -6421,14 +6700,14 @@ public sealed partial class NewSessionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 260, reading: true);
+            AcpDtoWire.Require(value, 269, reading: true);
             return new()
             {
-                Cwd = AcpDtoWire.Required<string>(value, "cwd", 14, options),
-                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 61, options),
-                McpServers = AcpDtoWire.Required<global::DotHarness.Acp.V1.McpServer[]>(value, "mcpServers", 240, options),
-                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SystemPrompt?>(value, "systemPrompt", 241, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Cwd = AcpDtoWire.Required<string>(value, "cwd", 16, options),
+                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 66, options),
+                McpServers = AcpDtoWire.Required<global::DotHarness.Acp.V1.McpServer[]>(value, "mcpServers", 249, options),
+                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SystemPrompt?>(value, "systemPrompt", 250, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cwd", "additionalDirectories", "mcpServers", "systemPrompt", "_meta"])
             };
         }
@@ -6444,7 +6723,7 @@ public sealed partial class NewSessionRequest
                 fields.Add("systemPrompt", AcpDtoWire.Element(value.SystemPrompt.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cwd", "additionalDirectories", "mcpServers", "systemPrompt", "_meta"], 260, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cwd", "additionalDirectories", "mcpServers", "systemPrompt", "_meta"], 269, options);
         }
     }
 }
@@ -6473,13 +6752,13 @@ public sealed partial class NewSessionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 261, reading: true);
+            AcpDtoWire.Require(value, 270, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Modes = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionModeState?>(value, "modes", 243, options, nullable: true),
-                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOption[]?>(value, "configOptions", 244, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Modes = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionModeState?>(value, "modes", 252, options, nullable: true),
+                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOption[]?>(value, "configOptions", 253, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "modes", "configOptions", "_meta"])
             };
         }
@@ -6494,7 +6773,7 @@ public sealed partial class NewSessionResponse
                 fields.Add("configOptions", AcpDtoWire.Element(value.ConfigOptions.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "modes", "configOptions", "_meta"], 261, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "modes", "configOptions", "_meta"], 270, options);
         }
     }
 }
@@ -6522,13 +6801,13 @@ public sealed partial class Notice
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 262, reading: true);
+            AcpDtoWire.Require(value, 271, reading: true);
             return new()
             {
-                Severity = AcpDtoWire.Required<global::DotHarness.Acp.V1.NoticeSeverity>(value, "severity", 263, options),
-                Title = AcpDtoWire.Required<string>(value, "title", 264, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Severity = AcpDtoWire.Required<global::DotHarness.Acp.V1.NoticeSeverity>(value, "severity", 272, options),
+                Title = AcpDtoWire.Required<string>(value, "title", 273, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["severity", "title", "description", "_meta"])
             };
         }
@@ -6542,7 +6821,7 @@ public sealed partial class Notice
                 fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["severity", "title", "description", "_meta"], 262, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["severity", "title", "description", "_meta"], 271, options);
         }
     }
 }
@@ -6558,13 +6837,13 @@ public readonly record struct NoticeCapabilities(Dictionary<string, JsonElement>
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 119, reading: true);
+            AcpDtoWire.Require(value, 128, reading: true);
             return new(AcpDtoWire.Read<Dictionary<string, JsonElement>>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, NoticeCapabilities value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 119, reading: false);
+            AcpDtoWire.Require(element, 128, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6584,13 +6863,13 @@ public readonly record struct NoticeSeverity(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 265, reading: true);
+            AcpDtoWire.Require(value, 274, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, NoticeSeverity value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 265, reading: false);
+            AcpDtoWire.Require(element, 274, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6627,15 +6906,15 @@ public sealed partial class NumberPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 266, reading: true);
+            AcpDtoWire.Require(value, 275, reading: true);
             return new()
             {
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Minimum = AcpDtoWire.Optional<double?>(value, "minimum", 267, options, nullable: true),
-                Maximum = AcpDtoWire.Optional<double?>(value, "maximum", 267, options, nullable: true),
-                Default = AcpDtoWire.Optional<double?>(value, "default", 51, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Minimum = AcpDtoWire.Optional<double?>(value, "minimum", 276, options, nullable: true),
+                Maximum = AcpDtoWire.Optional<double?>(value, "maximum", 276, options, nullable: true),
+                Default = AcpDtoWire.Optional<double?>(value, "default", 54, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "description", "minimum", "maximum", "default", "_meta"])
             };
         }
@@ -6655,7 +6934,7 @@ public sealed partial class NumberPropertySchema
                 fields.Add("default", AcpDtoWire.Element(value.Default.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minimum", "maximum", "default", "_meta"], 266, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minimum", "maximum", "default", "_meta"], 275, options);
         }
     }
 }
@@ -6682,13 +6961,13 @@ public sealed partial class PermissionOption
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 268, reading: true);
+            AcpDtoWire.Require(value, 277, reading: true);
             return new()
             {
-                OptionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOptionId>(value, "optionId", 269, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Kind = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOptionKind>(value, "kind", 270, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                OptionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOptionId>(value, "optionId", 278, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Kind = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOptionKind>(value, "kind", 279, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["optionId", "name", "kind", "_meta"])
             };
         }
@@ -6701,7 +6980,7 @@ public sealed partial class PermissionOption
             fields.Add("kind", AcpDtoWire.Element(value.Kind, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["optionId", "name", "kind", "_meta"], 268, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["optionId", "name", "kind", "_meta"], 277, options);
         }
     }
 }
@@ -6717,13 +6996,13 @@ public readonly record struct PermissionOptionId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, PermissionOptionId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6744,13 +7023,13 @@ public readonly record struct PermissionOptionKind(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 271, reading: true);
+            AcpDtoWire.Require(value, 280, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, PermissionOptionKind value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 271, reading: false);
+            AcpDtoWire.Require(element, 280, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6774,11 +7053,11 @@ public sealed partial class Plan
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 272, reading: true);
+            AcpDtoWire.Require(value, 281, reading: true);
             return new()
             {
-                Entries = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntry[]>(value, "entries", 273, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Entries = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntry[]>(value, "entries", 282, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["entries", "_meta"])
             };
         }
@@ -6789,7 +7068,7 @@ public sealed partial class Plan
             fields.Add("entries", AcpDtoWire.Element(value.Entries, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["entries", "_meta"], 272, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["entries", "_meta"], 281, options);
         }
     }
 }
@@ -6810,10 +7089,10 @@ public sealed partial class PlanCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -6823,7 +7102,7 @@ public sealed partial class PlanCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -6850,13 +7129,13 @@ public sealed partial class PlanEntry
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 274, reading: true);
+            AcpDtoWire.Require(value, 283, reading: true);
             return new()
             {
-                Content = AcpDtoWire.Required<string>(value, "content", 14, options),
-                Priority = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntryPriority>(value, "priority", 275, options),
-                Status = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntryStatus>(value, "status", 276, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Content = AcpDtoWire.Required<string>(value, "content", 16, options),
+                Priority = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntryPriority>(value, "priority", 284, options),
+                Status = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntryStatus>(value, "status", 285, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["content", "priority", "status", "_meta"])
             };
         }
@@ -6869,7 +7148,7 @@ public sealed partial class PlanEntry
             fields.Add("status", AcpDtoWire.Element(value.Status, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "priority", "status", "_meta"], 274, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "priority", "status", "_meta"], 283, options);
         }
     }
 }
@@ -6888,13 +7167,13 @@ public readonly record struct PlanEntryPriority(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 277, reading: true);
+            AcpDtoWire.Require(value, 286, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, PlanEntryPriority value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 277, reading: false);
+            AcpDtoWire.Require(element, 286, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6914,13 +7193,13 @@ public readonly record struct PlanEntryStatus(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 278, reading: true);
+            AcpDtoWire.Require(value, 287, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, PlanEntryStatus value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 278, reading: false);
+            AcpDtoWire.Require(element, 287, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6937,13 +7216,13 @@ public readonly record struct PlanId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, PlanId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -6969,12 +7248,12 @@ public sealed partial class PlanItems
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 279, reading: true);
+            AcpDtoWire.Require(value, 288, reading: true);
             return new()
             {
-                PlanId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanId>(value, "planId", 280, options),
-                Entries = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntry[]>(value, "entries", 273, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                PlanId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanId>(value, "planId", 289, options),
+                Entries = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanEntry[]>(value, "entries", 282, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["planId", "entries", "_meta"])
             };
         }
@@ -6986,7 +7265,7 @@ public sealed partial class PlanItems
             fields.Add("entries", AcpDtoWire.Element(value.Entries, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["planId", "entries", "_meta"], 279, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["planId", "entries", "_meta"], 288, options);
         }
     }
 }
@@ -7014,13 +7293,13 @@ public sealed partial class PlanMarkdown
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 281, reading: true);
+            AcpDtoWire.Require(value, 290, reading: true);
             return new()
             {
-                PlanId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanId>(value, "planId", 280, options),
-                Content = AcpDtoWire.Required<string>(value, "content", 14, options),
-                Path = AcpDtoWire.Optional<string?>(value, "path", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                PlanId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanId>(value, "planId", 289, options),
+                Content = AcpDtoWire.Required<string>(value, "content", 16, options),
+                Path = AcpDtoWire.Optional<string?>(value, "path", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["planId", "content", "path", "_meta"])
             };
         }
@@ -7034,7 +7313,7 @@ public sealed partial class PlanMarkdown
                 fields.Add("path", AcpDtoWire.Element(value.Path.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["planId", "content", "path", "_meta"], 281, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["planId", "content", "path", "_meta"], 290, options);
         }
     }
 }
@@ -7057,11 +7336,11 @@ public sealed partial class PlanRemoved
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 282, reading: true);
+            AcpDtoWire.Require(value, 291, reading: true);
             return new()
             {
-                PlanId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanId>(value, "planId", 280, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                PlanId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanId>(value, "planId", 289, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["planId", "_meta"])
             };
         }
@@ -7072,7 +7351,7 @@ public sealed partial class PlanRemoved
             fields.Add("planId", AcpDtoWire.Element(value.PlanId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["planId", "_meta"], 282, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["planId", "_meta"], 291, options);
         }
     }
 }
@@ -7095,11 +7374,11 @@ public sealed partial class PlanUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 283, reading: true);
+            AcpDtoWire.Require(value, 292, reading: true);
             return new()
             {
-                Plan = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanUpdateContent>(value, "plan", 284, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Plan = AcpDtoWire.Required<global::DotHarness.Acp.V1.PlanUpdateContent>(value, "plan", 293, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["plan", "_meta"])
             };
         }
@@ -7110,7 +7389,7 @@ public sealed partial class PlanUpdate
             fields.Add("plan", AcpDtoWire.Element(value.Plan, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["plan", "_meta"], 283, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["plan", "_meta"], 292, options);
         }
     }
 }
@@ -7138,8 +7417,8 @@ public abstract partial class PlanUpdateContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 287, reading: true);
-            var matches = AcpDtoWire.Select(value, [285, 286]);
+            AcpDtoWire.Require(value, 296, reading: true);
+            var matches = AcpDtoWire.Select(value, [294, 295]);
             PlanUpdateContent Materialize(int match) => match switch
             {
                 0 => new Items(AcpDtoWire.Read<global::DotHarness.Acp.V1.PlanItems>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -7152,11 +7431,11 @@ public abstract partial class PlanUpdateContent
         {
             var element = value switch
             {
-                Items arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022items\u0022")], 285, options),
-                Markdown arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022markdown\u0022")], 286, options),
+                Items arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022items\u0022")], 294, options),
+                Markdown arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022markdown\u0022")], 295, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 287, reading: false);
+            AcpDtoWire.Require(element, 296, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -7187,13 +7466,13 @@ public sealed partial class PromptCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 288, reading: true);
+            AcpDtoWire.Require(value, 297, reading: true);
             return new()
             {
-                Image = AcpDtoWire.Optional<bool>(value, "image", 4, options),
-                Audio = AcpDtoWire.Optional<bool>(value, "audio", 4, options),
-                EmbeddedContext = AcpDtoWire.Optional<bool>(value, "embeddedContext", 4, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Image = AcpDtoWire.Optional<bool>(value, "image", 5, options),
+                Audio = AcpDtoWire.Optional<bool>(value, "audio", 5, options),
+                EmbeddedContext = AcpDtoWire.Optional<bool>(value, "embeddedContext", 5, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["image", "audio", "embeddedContext", "_meta"])
             };
         }
@@ -7209,7 +7488,7 @@ public sealed partial class PromptCapabilities
                 fields.Add("embeddedContext", AcpDtoWire.Element(value.EmbeddedContext.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["image", "audio", "embeddedContext", "_meta"], 288, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["image", "audio", "embeddedContext", "_meta"], 297, options);
         }
     }
 }
@@ -7234,12 +7513,12 @@ public sealed partial class PromptRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 289, reading: true);
+            AcpDtoWire.Require(value, 298, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Prompt = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock[]>(value, "prompt", 290, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Prompt = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock[]>(value, "prompt", 299, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "prompt", "_meta"])
             };
         }
@@ -7251,7 +7530,7 @@ public sealed partial class PromptRequest
             fields.Add("prompt", AcpDtoWire.Element(value.Prompt, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "prompt", "_meta"], 289, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "prompt", "_meta"], 298, options);
         }
     }
 }
@@ -7274,11 +7553,11 @@ public sealed partial class PromptResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 291, reading: true);
+            AcpDtoWire.Require(value, 300, reading: true);
             return new()
             {
-                StopReason = AcpDtoWire.Required<global::DotHarness.Acp.V1.StopReason>(value, "stopReason", 292, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                StopReason = AcpDtoWire.Required<global::DotHarness.Acp.V1.StopReason>(value, "stopReason", 301, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["stopReason", "_meta"])
             };
         }
@@ -7289,7 +7568,7 @@ public sealed partial class PromptResponse
             fields.Add("stopReason", AcpDtoWire.Element(value.StopReason, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["stopReason", "_meta"], 291, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["stopReason", "_meta"], 300, options);
         }
     }
 }
@@ -7305,13 +7584,13 @@ public readonly record struct ProtocolVersion(ushort Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 293, reading: true);
+            AcpDtoWire.Require(value, 302, reading: true);
             return new(AcpDtoWire.Read<ushort>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ProtocolVersion value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 293, reading: false);
+            AcpDtoWire.Require(element, 302, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -7343,14 +7622,14 @@ public sealed partial class ReadTextFileRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 294, reading: true);
+            AcpDtoWire.Require(value, 303, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Path = AcpDtoWire.Required<string>(value, "path", 14, options),
-                Line = AcpDtoWire.Optional<uint?>(value, "line", 295, options, nullable: true),
-                Limit = AcpDtoWire.Optional<uint?>(value, "limit", 295, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Path = AcpDtoWire.Required<string>(value, "path", 16, options),
+                Line = AcpDtoWire.Optional<uint?>(value, "line", 304, options, nullable: true),
+                Limit = AcpDtoWire.Optional<uint?>(value, "limit", 304, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "path", "line", "limit", "_meta"])
             };
         }
@@ -7366,7 +7645,7 @@ public sealed partial class ReadTextFileRequest
                 fields.Add("limit", AcpDtoWire.Element(value.Limit.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "path", "line", "limit", "_meta"], 294, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "path", "line", "limit", "_meta"], 303, options);
         }
     }
 }
@@ -7389,11 +7668,11 @@ public sealed partial class ReadTextFileResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 296, reading: true);
+            AcpDtoWire.Require(value, 305, reading: true);
             return new()
             {
-                Content = AcpDtoWire.Required<string>(value, "content", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Content = AcpDtoWire.Required<string>(value, "content", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["content", "_meta"])
             };
         }
@@ -7404,7 +7683,7 @@ public sealed partial class ReadTextFileResponse
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "_meta"], 296, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["content", "_meta"], 305, options);
         }
     }
 }
@@ -7429,12 +7708,12 @@ public sealed partial class ReleaseTerminalRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 235, reading: true);
+            AcpDtoWire.Require(value, 244, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 166, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 175, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "terminalId", "_meta"])
             };
         }
@@ -7446,7 +7725,7 @@ public sealed partial class ReleaseTerminalRequest
             fields.Add("terminalId", AcpDtoWire.Element(value.TerminalId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 235, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 244, options);
         }
     }
 }
@@ -7467,10 +7746,10 @@ public sealed partial class ReleaseTerminalResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -7480,7 +7759,7 @@ public sealed partial class ReleaseTerminalResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -7522,8 +7801,8 @@ public abstract partial class RequestId
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 297, reading: true);
-            var matches = AcpDtoWire.Select(value, [221, 174, 14]);
+            AcpDtoWire.Require(value, 306, reading: true);
+            var matches = AcpDtoWire.Select(value, [230, 183, 16]);
             RequestId Materialize(int match) => match switch
             {
                 0 => new Null(AcpDtoWire.Read<AcpJsonNull>(value, options)),
@@ -7539,13 +7818,13 @@ public abstract partial class RequestId
         {
             var element = value switch
             {
-                Null arm => AcpDtoWire.Case(arm.Value, 221, options),
-                Number arm => AcpDtoWire.Case(arm.Value, 174, options),
-                Str arm => AcpDtoWire.Case(arm.Value, 14, options),
+                Null arm => AcpDtoWire.Case(arm.Value, 230, options),
+                Number arm => AcpDtoWire.Case(arm.Value, 183, options),
+                Str arm => AcpDtoWire.Case(arm.Value, 16, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 297, reading: false);
+            AcpDtoWire.Require(element, 306, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -7566,7 +7845,7 @@ public sealed partial class RequestPermissionOutcomeCancelledPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 298, reading: true);
+            AcpDtoWire.Require(value, 307, reading: true);
             return new()
             {
                 ExtensionData = AcpDtoWire.Extensions(value, ["outcome"])
@@ -7577,7 +7856,7 @@ public sealed partial class RequestPermissionOutcomeCancelledPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("outcome", AcpDtoWire.Element(value.Outcome, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["outcome"], 298, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["outcome"], 307, options);
         }
     }
 }
@@ -7606,8 +7885,8 @@ public abstract partial class RequestPermissionOutcome
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 300, reading: true);
-            var matches = AcpDtoWire.Select(value, [298, 299]);
+            AcpDtoWire.Require(value, 309, reading: true);
+            var matches = AcpDtoWire.Select(value, [307, 308]);
             RequestPermissionOutcome Materialize(int match) => match switch
             {
                 0 => new Cancelled(AcpDtoWire.Read<global::DotHarness.Acp.V1.RequestPermissionOutcomeCancelledPayload>(value, options)),
@@ -7620,11 +7899,11 @@ public abstract partial class RequestPermissionOutcome
         {
             var element = value switch
             {
-                Cancelled arm => AcpDtoWire.Case(arm.Value, 298, options),
-                Selected arm => AcpDtoWire.TaggedCase(arm.Value, [("outcome", "\u0022selected\u0022")], 299, options),
+                Cancelled arm => AcpDtoWire.Case(arm.Value, 307, options),
+                Selected arm => AcpDtoWire.TaggedCase(arm.Value, [("outcome", "\u0022selected\u0022")], 308, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 300, reading: false);
+            AcpDtoWire.Require(element, 309, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -7652,13 +7931,13 @@ public sealed partial class RequestPermissionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 301, reading: true);
+            AcpDtoWire.Require(value, 310, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ToolCall = AcpDtoWire.Required<global::DotHarness.Acp.V1.ToolCallUpdate>(value, "toolCall", 302, options),
-                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOption[]>(value, "options", 303, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ToolCall = AcpDtoWire.Required<global::DotHarness.Acp.V1.ToolCallUpdate>(value, "toolCall", 311, options),
+                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOption[]>(value, "options", 312, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "toolCall", "options", "_meta"])
             };
         }
@@ -7671,7 +7950,7 @@ public sealed partial class RequestPermissionRequest
             fields.Add("options", AcpDtoWire.Element(value.Options, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "toolCall", "options", "_meta"], 301, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "toolCall", "options", "_meta"], 310, options);
         }
     }
 }
@@ -7694,11 +7973,11 @@ public sealed partial class RequestPermissionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 304, reading: true);
+            AcpDtoWire.Require(value, 313, reading: true);
             return new()
             {
-                Outcome = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestPermissionOutcome>(value, "outcome", 305, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Outcome = AcpDtoWire.Required<global::DotHarness.Acp.V1.RequestPermissionOutcome>(value, "outcome", 314, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["outcome", "_meta"])
             };
         }
@@ -7709,7 +7988,7 @@ public sealed partial class RequestPermissionResponse
             fields.Add("outcome", AcpDtoWire.Element(value.Outcome, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["outcome", "_meta"], 304, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["outcome", "_meta"], 313, options);
         }
     }
 }
@@ -7730,10 +8009,10 @@ public sealed partial class RequiresActionStateUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -7743,7 +8022,7 @@ public sealed partial class RequiresActionStateUpdate
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -7783,17 +8062,17 @@ public sealed partial class ResourceLink
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 306, reading: true);
+            AcpDtoWire.Require(value, 315, reading: true);
             return new()
             {
-                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 53, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                MimeType = AcpDtoWire.Optional<string?>(value, "mimeType", 50, options, nullable: true),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Size = AcpDtoWire.Optional<long?>(value, "size", 234, options, nullable: true),
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Uri = AcpDtoWire.Required<string>(value, "uri", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 56, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                MimeType = AcpDtoWire.Optional<string?>(value, "mimeType", 53, options, nullable: true),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Size = AcpDtoWire.Optional<long?>(value, "size", 243, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Uri = AcpDtoWire.Required<string>(value, "uri", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["annotations", "description", "mimeType", "name", "size", "title", "uri", "_meta"])
             };
         }
@@ -7815,7 +8094,7 @@ public sealed partial class ResourceLink
             fields.Add("uri", AcpDtoWire.Element(value.Uri, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "description", "mimeType", "name", "size", "title", "uri", "_meta"], 306, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "description", "mimeType", "name", "size", "title", "uri", "_meta"], 315, options);
         }
     }
 }
@@ -7849,15 +8128,15 @@ public sealed partial class ResumeSessionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 307, reading: true);
+            AcpDtoWire.Require(value, 316, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Cwd = AcpDtoWire.Required<string>(value, "cwd", 14, options),
-                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 61, options),
-                McpServers = AcpDtoWire.Optional<global::DotHarness.Acp.V1.McpServer[]>(value, "mcpServers", 240, options),
-                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SystemPrompt?>(value, "systemPrompt", 241, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Cwd = AcpDtoWire.Required<string>(value, "cwd", 16, options),
+                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 66, options),
+                McpServers = AcpDtoWire.Optional<global::DotHarness.Acp.V1.McpServer[]>(value, "mcpServers", 249, options),
+                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SystemPrompt?>(value, "systemPrompt", 250, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "cwd", "additionalDirectories", "mcpServers", "systemPrompt", "_meta"])
             };
         }
@@ -7875,7 +8154,7 @@ public sealed partial class ResumeSessionRequest
                 fields.Add("systemPrompt", AcpDtoWire.Element(value.SystemPrompt.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "cwd", "additionalDirectories", "mcpServers", "systemPrompt", "_meta"], 307, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "cwd", "additionalDirectories", "mcpServers", "systemPrompt", "_meta"], 316, options);
         }
     }
 }
@@ -7902,12 +8181,12 @@ public sealed partial class ResumeSessionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 242, reading: true);
+            AcpDtoWire.Require(value, 251, reading: true);
             return new()
             {
-                Modes = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionModeState?>(value, "modes", 243, options, nullable: true),
-                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOption[]?>(value, "configOptions", 244, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Modes = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionModeState?>(value, "modes", 252, options, nullable: true),
+                ConfigOptions = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOption[]?>(value, "configOptions", 253, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["modes", "configOptions", "_meta"])
             };
         }
@@ -7921,7 +8200,7 @@ public sealed partial class ResumeSessionResponse
                 fields.Add("configOptions", AcpDtoWire.Element(value.ConfigOptions.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["modes", "configOptions", "_meta"], 242, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["modes", "configOptions", "_meta"], 251, options);
         }
     }
 }
@@ -7939,13 +8218,13 @@ public readonly record struct Role(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 308, reading: true);
+            AcpDtoWire.Require(value, 317, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, Role value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 308, reading: false);
+            AcpDtoWire.Require(element, 317, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -7967,10 +8246,10 @@ public sealed partial class RunningStateUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -7980,7 +8259,7 @@ public sealed partial class RunningStateUpdate
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -8003,11 +8282,11 @@ public sealed partial class SelectedPermissionOutcome
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 309, reading: true);
+            AcpDtoWire.Require(value, 318, reading: true);
             return new()
             {
-                OptionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOptionId>(value, "optionId", 269, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                OptionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.PermissionOptionId>(value, "optionId", 278, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["optionId", "_meta"])
             };
         }
@@ -8018,7 +8297,7 @@ public sealed partial class SelectedPermissionOutcome
             fields.Add("optionId", AcpDtoWire.Element(value.OptionId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["optionId", "_meta"], 309, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["optionId", "_meta"], 318, options);
         }
     }
 }
@@ -8039,10 +8318,10 @@ public sealed partial class SessionAdditionalDirectoriesCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -8052,7 +8331,7 @@ public sealed partial class SessionAdditionalDirectoriesCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -8073,10 +8352,10 @@ public sealed partial class SessionCancelCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -8086,7 +8365,7 @@ public sealed partial class SessionCancelCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -8125,16 +8404,16 @@ public sealed partial class SessionCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 310, reading: true);
+            AcpDtoWire.Require(value, 319, reading: true);
             return new()
             {
-                List = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionListCapabilities?>(value, "list", 311, options, nullable: true),
-                Delete = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionDeleteCapabilities?>(value, "delete", 312, options, nullable: true),
-                AdditionalDirectories = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionAdditionalDirectoriesCapabilities?>(value, "additionalDirectories", 313, options, nullable: true),
-                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionSystemPromptCapabilities?>(value, "systemPrompt", 314, options, nullable: true),
-                Resume = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionResumeCapabilities?>(value, "resume", 315, options, nullable: true),
-                Close = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionCloseCapabilities?>(value, "close", 316, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                List = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionListCapabilities?>(value, "list", 320, options, nullable: true),
+                Delete = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionDeleteCapabilities?>(value, "delete", 321, options, nullable: true),
+                AdditionalDirectories = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionAdditionalDirectoriesCapabilities?>(value, "additionalDirectories", 322, options, nullable: true),
+                SystemPrompt = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionSystemPromptCapabilities?>(value, "systemPrompt", 323, options, nullable: true),
+                Resume = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionResumeCapabilities?>(value, "resume", 324, options, nullable: true),
+                Close = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionCloseCapabilities?>(value, "close", 325, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["list", "delete", "additionalDirectories", "systemPrompt", "resume", "close", "_meta"])
             };
         }
@@ -8156,7 +8435,7 @@ public sealed partial class SessionCapabilities
                 fields.Add("close", AcpDtoWire.Element(value.Close.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["list", "delete", "additionalDirectories", "systemPrompt", "resume", "close", "_meta"], 310, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["list", "delete", "additionalDirectories", "systemPrompt", "resume", "close", "_meta"], 319, options);
         }
     }
 }
@@ -8177,10 +8456,10 @@ public sealed partial class SessionCloseCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -8190,7 +8469,7 @@ public sealed partial class SessionCloseCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -8210,10 +8489,10 @@ public sealed partial class SessionConfigBoolean
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 317, reading: true);
+            AcpDtoWire.Require(value, 326, reading: true);
             return new()
             {
-                CurrentValue = AcpDtoWire.Required<bool>(value, "currentValue", 175, options),
+                CurrentValue = AcpDtoWire.Required<bool>(value, "currentValue", 184, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["currentValue"])
             };
         }
@@ -8222,7 +8501,7 @@ public sealed partial class SessionConfigBoolean
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("currentValue", AcpDtoWire.Element(value.CurrentValue, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentValue"], 317, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentValue"], 326, options);
         }
     }
 }
@@ -8238,13 +8517,13 @@ public readonly record struct SessionConfigGroupId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SessionConfigGroupId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8261,13 +8540,13 @@ public readonly record struct SessionConfigId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SessionConfigId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8305,16 +8584,16 @@ public sealed partial class SessionConfigOptionSelectPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 318, reading: true);
+            AcpDtoWire.Require(value, 327, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "id", 319, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Category = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOptionCategory?>(value, "category", 320, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                CurrentValue = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "currentValue", 321, options),
-                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigSelectOptions>(value, "options", 322, options),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "id", 328, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Category = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOptionCategory?>(value, "category", 329, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                CurrentValue = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "currentValue", 330, options),
+                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigSelectOptions>(value, "options", 331, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "name", "description", "category", "_meta", "currentValue", "options", "type"])
             };
         }
@@ -8333,7 +8612,7 @@ public sealed partial class SessionConfigOptionSelectPayload
             fields.Add("currentValue", AcpDtoWire.Element(value.CurrentValue, options));
             fields.Add("options", AcpDtoWire.Element(value.Options, options));
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "category", "_meta", "currentValue", "options", "type"], 318, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "category", "_meta", "currentValue", "options", "type"], 327, options);
         }
     }
 }
@@ -8368,15 +8647,15 @@ public sealed partial class SessionConfigOptionBooleanPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 323, reading: true);
+            AcpDtoWire.Require(value, 332, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "id", 319, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Category = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOptionCategory?>(value, "category", 320, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                CurrentValue = AcpDtoWire.Required<bool>(value, "currentValue", 175, options),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "id", 328, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Category = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionConfigOptionCategory?>(value, "category", 329, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                CurrentValue = AcpDtoWire.Required<bool>(value, "currentValue", 184, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "name", "description", "category", "_meta", "currentValue", "type"])
             };
         }
@@ -8394,7 +8673,7 @@ public sealed partial class SessionConfigOptionBooleanPayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("currentValue", AcpDtoWire.Element(value.CurrentValue, options));
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "category", "_meta", "currentValue", "type"], 323, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "category", "_meta", "currentValue", "type"], 332, options);
         }
     }
 }
@@ -8422,8 +8701,8 @@ public abstract partial class SessionConfigOption
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 324, reading: true);
-            var matches = AcpDtoWire.Select(value, [318, 323]);
+            AcpDtoWire.Require(value, 333, reading: true);
+            var matches = AcpDtoWire.Select(value, [327, 332]);
             SessionConfigOption Materialize(int match) => match switch
             {
                 0 => new Select(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionConfigOptionSelectPayload>(value, options)),
@@ -8436,11 +8715,11 @@ public abstract partial class SessionConfigOption
         {
             var element = value switch
             {
-                Select arm => AcpDtoWire.Case(arm.Value, 318, options),
-                Boolean arm => AcpDtoWire.Case(arm.Value, 323, options),
+                Select arm => AcpDtoWire.Case(arm.Value, 327, options),
+                Boolean arm => AcpDtoWire.Case(arm.Value, 332, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 324, reading: false);
+            AcpDtoWire.Require(element, 333, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8453,6 +8732,7 @@ public readonly record struct SessionConfigOptionCategory(string Value)
     public static SessionConfigOptionCategory Mode { get; } = new("mode");
     public static SessionConfigOptionCategory Model { get; } = new("model");
     public static SessionConfigOptionCategory ModelConfig { get; } = new("model_config");
+    public static SessionConfigOptionCategory Speed { get; } = new("speed");
     public static SessionConfigOptionCategory ThoughtLevel { get; } = new("thought_level");
     public sealed class WireConverter : JsonConverter<SessionConfigOptionCategory>
     {
@@ -8461,13 +8741,13 @@ public readonly record struct SessionConfigOptionCategory(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 325, reading: true);
+            AcpDtoWire.Require(value, 334, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SessionConfigOptionCategory value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 325, reading: false);
+            AcpDtoWire.Require(element, 334, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8492,11 +8772,11 @@ public sealed partial class SessionConfigOptionsCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 326, reading: true);
+            AcpDtoWire.Require(value, 335, reading: true);
             return new()
             {
-                Boolean = AcpDtoWire.Optional<global::DotHarness.Acp.V1.BooleanConfigOptionCapabilities?>(value, "boolean", 327, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Boolean = AcpDtoWire.Optional<global::DotHarness.Acp.V1.BooleanConfigOptionCapabilities?>(value, "boolean", 336, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["boolean", "_meta"])
             };
         }
@@ -8508,7 +8788,7 @@ public sealed partial class SessionConfigOptionsCapabilities
                 fields.Add("boolean", AcpDtoWire.Element(value.Boolean.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["boolean", "_meta"], 326, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["boolean", "_meta"], 335, options);
         }
     }
 }
@@ -8530,11 +8810,11 @@ public sealed partial class SessionConfigSelect
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 328, reading: true);
+            AcpDtoWire.Require(value, 337, reading: true);
             return new()
             {
-                CurrentValue = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "currentValue", 321, options),
-                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigSelectOptions>(value, "options", 322, options),
+                CurrentValue = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "currentValue", 330, options),
+                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigSelectOptions>(value, "options", 331, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["currentValue", "options"])
             };
         }
@@ -8544,7 +8824,7 @@ public sealed partial class SessionConfigSelect
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("currentValue", AcpDtoWire.Element(value.CurrentValue, options));
             fields.Add("options", AcpDtoWire.Element(value.Options, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentValue", "options"], 328, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentValue", "options"], 337, options);
         }
     }
 }
@@ -8571,13 +8851,13 @@ public sealed partial class SessionConfigSelectGroup
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 329, reading: true);
+            AcpDtoWire.Require(value, 338, reading: true);
             return new()
             {
-                Group = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigGroupId>(value, "group", 330, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigSelectOption[]>(value, "options", 331, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Group = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigGroupId>(value, "group", 339, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Options = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigSelectOption[]>(value, "options", 340, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["group", "name", "options", "_meta"])
             };
         }
@@ -8590,7 +8870,7 @@ public sealed partial class SessionConfigSelectGroup
             fields.Add("options", AcpDtoWire.Element(value.Options, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["group", "name", "options", "_meta"], 329, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["group", "name", "options", "_meta"], 338, options);
         }
     }
 }
@@ -8618,13 +8898,13 @@ public sealed partial class SessionConfigSelectOption
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 332, reading: true);
+            AcpDtoWire.Require(value, 341, reading: true);
             return new()
             {
-                Value = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "value", 321, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Value = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "value", 330, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["value", "name", "description", "_meta"])
             };
         }
@@ -8638,7 +8918,7 @@ public sealed partial class SessionConfigSelectOption
                 fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["value", "name", "description", "_meta"], 332, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["value", "name", "description", "_meta"], 341, options);
         }
     }
 }
@@ -8676,8 +8956,8 @@ public abstract partial class SessionConfigSelectOptions
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 335, reading: true);
-            var matches = AcpDtoWire.Select(value, [333, 334]);
+            AcpDtoWire.Require(value, 344, reading: true);
+            var matches = AcpDtoWire.Select(value, [342, 343]);
             SessionConfigSelectOptions Materialize(int match) => match switch
             {
                 0 => new Ungrouped(AcpDtoWire.Read<global::DotHarness.Acp.V1.SessionConfigSelectOption[]>(value, options)),
@@ -8692,12 +8972,12 @@ public abstract partial class SessionConfigSelectOptions
         {
             var element = value switch
             {
-                Ungrouped arm => AcpDtoWire.Case(arm.Value, 333, options),
-                Grouped arm => AcpDtoWire.Case(arm.Value, 334, options),
+                Ungrouped arm => AcpDtoWire.Case(arm.Value, 342, options),
+                Grouped arm => AcpDtoWire.Case(arm.Value, 343, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 335, reading: false);
+            AcpDtoWire.Require(element, 344, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8714,13 +8994,13 @@ public readonly record struct SessionConfigValueId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SessionConfigValueId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8742,10 +9022,10 @@ public sealed partial class SessionDeleteCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -8755,7 +9035,7 @@ public sealed partial class SessionDeleteCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -8771,13 +9051,13 @@ public readonly record struct SessionId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SessionId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -8812,15 +9092,15 @@ public sealed partial class SessionInfo
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 336, reading: true);
+            AcpDtoWire.Require(value, 345, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Cwd = AcpDtoWire.Required<string>(value, "cwd", 14, options),
-                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 337, options),
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                UpdatedAt = AcpDtoWire.Optional<string?>(value, "updatedAt", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Cwd = AcpDtoWire.Required<string>(value, "cwd", 16, options),
+                AdditionalDirectories = AcpDtoWire.Optional<string[]>(value, "additionalDirectories", 346, options),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                UpdatedAt = AcpDtoWire.Optional<string?>(value, "updatedAt", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "cwd", "additionalDirectories", "title", "updatedAt", "_meta"])
             };
         }
@@ -8838,7 +9118,7 @@ public sealed partial class SessionInfo
                 fields.Add("updatedAt", AcpDtoWire.Element(value.UpdatedAt.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "cwd", "additionalDirectories", "title", "updatedAt", "_meta"], 336, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "cwd", "additionalDirectories", "title", "updatedAt", "_meta"], 345, options);
         }
     }
 }
@@ -8865,12 +9145,12 @@ public sealed partial class SessionInfoUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 338, reading: true);
+            AcpDtoWire.Require(value, 347, reading: true);
             return new()
             {
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                UpdatedAt = AcpDtoWire.Optional<string?>(value, "updatedAt", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                UpdatedAt = AcpDtoWire.Optional<string?>(value, "updatedAt", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "updatedAt", "_meta"])
             };
         }
@@ -8884,7 +9164,7 @@ public sealed partial class SessionInfoUpdate
                 fields.Add("updatedAt", AcpDtoWire.Element(value.UpdatedAt.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "updatedAt", "_meta"], 338, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "updatedAt", "_meta"], 347, options);
         }
     }
 }
@@ -8905,10 +9185,10 @@ public sealed partial class SessionListCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -8918,7 +9198,7 @@ public sealed partial class SessionListCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -8956,16 +9236,16 @@ public sealed partial class SessionMessage
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 339, reading: true);
+            AcpDtoWire.Require(value, 348, reading: true);
             return new()
             {
-                MessageId = AcpDtoWire.Required<global::DotHarness.Acp.V1.MessageId>(value, "messageId", 340, options),
-                SenderSessionId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionId?>(value, "senderSessionId", 341, options, nullable: true),
-                RecipientSessionId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionId?>(value, "recipientSessionId", 341, options, nullable: true),
-                SenderMessageId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.MessageId?>(value, "senderMessageId", 139, options, nullable: true),
-                RecipientMessageId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.MessageId?>(value, "recipientMessageId", 139, options, nullable: true),
-                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ContentBlock[]?>(value, "content", 126, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                MessageId = AcpDtoWire.Required<global::DotHarness.Acp.V1.MessageId>(value, "messageId", 349, options),
+                SenderSessionId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionId?>(value, "senderSessionId", 350, options, nullable: true),
+                RecipientSessionId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionId?>(value, "recipientSessionId", 350, options, nullable: true),
+                SenderMessageId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.MessageId?>(value, "senderMessageId", 148, options, nullable: true),
+                RecipientMessageId = AcpDtoWire.Optional<global::DotHarness.Acp.V1.MessageId?>(value, "recipientMessageId", 148, options, nullable: true),
+                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ContentBlock[]?>(value, "content", 135, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["messageId", "senderSessionId", "recipientSessionId", "senderMessageId", "recipientMessageId", "content", "_meta"])
             };
         }
@@ -8986,7 +9266,7 @@ public sealed partial class SessionMessage
                 fields.Add("content", AcpDtoWire.Element(value.Content.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["messageId", "senderSessionId", "recipientSessionId", "senderMessageId", "recipientMessageId", "content", "_meta"], 339, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["messageId", "senderSessionId", "recipientSessionId", "senderMessageId", "recipientMessageId", "content", "_meta"], 348, options);
         }
     }
 }
@@ -9011,12 +9291,12 @@ public sealed partial class SessionMessageChunk
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 342, reading: true);
+            AcpDtoWire.Require(value, 351, reading: true);
             return new()
             {
-                MessageId = AcpDtoWire.Required<global::DotHarness.Acp.V1.MessageId>(value, "messageId", 340, options),
-                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 123, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                MessageId = AcpDtoWire.Required<global::DotHarness.Acp.V1.MessageId>(value, "messageId", 349, options),
+                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock>(value, "content", 132, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["messageId", "content", "_meta"])
             };
         }
@@ -9028,7 +9308,7 @@ public sealed partial class SessionMessageChunk
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["messageId", "content", "_meta"], 342, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["messageId", "content", "_meta"], 351, options);
         }
     }
 }
@@ -9056,13 +9336,13 @@ public sealed partial class SessionMode
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 343, reading: true);
+            AcpDtoWire.Require(value, 352, reading: true);
             return new()
             {
-                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "id", 168, options),
-                Name = AcpDtoWire.Required<string>(value, "name", 14, options),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Id = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "id", 177, options),
+                Name = AcpDtoWire.Required<string>(value, "name", 16, options),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["id", "name", "description", "_meta"])
             };
         }
@@ -9076,7 +9356,7 @@ public sealed partial class SessionMode
                 fields.Add("description", AcpDtoWire.Element(value.Description.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "_meta"], 343, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["id", "name", "description", "_meta"], 352, options);
         }
     }
 }
@@ -9092,13 +9372,13 @@ public readonly record struct SessionModeId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SessionModeId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -9124,12 +9404,12 @@ public sealed partial class SessionModeState
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 344, reading: true);
+            AcpDtoWire.Require(value, 353, reading: true);
             return new()
             {
-                CurrentModeId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "currentModeId", 168, options),
-                AvailableModes = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionMode[]>(value, "availableModes", 345, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                CurrentModeId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "currentModeId", 177, options),
+                AvailableModes = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionMode[]>(value, "availableModes", 354, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["currentModeId", "availableModes", "_meta"])
             };
         }
@@ -9141,7 +9421,7 @@ public sealed partial class SessionModeState
             fields.Add("availableModes", AcpDtoWire.Element(value.AvailableModes, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentModeId", "availableModes", "_meta"], 344, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["currentModeId", "availableModes", "_meta"], 353, options);
         }
     }
 }
@@ -9166,12 +9446,12 @@ public sealed partial class SessionNotification
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 346, reading: true);
+            AcpDtoWire.Require(value, 355, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Update = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionUpdate>(value, "update", 347, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Update = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionUpdate>(value, "update", 356, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "update", "_meta"])
             };
         }
@@ -9183,7 +9463,7 @@ public sealed partial class SessionNotification
             fields.Add("update", AcpDtoWire.Element(value.Update, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "update", "_meta"], 346, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "update", "_meta"], 355, options);
         }
     }
 }
@@ -9206,11 +9486,11 @@ public sealed partial class SessionReference
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 74, reading: true);
+            AcpDtoWire.Require(value, 82, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "_meta"])
             };
         }
@@ -9221,7 +9501,7 @@ public sealed partial class SessionReference
             fields.Add("sessionId", AcpDtoWire.Element(value.SessionId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 74, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "_meta"], 82, options);
         }
     }
 }
@@ -9242,10 +9522,10 @@ public sealed partial class SessionResumeCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -9255,7 +9535,7 @@ public sealed partial class SessionResumeCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -9279,11 +9559,11 @@ public sealed partial class SessionSystemPromptCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 348, reading: true);
+            AcpDtoWire.Require(value, 357, reading: true);
             return new()
             {
-                Mode = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionSystemPromptModeCapabilities?>(value, "mode", 349, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Mode = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionSystemPromptModeCapabilities?>(value, "mode", 358, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["mode", "_meta"])
             };
         }
@@ -9295,7 +9575,7 @@ public sealed partial class SessionSystemPromptCapabilities
                 fields.Add("mode", AcpDtoWire.Element(value.Mode.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mode", "_meta"], 348, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mode", "_meta"], 357, options);
         }
     }
 }
@@ -9319,11 +9599,11 @@ public sealed partial class SessionSystemPromptModeCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 350, reading: true);
+            AcpDtoWire.Require(value, 359, reading: true);
             return new()
             {
-                Override = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionSystemPromptOverrideCapabilities?>(value, "override", 351, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Override = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionSystemPromptOverrideCapabilities?>(value, "override", 360, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["override", "_meta"])
             };
         }
@@ -9335,7 +9615,7 @@ public sealed partial class SessionSystemPromptModeCapabilities
                 fields.Add("override", AcpDtoWire.Element(value.Override.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["override", "_meta"], 350, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["override", "_meta"], 359, options);
         }
     }
 }
@@ -9356,10 +9636,10 @@ public sealed partial class SessionSystemPromptOverrideCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -9369,7 +9649,7 @@ public sealed partial class SessionSystemPromptOverrideCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -9480,8 +9760,8 @@ public abstract partial class SessionUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 371, reading: true);
-            var matches = AcpDtoWire.Select(value, [352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370]);
+            AcpDtoWire.Require(value, 380, reading: true);
+            var matches = AcpDtoWire.Select(value, [361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379]);
             SessionUpdate Materialize(int match) => match switch
             {
                 0 => new UserMessageChunk(AcpDtoWire.Read<global::DotHarness.Acp.V1.ContentChunk>(AcpDtoWire.Without(value, ["sessionUpdate"], options), options)),
@@ -9511,28 +9791,28 @@ public abstract partial class SessionUpdate
         {
             var element = value switch
             {
-                UserMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022user_message_chunk\u0022")], 352, options),
-                AgentMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_message_chunk\u0022")], 353, options),
-                AgentThoughtChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_thought_chunk\u0022")], 354, options),
-                ToolCall arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call\u0022")], 355, options),
-                ToolCallUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call_update\u0022")], 356, options),
-                Plan arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan\u0022")], 357, options),
-                PlanUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_update\u0022")], 358, options),
-                PlanRemoved arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_removed\u0022")], 359, options),
-                AvailableCommandsUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022available_commands_update\u0022")], 360, options),
-                CurrentModeUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022current_mode_update\u0022")], 361, options),
-                ConfigOptionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022config_option_update\u0022")], 362, options),
-                SessionInfoUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_info_update\u0022")], 363, options),
-                UsageUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022usage_update\u0022")], 364, options),
-                Notice arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022notice\u0022")], 365, options),
-                CompactionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_update\u0022")], 366, options),
-                CompactionSummaryChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_summary_chunk\u0022")], 367, options),
-                SubagentUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022subagent_update\u0022")], 368, options),
-                SessionMessage arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message\u0022")], 369, options),
-                SessionMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message_chunk\u0022")], 370, options),
+                UserMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022user_message_chunk\u0022")], 361, options),
+                AgentMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_message_chunk\u0022")], 362, options),
+                AgentThoughtChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022agent_thought_chunk\u0022")], 363, options),
+                ToolCall arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call\u0022")], 364, options),
+                ToolCallUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022tool_call_update\u0022")], 365, options),
+                Plan arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan\u0022")], 366, options),
+                PlanUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_update\u0022")], 367, options),
+                PlanRemoved arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022plan_removed\u0022")], 368, options),
+                AvailableCommandsUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022available_commands_update\u0022")], 369, options),
+                CurrentModeUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022current_mode_update\u0022")], 370, options),
+                ConfigOptionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022config_option_update\u0022")], 371, options),
+                SessionInfoUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_info_update\u0022")], 372, options),
+                UsageUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022usage_update\u0022")], 373, options),
+                Notice arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022notice\u0022")], 374, options),
+                CompactionUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_update\u0022")], 375, options),
+                CompactionSummaryChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022compaction_summary_chunk\u0022")], 376, options),
+                SubagentUpdate arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022subagent_update\u0022")], 377, options),
+                SessionMessage arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message\u0022")], 378, options),
+                SessionMessageChunk arm => AcpDtoWire.TaggedCase(arm.Value, [("sessionUpdate", "\u0022session_message_chunk\u0022")], 379, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 371, reading: false);
+            AcpDtoWire.Require(element, 380, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -9562,13 +9842,13 @@ public sealed partial class SetSessionConfigOptionRequestBooleanPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 372, reading: true);
+            AcpDtoWire.Require(value, 381, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ConfigId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "configId", 319, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Value = AcpDtoWire.Required<bool>(value, "value", 175, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ConfigId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "configId", 328, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Value = AcpDtoWire.Required<bool>(value, "value", 184, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "configId", "_meta", "type", "value"])
             };
         }
@@ -9582,7 +9862,7 @@ public sealed partial class SetSessionConfigOptionRequestBooleanPayload
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("type", AcpDtoWire.Element(value.Type, options));
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 372, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "type", "value"], 381, options);
         }
     }
 }
@@ -9609,13 +9889,13 @@ public sealed partial class SetSessionConfigOptionRequestValueIdPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 373, reading: true);
+            AcpDtoWire.Require(value, 382, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ConfigId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "configId", 319, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
-                Value = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "value", 321, options),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ConfigId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigId>(value, "configId", 328, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
+                Value = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigValueId>(value, "value", 330, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "configId", "_meta", "value"])
             };
         }
@@ -9628,7 +9908,7 @@ public sealed partial class SetSessionConfigOptionRequestValueIdPayload
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
             fields.Add("value", AcpDtoWire.Element(value.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "value"], 373, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "configId", "_meta", "value"], 382, options);
         }
     }
 }
@@ -9666,8 +9946,8 @@ public abstract partial class SetSessionConfigOptionRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 374, reading: true);
-            var matches = AcpDtoWire.Select(value, [372, 373]);
+            AcpDtoWire.Require(value, 383, reading: true);
+            var matches = AcpDtoWire.Select(value, [381, 382]);
             SetSessionConfigOptionRequest Materialize(int match) => match switch
             {
                 0 => new Boolean(AcpDtoWire.Read<global::DotHarness.Acp.V1.SetSessionConfigOptionRequestBooleanPayload>(value, options)),
@@ -9682,12 +9962,12 @@ public abstract partial class SetSessionConfigOptionRequest
         {
             var element = value switch
             {
-                Boolean arm => AcpDtoWire.Case(arm.Value, 372, options),
-                ValueId arm => AcpDtoWire.Case(arm.Value, 373, options),
+                Boolean arm => AcpDtoWire.Case(arm.Value, 381, options),
+                ValueId arm => AcpDtoWire.Case(arm.Value, 382, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 374, reading: false);
+            AcpDtoWire.Require(element, 383, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -9711,11 +9991,11 @@ public sealed partial class SetSessionConfigOptionResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 129, reading: true);
+            AcpDtoWire.Require(value, 138, reading: true);
             return new()
             {
-                ConfigOptions = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigOption[]>(value, "configOptions", 130, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ConfigOptions = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionConfigOption[]>(value, "configOptions", 139, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["configOptions", "_meta"])
             };
         }
@@ -9726,7 +10006,7 @@ public sealed partial class SetSessionConfigOptionResponse
             fields.Add("configOptions", AcpDtoWire.Element(value.ConfigOptions, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["configOptions", "_meta"], 129, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["configOptions", "_meta"], 138, options);
         }
     }
 }
@@ -9751,12 +10031,12 @@ public sealed partial class SetSessionModeRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 375, reading: true);
+            AcpDtoWire.Require(value, 384, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                ModeId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "modeId", 168, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                ModeId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionModeId>(value, "modeId", 177, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "modeId", "_meta"])
             };
         }
@@ -9768,7 +10048,7 @@ public sealed partial class SetSessionModeRequest
             fields.Add("modeId", AcpDtoWire.Element(value.ModeId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "modeId", "_meta"], 375, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "modeId", "_meta"], 384, options);
         }
     }
 }
@@ -9789,10 +10069,10 @@ public sealed partial class SetSessionModeResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -9802,7 +10082,7 @@ public sealed partial class SetSessionModeResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -9822,10 +10102,10 @@ public sealed partial class StateUpdateOtherPayload
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 380, reading: true);
+            AcpDtoWire.Require(value, 389, reading: true);
             return new()
             {
-                State = AcpDtoWire.Required<string>(value, "state", 14, options),
+                State = AcpDtoWire.Required<string>(value, "state", 16, options),
                 ExtensionData = AcpDtoWire.Extensions(value, ["state"])
             };
         }
@@ -9834,7 +10114,7 @@ public sealed partial class StateUpdateOtherPayload
             if (value is null) throw new JsonException("Expected an ACP object.");
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             fields.Add("state", AcpDtoWire.Element(value.State, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state"], 380, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["state"], 389, options);
         }
     }
 }
@@ -9890,8 +10170,8 @@ public abstract partial class StateUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 381, reading: true);
-            var matches = AcpDtoWire.Select(value, [376, 377, 378, 379, 380]);
+            AcpDtoWire.Require(value, 390, reading: true);
+            var matches = AcpDtoWire.Select(value, [385, 386, 387, 388, 389]);
             StateUpdate Materialize(int match) => match switch
             {
                 0 => new Running(AcpDtoWire.Read<global::DotHarness.Acp.V1.RunningStateUpdate>(AcpDtoWire.Without(value, ["state"], options), options)),
@@ -9909,15 +10189,15 @@ public abstract partial class StateUpdate
         {
             var element = value switch
             {
-                Running arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022running\u0022")], 376, options),
-                Idle arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022idle\u0022")], 377, options),
-                RequiresAction arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022requires_action\u0022")], 378, options),
-                Unknown arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022unknown\u0022")], 379, options),
-                Other arm => AcpDtoWire.Case(arm.Value, 380, options),
+                Running arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022running\u0022")], 385, options),
+                Idle arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022idle\u0022")], 386, options),
+                RequiresAction arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022requires_action\u0022")], 387, options),
+                Unknown arm => AcpDtoWire.TaggedCase(arm.Value, [("state", "\u0022unknown\u0022")], 388, options),
+                Other arm => AcpDtoWire.Case(arm.Value, 389, options),
                 Ambiguous arm => arm.Raw,
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 381, reading: false);
+            AcpDtoWire.Require(element, 390, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -9939,13 +10219,13 @@ public readonly record struct StopReason(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 382, reading: true);
+            AcpDtoWire.Require(value, 391, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, StopReason value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 382, reading: false);
+            AcpDtoWire.Require(element, 391, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -9966,13 +10246,13 @@ public readonly record struct StringFormat(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 383, reading: true);
+            AcpDtoWire.Require(value, 392, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, StringFormat value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 383, reading: false);
+            AcpDtoWire.Require(element, 392, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -9996,11 +10276,11 @@ public sealed partial class StringMultiSelectItems
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 384, reading: true);
+            AcpDtoWire.Require(value, 393, reading: true);
             return new()
             {
-                Enum = AcpDtoWire.Required<string[]>(value, "enum", 176, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Enum = AcpDtoWire.Required<string[]>(value, "enum", 185, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["enum", "_meta"])
             };
         }
@@ -10011,7 +10291,7 @@ public sealed partial class StringMultiSelectItems
             fields.Add("enum", AcpDtoWire.Element(value.Enum, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["enum", "_meta"], 384, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["enum", "_meta"], 393, options);
         }
     }
 }
@@ -10059,19 +10339,19 @@ public sealed partial class StringPropertySchema
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 385, reading: true);
+            AcpDtoWire.Require(value, 394, reading: true);
             return new()
             {
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                MinLength = AcpDtoWire.Optional<uint?>(value, "minLength", 295, options, nullable: true),
-                MaxLength = AcpDtoWire.Optional<uint?>(value, "maxLength", 295, options, nullable: true),
-                Pattern = AcpDtoWire.Optional<string?>(value, "pattern", 163, options, nullable: true),
-                Format = AcpDtoWire.Optional<global::DotHarness.Acp.V1.StringFormat?>(value, "format", 386, options, nullable: true),
-                Default = AcpDtoWire.Optional<string?>(value, "default", 50, options, nullable: true),
-                Enum = AcpDtoWire.Optional<string[]?>(value, "enum", 192, options, nullable: true),
-                OneOf = AcpDtoWire.Optional<global::DotHarness.Acp.V1.EnumOption[]?>(value, "oneOf", 387, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                MinLength = AcpDtoWire.Optional<uint?>(value, "minLength", 304, options, nullable: true),
+                MaxLength = AcpDtoWire.Optional<uint?>(value, "maxLength", 304, options, nullable: true),
+                Pattern = AcpDtoWire.Optional<string?>(value, "pattern", 172, options, nullable: true),
+                Format = AcpDtoWire.Optional<global::DotHarness.Acp.V1.StringFormat?>(value, "format", 395, options, nullable: true),
+                Default = AcpDtoWire.Optional<string?>(value, "default", 53, options, nullable: true),
+                Enum = AcpDtoWire.Optional<string[]?>(value, "enum", 201, options, nullable: true),
+                OneOf = AcpDtoWire.Optional<global::DotHarness.Acp.V1.EnumOption[]?>(value, "oneOf", 396, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["title", "description", "minLength", "maxLength", "pattern", "format", "default", "enum", "oneOf", "_meta"])
             };
         }
@@ -10099,7 +10379,7 @@ public sealed partial class StringPropertySchema
                 fields.Add("oneOf", AcpDtoWire.Element(value.OneOf.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minLength", "maxLength", "pattern", "format", "default", "enum", "oneOf", "_meta"], 385, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["title", "description", "minLength", "maxLength", "pattern", "format", "default", "enum", "oneOf", "_meta"], 394, options);
         }
     }
 }
@@ -10120,10 +10400,10 @@ public sealed partial class SubagentCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -10133,7 +10413,7 @@ public sealed partial class SubagentCapabilities
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -10157,11 +10437,11 @@ public sealed partial class SubagentSessionCapabilities
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 388, reading: true);
+            AcpDtoWire.Require(value, 397, reading: true);
             return new()
             {
-                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionCancelCapabilities?>(value, "cancel", 389, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Cancel = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SessionCancelCapabilities?>(value, "cancel", 398, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["cancel", "_meta"])
             };
         }
@@ -10173,7 +10453,7 @@ public sealed partial class SubagentSessionCapabilities
                 fields.Add("cancel", AcpDtoWire.Element(value.Cancel.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 388, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["cancel", "_meta"], 397, options);
         }
     }
 }
@@ -10214,17 +10494,17 @@ public sealed partial class SubagentUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 390, reading: true);
+            AcpDtoWire.Require(value, 399, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Description = AcpDtoWire.Optional<string?>(value, "description", 50, options, nullable: true),
-                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SubagentSessionCapabilities?>(value, "capabilities", 391, options, nullable: true),
-                State = AcpDtoWire.Optional<global::DotHarness.Acp.V1.StateUpdate?>(value, "state", 392, options, nullable: true),
-                Cwd = AcpDtoWire.Optional<string?>(value, "cwd", 163, options, nullable: true),
-                AdditionalDirectories = AcpDtoWire.Optional<string[]?>(value, "additionalDirectories", 192, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Description = AcpDtoWire.Optional<string?>(value, "description", 53, options, nullable: true),
+                Capabilities = AcpDtoWire.Optional<global::DotHarness.Acp.V1.SubagentSessionCapabilities?>(value, "capabilities", 400, options, nullable: true),
+                State = AcpDtoWire.Optional<global::DotHarness.Acp.V1.StateUpdate?>(value, "state", 401, options, nullable: true),
+                Cwd = AcpDtoWire.Optional<string?>(value, "cwd", 172, options, nullable: true),
+                AdditionalDirectories = AcpDtoWire.Optional<string[]?>(value, "additionalDirectories", 201, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "title", "description", "capabilities", "state", "cwd", "additionalDirectories", "_meta"])
             };
         }
@@ -10247,7 +10527,7 @@ public sealed partial class SubagentUpdate
                 fields.Add("additionalDirectories", AcpDtoWire.Element(value.AdditionalDirectories.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "title", "description", "capabilities", "state", "cwd", "additionalDirectories", "_meta"], 390, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "title", "description", "capabilities", "state", "cwd", "additionalDirectories", "_meta"], 399, options);
         }
     }
 }
@@ -10272,12 +10552,12 @@ public sealed partial class SystemPrompt
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 393, reading: true);
+            AcpDtoWire.Require(value, 402, reading: true);
             return new()
             {
-                Mode = AcpDtoWire.Required<global::DotHarness.Acp.V1.SystemPromptMode>(value, "mode", 394, options),
-                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock[]>(value, "content", 290, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Mode = AcpDtoWire.Required<global::DotHarness.Acp.V1.SystemPromptMode>(value, "mode", 403, options),
+                Content = AcpDtoWire.Required<global::DotHarness.Acp.V1.ContentBlock[]>(value, "content", 299, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["mode", "content", "_meta"])
             };
         }
@@ -10289,7 +10569,7 @@ public sealed partial class SystemPrompt
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mode", "content", "_meta"], 393, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mode", "content", "_meta"], 402, options);
         }
     }
 }
@@ -10307,13 +10587,13 @@ public readonly record struct SystemPromptMode(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 395, reading: true);
+            AcpDtoWire.Require(value, 404, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, SystemPromptMode value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 395, reading: false);
+            AcpDtoWire.Require(element, 404, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -10337,11 +10617,11 @@ public sealed partial class Terminal
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 165, reading: true);
+            AcpDtoWire.Require(value, 174, reading: true);
             return new()
             {
-                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 166, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 175, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["terminalId", "_meta"])
             };
         }
@@ -10352,7 +10632,7 @@ public sealed partial class Terminal
             fields.Add("terminalId", AcpDtoWire.Element(value.TerminalId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "_meta"], 165, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["terminalId", "_meta"], 174, options);
         }
     }
 }
@@ -10379,12 +10659,12 @@ public sealed partial class TerminalExitStatus
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 396, reading: true);
+            AcpDtoWire.Require(value, 405, reading: true);
             return new()
             {
-                ExitCode = AcpDtoWire.Optional<uint?>(value, "exitCode", 397, options, nullable: true),
-                Signal = AcpDtoWire.Optional<string?>(value, "signal", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ExitCode = AcpDtoWire.Optional<uint?>(value, "exitCode", 406, options, nullable: true),
+                Signal = AcpDtoWire.Optional<string?>(value, "signal", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["exitCode", "signal", "_meta"])
             };
         }
@@ -10398,7 +10678,7 @@ public sealed partial class TerminalExitStatus
                 fields.Add("signal", AcpDtoWire.Element(value.Signal.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["exitCode", "signal", "_meta"], 396, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["exitCode", "signal", "_meta"], 405, options);
         }
     }
 }
@@ -10414,13 +10694,13 @@ public readonly record struct TerminalId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, TerminalId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -10446,12 +10726,12 @@ public sealed partial class TerminalOutputRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 235, reading: true);
+            AcpDtoWire.Require(value, 244, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 166, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 175, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "terminalId", "_meta"])
             };
         }
@@ -10463,7 +10743,7 @@ public sealed partial class TerminalOutputRequest
             fields.Add("terminalId", AcpDtoWire.Element(value.TerminalId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 235, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 244, options);
         }
     }
 }
@@ -10491,13 +10771,13 @@ public sealed partial class TerminalOutputResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 398, reading: true);
+            AcpDtoWire.Require(value, 407, reading: true);
             return new()
             {
-                Output = AcpDtoWire.Required<string>(value, "output", 14, options),
-                Truncated = AcpDtoWire.Required<bool>(value, "truncated", 175, options),
-                ExitStatus = AcpDtoWire.Optional<global::DotHarness.Acp.V1.TerminalExitStatus?>(value, "exitStatus", 399, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Output = AcpDtoWire.Required<string>(value, "output", 16, options),
+                Truncated = AcpDtoWire.Required<bool>(value, "truncated", 184, options),
+                ExitStatus = AcpDtoWire.Optional<global::DotHarness.Acp.V1.TerminalExitStatus?>(value, "exitStatus", 408, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["output", "truncated", "exitStatus", "_meta"])
             };
         }
@@ -10511,7 +10791,7 @@ public sealed partial class TerminalOutputResponse
                 fields.Add("exitStatus", AcpDtoWire.Element(value.ExitStatus.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["output", "truncated", "exitStatus", "_meta"], 398, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["output", "truncated", "exitStatus", "_meta"], 407, options);
         }
     }
 }
@@ -10537,12 +10817,12 @@ public sealed partial class TextContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 400, reading: true);
+            AcpDtoWire.Require(value, 409, reading: true);
             return new()
             {
-                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 53, options, nullable: true),
-                Text = AcpDtoWire.Required<string>(value, "text", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Annotations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Annotations?>(value, "annotations", 56, options, nullable: true),
+                Text = AcpDtoWire.Required<string>(value, "text", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["annotations", "text", "_meta"])
             };
         }
@@ -10555,7 +10835,7 @@ public sealed partial class TextContent
             fields.Add("text", AcpDtoWire.Element(value.Text, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "text", "_meta"], 400, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["annotations", "text", "_meta"], 409, options);
         }
     }
 }
@@ -10583,13 +10863,13 @@ public sealed partial class TextResourceContents
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 401, reading: true);
+            AcpDtoWire.Require(value, 410, reading: true);
             return new()
             {
-                MimeType = AcpDtoWire.Optional<string?>(value, "mimeType", 50, options, nullable: true),
-                Text = AcpDtoWire.Required<string>(value, "text", 14, options),
-                Uri = AcpDtoWire.Required<string>(value, "uri", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                MimeType = AcpDtoWire.Optional<string?>(value, "mimeType", 53, options, nullable: true),
+                Text = AcpDtoWire.Required<string>(value, "text", 16, options),
+                Uri = AcpDtoWire.Required<string>(value, "uri", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["mimeType", "text", "uri", "_meta"])
             };
         }
@@ -10603,7 +10883,7 @@ public sealed partial class TextResourceContents
             fields.Add("uri", AcpDtoWire.Element(value.Uri, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mimeType", "text", "uri", "_meta"], 401, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["mimeType", "text", "uri", "_meta"], 410, options);
         }
     }
 }
@@ -10626,11 +10906,11 @@ public sealed partial class TitledMultiSelectItems
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 402, reading: true);
+            AcpDtoWire.Require(value, 411, reading: true);
             return new()
             {
-                AnyOf = AcpDtoWire.Required<global::DotHarness.Acp.V1.EnumOption[]>(value, "anyOf", 403, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                AnyOf = AcpDtoWire.Required<global::DotHarness.Acp.V1.EnumOption[]>(value, "anyOf", 412, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["anyOf", "_meta"])
             };
         }
@@ -10641,7 +10921,7 @@ public sealed partial class TitledMultiSelectItems
             fields.Add("anyOf", AcpDtoWire.Element(value.AnyOf, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["anyOf", "_meta"], 402, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["anyOf", "_meta"], 411, options);
         }
     }
 }
@@ -10687,19 +10967,19 @@ public sealed partial class ToolCall
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 404, reading: true);
+            AcpDtoWire.Require(value, 413, reading: true);
             return new()
             {
-                ToolCallId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ToolCallId>(value, "toolCallId", 405, options),
-                Title = AcpDtoWire.Required<string>(value, "title", 14, options),
-                Name = AcpDtoWire.Optional<string?>(value, "name", 50, options, nullable: true),
-                Kind = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolKind>(value, "kind", 406, options),
-                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallStatus>(value, "status", 407, options),
-                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallContent[]>(value, "content", 408, options),
-                Locations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallLocation[]>(value, "locations", 409, options),
-                RawInput = AcpDtoWire.Optional<JsonElement>(value, "rawInput", 207, options),
-                RawOutput = AcpDtoWire.Optional<JsonElement>(value, "rawOutput", 207, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ToolCallId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ToolCallId>(value, "toolCallId", 414, options),
+                Title = AcpDtoWire.Required<string>(value, "title", 16, options),
+                Name = AcpDtoWire.Optional<string?>(value, "name", 53, options, nullable: true),
+                Kind = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolKind>(value, "kind", 415, options),
+                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallStatus>(value, "status", 416, options),
+                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallContent[]>(value, "content", 417, options),
+                Locations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallLocation[]>(value, "locations", 418, options),
+                RawInput = AcpDtoWire.Optional<JsonElement>(value, "rawInput", 216, options),
+                RawOutput = AcpDtoWire.Optional<JsonElement>(value, "rawOutput", 216, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["toolCallId", "title", "name", "kind", "status", "content", "locations", "rawInput", "rawOutput", "_meta"])
             };
         }
@@ -10725,7 +11005,7 @@ public sealed partial class ToolCall
                 fields.Add("rawOutput", AcpDtoWire.Element(value.RawOutput.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "title", "name", "kind", "status", "content", "locations", "rawInput", "rawOutput", "_meta"], 404, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "title", "name", "kind", "status", "content", "locations", "rawInput", "rawOutput", "_meta"], 413, options);
         }
     }
 }
@@ -10763,8 +11043,8 @@ public abstract partial class ToolCallContent
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 414, reading: true);
-            var matches = AcpDtoWire.Select(value, [410, 411, 412, 413]);
+            AcpDtoWire.Require(value, 423, reading: true);
+            var matches = AcpDtoWire.Select(value, [419, 420, 421, 422]);
             ToolCallContent Materialize(int match) => match switch
             {
                 0 => new Content(AcpDtoWire.Read<global::DotHarness.Acp.V1.Content>(AcpDtoWire.Without(value, ["type"], options), options)),
@@ -10779,13 +11059,13 @@ public abstract partial class ToolCallContent
         {
             var element = value switch
             {
-                Content arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022content\u0022")], 410, options),
-                Diff arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022diff\u0022")], 411, options),
-                Terminal arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022terminal\u0022")], 412, options),
-                Session arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022session\u0022")], 413, options),
+                Content arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022content\u0022")], 419, options),
+                Diff arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022diff\u0022")], 420, options),
+                Terminal arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022terminal\u0022")], 421, options),
+                Session arm => AcpDtoWire.TaggedCase(arm.Value, [("type", "\u0022session\u0022")], 422, options),
                 _ => throw new JsonException("Unrecognized union branch.")
             };
-            AcpDtoWire.Require(element, 414, reading: false);
+            AcpDtoWire.Require(element, 423, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -10802,13 +11082,13 @@ public readonly record struct ToolCallId(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 14, reading: true);
+            AcpDtoWire.Require(value, 16, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ToolCallId value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 14, reading: false);
+            AcpDtoWire.Require(element, 16, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -10835,12 +11115,12 @@ public sealed partial class ToolCallLocation
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 415, reading: true);
+            AcpDtoWire.Require(value, 424, reading: true);
             return new()
             {
-                Path = AcpDtoWire.Required<string>(value, "path", 14, options),
-                Line = AcpDtoWire.Optional<uint?>(value, "line", 397, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Path = AcpDtoWire.Required<string>(value, "path", 16, options),
+                Line = AcpDtoWire.Optional<uint?>(value, "line", 406, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["path", "line", "_meta"])
             };
         }
@@ -10853,7 +11133,7 @@ public sealed partial class ToolCallLocation
                 fields.Add("line", AcpDtoWire.Element(value.Line.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["path", "line", "_meta"], 415, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["path", "line", "_meta"], 424, options);
         }
     }
 }
@@ -10873,13 +11153,13 @@ public readonly record struct ToolCallStatus(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 416, reading: true);
+            AcpDtoWire.Require(value, 425, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ToolCallStatus value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 416, reading: false);
+            AcpDtoWire.Require(element, 425, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -10927,19 +11207,19 @@ public sealed partial class ToolCallUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 417, reading: true);
+            AcpDtoWire.Require(value, 426, reading: true);
             return new()
             {
-                ToolCallId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ToolCallId>(value, "toolCallId", 405, options),
-                Kind = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolKind?>(value, "kind", 418, options, nullable: true),
-                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallStatus?>(value, "status", 419, options, nullable: true),
-                Title = AcpDtoWire.Optional<string?>(value, "title", 50, options, nullable: true),
-                Name = AcpDtoWire.Optional<string?>(value, "name", 50, options, nullable: true),
-                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallContent[]?>(value, "content", 420, options, nullable: true),
-                Locations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallLocation[]?>(value, "locations", 421, options, nullable: true),
-                RawInput = AcpDtoWire.Optional<JsonElement>(value, "rawInput", 207, options),
-                RawOutput = AcpDtoWire.Optional<JsonElement>(value, "rawOutput", 207, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ToolCallId = AcpDtoWire.Required<global::DotHarness.Acp.V1.ToolCallId>(value, "toolCallId", 414, options),
+                Kind = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolKind?>(value, "kind", 427, options, nullable: true),
+                Status = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallStatus?>(value, "status", 428, options, nullable: true),
+                Title = AcpDtoWire.Optional<string?>(value, "title", 53, options, nullable: true),
+                Name = AcpDtoWire.Optional<string?>(value, "name", 53, options, nullable: true),
+                Content = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallContent[]?>(value, "content", 429, options, nullable: true),
+                Locations = AcpDtoWire.Optional<global::DotHarness.Acp.V1.ToolCallLocation[]?>(value, "locations", 430, options, nullable: true),
+                RawInput = AcpDtoWire.Optional<JsonElement>(value, "rawInput", 216, options),
+                RawOutput = AcpDtoWire.Optional<JsonElement>(value, "rawOutput", 216, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["toolCallId", "kind", "status", "title", "name", "content", "locations", "rawInput", "rawOutput", "_meta"])
             };
         }
@@ -10966,7 +11246,7 @@ public sealed partial class ToolCallUpdate
                 fields.Add("rawOutput", AcpDtoWire.Element(value.RawOutput.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "kind", "status", "title", "name", "content", "locations", "rawInput", "rawOutput", "_meta"], 417, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["toolCallId", "kind", "status", "title", "name", "content", "locations", "rawInput", "rawOutput", "_meta"], 426, options);
         }
     }
 }
@@ -10992,13 +11272,13 @@ public readonly record struct ToolKind(string Value)
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 422, reading: true);
+            AcpDtoWire.Require(value, 431, reading: true);
             return new(AcpDtoWire.Read<string>(value, options));
         }
         public override void Write(Utf8JsonWriter writer, ToolKind value, JsonSerializerOptions options)
         {
             var element = AcpDtoWire.Element(value.Value, options);
-            AcpDtoWire.Require(element, 422, reading: false);
+            AcpDtoWire.Require(element, 431, reading: false);
             element.WriteTo(writer);
         }
     }
@@ -11020,10 +11300,10 @@ public sealed partial class UnknownStateUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -11033,7 +11313,7 @@ public sealed partial class UnknownStateUpdate
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -11056,11 +11336,11 @@ public sealed partial class UnstructuredCommandInput
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 423, reading: true);
+            AcpDtoWire.Require(value, 432, reading: true);
             return new()
             {
-                Hint = AcpDtoWire.Required<string>(value, "hint", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Hint = AcpDtoWire.Required<string>(value, "hint", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["hint", "_meta"])
             };
         }
@@ -11071,7 +11351,7 @@ public sealed partial class UnstructuredCommandInput
             fields.Add("hint", AcpDtoWire.Element(value.Hint, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["hint", "_meta"], 423, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["hint", "_meta"], 432, options);
         }
     }
 }
@@ -11099,13 +11379,13 @@ public sealed partial class UsageUpdate
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 424, reading: true);
+            AcpDtoWire.Require(value, 433, reading: true);
             return new()
             {
-                Used = AcpDtoWire.Required<ulong>(value, "used", 425, options),
-                Size = AcpDtoWire.Required<ulong>(value, "size", 425, options),
-                Cost = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Cost?>(value, "cost", 426, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Used = AcpDtoWire.Required<ulong>(value, "used", 434, options),
+                Size = AcpDtoWire.Required<ulong>(value, "size", 434, options),
+                Cost = AcpDtoWire.Optional<global::DotHarness.Acp.V1.Cost?>(value, "cost", 435, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["used", "size", "cost", "_meta"])
             };
         }
@@ -11119,7 +11399,7 @@ public sealed partial class UsageUpdate
                 fields.Add("cost", AcpDtoWire.Element(value.Cost.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["used", "size", "cost", "_meta"], 424, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["used", "size", "cost", "_meta"], 433, options);
         }
     }
 }
@@ -11144,12 +11424,12 @@ public sealed partial class WaitForTerminalExitRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 235, reading: true);
+            AcpDtoWire.Require(value, 244, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 166, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                TerminalId = AcpDtoWire.Required<global::DotHarness.Acp.V1.TerminalId>(value, "terminalId", 175, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "terminalId", "_meta"])
             };
         }
@@ -11161,7 +11441,7 @@ public sealed partial class WaitForTerminalExitRequest
             fields.Add("terminalId", AcpDtoWire.Element(value.TerminalId, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 235, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "terminalId", "_meta"], 244, options);
         }
     }
 }
@@ -11188,12 +11468,12 @@ public sealed partial class WaitForTerminalExitResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 396, reading: true);
+            AcpDtoWire.Require(value, 405, reading: true);
             return new()
             {
-                ExitCode = AcpDtoWire.Optional<uint?>(value, "exitCode", 397, options, nullable: true),
-                Signal = AcpDtoWire.Optional<string?>(value, "signal", 50, options, nullable: true),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                ExitCode = AcpDtoWire.Optional<uint?>(value, "exitCode", 406, options, nullable: true),
+                Signal = AcpDtoWire.Optional<string?>(value, "signal", 53, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["exitCode", "signal", "_meta"])
             };
         }
@@ -11207,7 +11487,7 @@ public sealed partial class WaitForTerminalExitResponse
                 fields.Add("signal", AcpDtoWire.Element(value.Signal.Value, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["exitCode", "signal", "_meta"], 396, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["exitCode", "signal", "_meta"], 405, options);
         }
     }
 }
@@ -11234,13 +11514,13 @@ public sealed partial class WriteTextFileRequest
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 427, reading: true);
+            AcpDtoWire.Require(value, 436, reading: true);
             return new()
             {
-                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 75, options),
-                Path = AcpDtoWire.Required<string>(value, "path", 14, options),
-                Content = AcpDtoWire.Required<string>(value, "content", 14, options),
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                SessionId = AcpDtoWire.Required<global::DotHarness.Acp.V1.SessionId>(value, "sessionId", 83, options),
+                Path = AcpDtoWire.Required<string>(value, "path", 16, options),
+                Content = AcpDtoWire.Required<string>(value, "content", 16, options),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["sessionId", "path", "content", "_meta"])
             };
         }
@@ -11253,7 +11533,7 @@ public sealed partial class WriteTextFileRequest
             fields.Add("content", AcpDtoWire.Element(value.Content, options));
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "path", "content", "_meta"], 427, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["sessionId", "path", "content", "_meta"], 436, options);
         }
     }
 }
@@ -11274,10 +11554,10 @@ public sealed partial class WriteTextFileResponse
         {
             using var document = JsonDocument.ParseValue(ref reader);
             var value = document.RootElement;
-            AcpDtoWire.Require(value, 64, reading: true);
+            AcpDtoWire.Require(value, 69, reading: true);
             return new()
             {
-                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 2, options, nullable: true),
+                Meta = AcpDtoWire.Optional<Dictionary<string, JsonElement>?>(value, "_meta", 3, options, nullable: true),
                 ExtensionData = AcpDtoWire.Extensions(value, ["_meta"])
             };
         }
@@ -11287,7 +11567,7 @@ public sealed partial class WriteTextFileResponse
             var fields = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
             if (value.Meta.HasValue)
                 fields.Add("_meta", AcpDtoWire.Element(value.Meta.Value, options));
-            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 64, options);
+            AcpDtoWire.WriteObject(writer, fields, value.ExtensionData, ["_meta"], 69, options);
         }
     }
 }
@@ -11315,17 +11595,24 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AgentResponseResultPayloadResultValue))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.Annotations))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AudioContent))]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthAccount))]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthAccount[]), TypeInfoPropertyName = "AcpMetadata5")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthCapabilities))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthMethod))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthMethodAgent))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthMethodId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthMethodTerminal))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthMethod[]), TypeInfoPropertyName = "AcpMetadata5")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthMethod[]), TypeInfoPropertyName = "AcpMetadata6")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthState))]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthStatusCapabilities))]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthStatusRequest))]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthStatusResponse))]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthStatusUpdateNotification))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthenticateRequest))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AuthenticateResponse))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AvailableCommand))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AvailableCommandInput))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.AvailableCommand[]), TypeInfoPropertyName = "AcpMetadata6")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.AvailableCommand[]), TypeInfoPropertyName = "AcpMetadata7")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.AvailableCommandsUpdate))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.BlobResourceContents))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.BooleanConfigOptionCapabilities))]
@@ -11354,7 +11641,7 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ConfigOptionUpdate))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.Content))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ContentBlock))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.ContentBlock[]), TypeInfoPropertyName = "AcpMetadata7")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.ContentBlock[]), TypeInfoPropertyName = "AcpMetadata8")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ContentChunk))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.Cost))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.CreateElicitationRequest))]
@@ -11399,9 +11686,9 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.EmbeddedResource))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.EmbeddedResourceResource))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.EnumOption))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.EnumOption[]), TypeInfoPropertyName = "AcpMetadata8")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.EnumOption[]), TypeInfoPropertyName = "AcpMetadata9")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.EnvVariable))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.EnvVariable[]), TypeInfoPropertyName = "AcpMetadata9")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.EnvVariable[]), TypeInfoPropertyName = "AcpMetadata10")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.Error))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ErrorCode))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ErrorStopReason))]
@@ -11410,7 +11697,7 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ExtResponse))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.FileSystemCapabilities))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.HttpHeader))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.HttpHeader[]), TypeInfoPropertyName = "AcpMetadata10")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.HttpHeader[]), TypeInfoPropertyName = "AcpMetadata11")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.IdleStateUpdate))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.IdleStateUpdateCancelledPayload))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.IdleStateUpdateEndTurnPayload))]
@@ -11439,7 +11726,7 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.McpServerHttp))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.McpServerSse))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.McpServerStdio))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.McpServer[]), TypeInfoPropertyName = "AcpMetadata11")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.McpServer[]), TypeInfoPropertyName = "AcpMetadata12")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.MessageId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.MessageId?))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.MultiSelectItems))]
@@ -11455,13 +11742,13 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PermissionOption))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PermissionOptionId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PermissionOptionKind))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.PermissionOption[]), TypeInfoPropertyName = "AcpMetadata12")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.PermissionOption[]), TypeInfoPropertyName = "AcpMetadata13")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.Plan))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanCapabilities))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanEntry))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanEntryPriority))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanEntryStatus))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanEntry[]), TypeInfoPropertyName = "AcpMetadata13")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanEntry[]), TypeInfoPropertyName = "AcpMetadata14")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanItems))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.PlanMarkdown))]
@@ -11486,7 +11773,7 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ResumeSessionRequest))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ResumeSessionResponse))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.Role))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.Role[]), TypeInfoPropertyName = "AcpMetadata14")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.Role[]), TypeInfoPropertyName = "AcpMetadata15")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.RunningStateUpdate))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SelectedPermissionOutcome))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionAdditionalDirectoriesCapabilities))]
@@ -11501,13 +11788,13 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigOptionCategory))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigOptionCategory?))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigOptionSelectPayload))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigOption[]), TypeInfoPropertyName = "AcpMetadata15")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigOption[]), TypeInfoPropertyName = "AcpMetadata16")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigOptionsCapabilities))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelect))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectGroup))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectGroup[]), TypeInfoPropertyName = "AcpMetadata16")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectGroup[]), TypeInfoPropertyName = "AcpMetadata17")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectOption))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectOption[]), TypeInfoPropertyName = "AcpMetadata17")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectOption[]), TypeInfoPropertyName = "AcpMetadata18")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigSelectOptions))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionConfigValueId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionDeleteCapabilities))]
@@ -11515,14 +11802,14 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionId?))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionInfo))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionInfoUpdate))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionInfo[]), TypeInfoPropertyName = "AcpMetadata18")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionInfo[]), TypeInfoPropertyName = "AcpMetadata19")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionListCapabilities))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionMessage))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionMessageChunk))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionMode))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionModeId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionModeState))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionMode[]), TypeInfoPropertyName = "AcpMetadata19")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionMode[]), TypeInfoPropertyName = "AcpMetadata20")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionNotification))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionReference))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.SessionResumeCapabilities))]
@@ -11558,11 +11845,11 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.TitledMultiSelectItems))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCall))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallContent))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallContent[]), TypeInfoPropertyName = "AcpMetadata20")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallContent[]), TypeInfoPropertyName = "AcpMetadata21")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallId))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallId?))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallLocation))]
-[JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallLocation[]), TypeInfoPropertyName = "AcpMetadata21")]
+[JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallLocation[]), TypeInfoPropertyName = "AcpMetadata22")]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallStatus))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallStatus?))]
 [JsonSerializable(typeof(global::DotHarness.Acp.V1.ToolCallUpdate))]
@@ -11579,7 +11866,7 @@ public sealed partial class WriteTextFileResponse
 [JsonSerializable(typeof(long))]
 [JsonSerializable(typeof(long?))]
 [JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(string[]), TypeInfoPropertyName = "AcpMetadata22")]
+[JsonSerializable(typeof(string[]), TypeInfoPropertyName = "AcpMetadata23")]
 [JsonSerializable(typeof(uint))]
 [JsonSerializable(typeof(uint?))]
 [JsonSerializable(typeof(ulong))]
@@ -11615,7 +11902,8 @@ internal static class AcpDtoWire
 
     private static readonly JsonElement[] Shapes =
     [
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022logout\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022status\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022logout\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022loadSession\u0022:{\u0022type\u0022:\u0022boolean\u0022,\u0022default\u0022:false,\u0022x-deserialize-default-on-error\u0022:true},\u0022promptCapabilities\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{\u0022image\u0022:false,\u0022audio\u0022:false,\u0022embeddedContext\u0022:false},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptCapabilities\u0022}]},\u0022mcpCapabilities\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{\u0022http\u0022:false,\u0022sse\u0022:false},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/McpCapabilities\u0022}]},\u0022sessionCapabilities\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionCapabilities\u0022}]},\u0022auth\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AgentAuthCapabilities\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
@@ -11626,11 +11914,12 @@ internal static class AcpDtoWire
         Parse("{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AgentAuthCapabilities\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]}"),
+        Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusUpdateNotification\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022method\u0022]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusUpdateNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusUpdateNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022method\u0022]}"),
         Parse("{\u0022type\u0022:\u0022string\u0022}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusUpdateNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/WriteTextFileRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ReadTextFileRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestPermissionRequest\u0022}]}"),
@@ -11648,6 +11937,7 @@ internal static class AcpDtoWire
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]}"),
+        Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]}"),
@@ -11658,17 +11948,19 @@ internal static class AcpDtoWire
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022error\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022error\u0022]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022error\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022error\u0022]}]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022error\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022error\u0022]}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022audience\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/Role\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true},\u0022lastModified\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022priority\u0022:{\u0022type\u0022:[\u0022number\u0022,\u0022null\u0022],\u0022format\u0022:\u0022double\u0022,\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         Parse("{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/Role\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true}"),
         Parse("{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022type\u0022:[\u0022number\u0022,\u0022null\u0022],\u0022format\u0022:\u0022double\u0022,\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022annotations\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Annotations\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022data\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022mimeType\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022data\u0022,\u0022mimeType\u0022]}"),
         Parse("{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Annotations\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022label\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022active\u0022:{\u0022type\u0022:[\u0022boolean\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022name\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022email\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022organization\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022label\u0022]}"),
+        Parse("{\u0022type\u0022:[\u0022boolean\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022terminal\u0022:{\u0022type\u0022:\u0022boolean\u0022,\u0022default\u0022:false,\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022terminal\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodTerminal\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodAgent\u0022}]}"),
@@ -11678,8 +11970,12 @@ internal static class AcpDtoWire
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022args\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022x-deserialize-default-on-null\u0022:true},\u0022env\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022x-deserialize-default-on-null\u0022:true,\u0022additionalProperties\u0022:{\u0022type\u0022:\u0022string\u0022}},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022id\u0022,\u0022name\u0022]}"),
         Parse("{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022x-deserialize-default-on-null\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022x-deserialize-default-on-null\u0022:true,\u0022additionalProperties\u0022:{\u0022type\u0022:\u0022string\u0022}}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022methodId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022methodId\u0022]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022authenticated\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022unauthenticated\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022not_required\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022unknown\u0022},{\u0022type\u0022:\u0022string\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthState\u0022}]},\u0022accounts\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/AuthAccount\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022state\u0022]}"),
+        Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthState\u0022}]}"),
+        Parse("{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/AuthAccount\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022methodId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022methodId\u0022]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022input\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AvailableCommandInput\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022name\u0022,\u0022description\u0022]}"),
         Parse("{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AvailableCommandInput\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/UnstructuredCommandInput\u0022}]}"),
@@ -11688,7 +11984,6 @@ internal static class AcpDtoWire
         Parse("{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/AvailableCommand\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022blob\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022mimeType\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022uri\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022blob\u0022,\u0022uri\u0022]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022title\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022default\u0022:{\u0022type\u0022:[\u0022boolean\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
-        Parse("{\u0022type\u0022:[\u0022boolean\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022sessionId\u0022]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionId\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022requestId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022requestId\u0022]}"),
@@ -11706,6 +12001,7 @@ internal static class AcpDtoWire
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]}"),
+        Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]}"),
@@ -11715,9 +12011,9 @@ internal static class AcpDtoWire
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]}"),
-        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022method\u0022]}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]}"),
+        Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022method\u0022]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/WriteTextFileResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ReadTextFileResponse\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestPermissionResponse\u0022}]}"),
@@ -11940,7 +12236,7 @@ internal static class AcpDtoWire
         Parse("{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigSelectOptions\u0022}]}"),
         Parse("{\u0022allOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022category\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigOptionCategory\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022id\u0022,\u0022name\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022boolean\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigBoolean\u0022}]}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022category\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigOptionCategory\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022id\u0022,\u0022name\u0022],\u0022oneOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022select\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigSelect\u0022}]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022boolean\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigBoolean\u0022}]}]}"),
-        Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022mode\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model_config\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022thought_level\u0022},{\u0022type\u0022:\u0022string\u0022}]}"),
+        Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022mode\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model_config\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022speed\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022thought_level\u0022},{\u0022type\u0022:\u0022string\u0022}]}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022boolean\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/BooleanConfigOptionCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         Parse("{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/BooleanConfigOptionCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true}"),
         Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022currentValue\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigValueId\u0022}]},\u0022options\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigSelectOptions\u0022}]}},\u0022required\u0022:[\u0022currentValue\u0022,\u0022options\u0022]}"),
@@ -12047,18 +12343,24 @@ internal static class AcpDtoWire
 
     private static readonly Dictionary<string, JsonElement> Definitions = new(StringComparer.Ordinal)
     {
-        ["AgentAuthCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022logout\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
+        ["AgentAuthCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022status\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022logout\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["AgentCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022loadSession\u0022:{\u0022type\u0022:\u0022boolean\u0022,\u0022default\u0022:false,\u0022x-deserialize-default-on-error\u0022:true},\u0022promptCapabilities\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{\u0022image\u0022:false,\u0022audio\u0022:false,\u0022embeddedContext\u0022:false},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptCapabilities\u0022}]},\u0022mcpCapabilities\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{\u0022http\u0022:false,\u0022sse\u0022:false},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/McpCapabilities\u0022}]},\u0022sessionCapabilities\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionCapabilities\u0022}]},\u0022auth\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AgentAuthCapabilities\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
-        ["AgentNotification"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022method\u0022]}"),
+        ["AgentNotification"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompleteElicitationNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusUpdateNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022method\u0022]}"),
         ["AgentRequest"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/WriteTextFileRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ReadTextFileRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestPermissionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CreateTerminalRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/TerminalOutputRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ReleaseTerminalRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/WaitForTerminalExitRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/KillTerminalRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CreateElicitationRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022method\u0022]}"),
-        ["AgentResponse"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022error\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022error\u0022]}]}"),
+        ["AgentResponse"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022error\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022error\u0022]}]}"),
         ["Annotations"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022audience\u0022:{\u0022type\u0022:[\u0022array\u0022,\u0022null\u0022],\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/Role\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true},\u0022lastModified\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022priority\u0022:{\u0022type\u0022:[\u0022number\u0022,\u0022null\u0022],\u0022format\u0022:\u0022double\u0022,\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["AudioContent"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022annotations\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Annotations\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022data\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022mimeType\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022data\u0022,\u0022mimeType\u0022]}"),
+        ["AuthAccount"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022label\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022active\u0022:{\u0022type\u0022:[\u0022boolean\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022name\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022email\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022organization\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022label\u0022]}"),
         ["AuthCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022terminal\u0022:{\u0022type\u0022:\u0022boolean\u0022,\u0022default\u0022:false,\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["AuthMethod"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022terminal\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodTerminal\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodAgent\u0022}]}]}"),
         ["AuthMethodAgent"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022id\u0022,\u0022name\u0022]}"),
         ["AuthMethodId"] = Parse("{\u0022type\u0022:\u0022string\u0022}"),
         ["AuthMethodTerminal"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022args\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022x-deserialize-default-on-null\u0022:true},\u0022env\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022x-deserialize-default-on-null\u0022:true,\u0022additionalProperties\u0022:{\u0022type\u0022:\u0022string\u0022}},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022id\u0022,\u0022name\u0022]}"),
+        ["AuthState"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022authenticated\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022unauthenticated\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022not_required\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022unknown\u0022},{\u0022type\u0022:\u0022string\u0022}]}"),
+        ["AuthStatusCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
+        ["AuthStatusRequest"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
+        ["AuthStatusResponse"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthState\u0022}]},\u0022accounts\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/AuthAccount\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022state\u0022]}"),
+        ["AuthStatusUpdateNotification"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022state\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthState\u0022}]},\u0022accounts\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/AuthAccount\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022state\u0022]}"),
         ["AuthenticateRequest"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022methodId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthMethodId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022methodId\u0022]}"),
         ["AuthenticateResponse"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["AvailableCommand"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022input\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AvailableCommandInput\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022name\u0022,\u0022description\u0022]}"),
@@ -12071,7 +12373,7 @@ internal static class AcpDtoWire
         ["CancelRequestNotification"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022requestId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022requestId\u0022]}"),
         ["ClientCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022fs\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{\u0022readTextFile\u0022:false,\u0022writeTextFile\u0022:false},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/FileSystemCapabilities\u0022}]},\u0022terminal\u0022:{\u0022type\u0022:\u0022boolean\u0022,\u0022default\u0022:false,\u0022x-deserialize-default-on-error\u0022:true},\u0022session\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ClientSessionCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022subagents\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SubagentCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022plan\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PlanCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022auth\u0022:{\u0022x-deserialize-default-on-error\u0022:true,\u0022default\u0022:{\u0022terminal\u0022:false},\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthCapabilities\u0022}]},\u0022elicitation\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ElicitationCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["ClientNotification"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CancelNotification\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtNotification\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022method\u0022]}"),
-        ["ClientRequest"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022method\u0022]}"),
+        ["ClientRequest"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022method\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022params\u0022:{\u0022anyOf\u0022:[{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/InitializeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthenticateRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LogoutRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/AuthStatusRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NewSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/LoadSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ListSessionsRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/DeleteSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ResumeSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CloseSessionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionModeRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SetSessionConfigOptionRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/PromptRequest\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtRequest\u0022}]}]},{\u0022type\u0022:\u0022null\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022method\u0022]}"),
         ["ClientResponse"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022result\u0022:{\u0022anyOf\u0022:[{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/WriteTextFileResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ReadTextFileResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestPermissionResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CreateTerminalResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/TerminalOutputResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ReleaseTerminalResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/WaitForTerminalExitResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/KillTerminalResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CreateElicitationResponse\u0022}]},{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/ExtResponse\u0022}]}]}},\u0022required\u0022:[\u0022id\u0022,\u0022result\u0022]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/RequestId\u0022}]},\u0022error\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/Error\u0022}]}},\u0022required\u0022:[\u0022id\u0022,\u0022error\u0022]}]}"),
         ["ClientSessionCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022compaction\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/CompactionCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022configOptions\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigOptionsCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022notices\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/NoticeCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["CloseSessionRequest"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sessionId\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionId\u0022}]},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022sessionId\u0022]}"),
@@ -12190,7 +12492,7 @@ internal static class AcpDtoWire
         ["SessionConfigGroupId"] = Parse("{\u0022type\u0022:\u0022string\u0022}"),
         ["SessionConfigId"] = Parse("{\u0022type\u0022:\u0022string\u0022}"),
         ["SessionConfigOption"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022id\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022description\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true},\u0022category\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigOptionCategory\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022id\u0022,\u0022name\u0022],\u0022oneOf\u0022:[{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022select\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigSelect\u0022}]},{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022boolean\u0022}},\u0022required\u0022:[\u0022type\u0022],\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigBoolean\u0022}]}]}"),
-        ["SessionConfigOptionCategory"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022mode\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model_config\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022thought_level\u0022},{\u0022type\u0022:\u0022string\u0022}]}"),
+        ["SessionConfigOptionCategory"] = Parse("{\u0022anyOf\u0022:[{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022mode\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022model_config\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022speed\u0022},{\u0022type\u0022:\u0022string\u0022,\u0022const\u0022:\u0022thought_level\u0022},{\u0022type\u0022:\u0022string\u0022}]}"),
         ["SessionConfigOptionsCapabilities"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022boolean\u0022:{\u0022anyOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/BooleanConfigOptionCapabilities\u0022},{\u0022type\u0022:\u0022null\u0022}],\u0022x-deserialize-default-on-error\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}}}"),
         ["SessionConfigSelect"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022currentValue\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigValueId\u0022}]},\u0022options\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigSelectOptions\u0022}]}},\u0022required\u0022:[\u0022currentValue\u0022,\u0022options\u0022]}"),
         ["SessionConfigSelectGroup"] = Parse("{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022group\u0022:{\u0022allOf\u0022:[{\u0022$ref\u0022:\u0022#/$defs/SessionConfigGroupId\u0022}]},\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022options\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022$ref\u0022:\u0022#/$defs/SessionConfigSelectOption\u0022},\u0022x-deserialize-default-on-error\u0022:true,\u0022x-deserialize-skip-invalid-items\u0022:true},\u0022_meta\u0022:{\u0022type\u0022:[\u0022object\u0022,\u0022null\u0022],\u0022x-deserialize-default-on-error\u0022:true,\u0022additionalProperties\u0022:true}},\u0022required\u0022:[\u0022group\u0022,\u0022name\u0022,\u0022options\u0022]}"),

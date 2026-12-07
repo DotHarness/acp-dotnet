@@ -1,6 +1,6 @@
 {
   "id": "v1-extended",
-  "release": "schema-v1.35.0",
+  "release": "schema-v1.36.1",
   "protocolVersion": 1,
   "types": [
     {
@@ -9,7 +9,7 @@
         "AuthStatusCapabilities",
         "LogoutCapabilities"
       ],
-      "shape": "62ac33cc9e08f4694c06f3bc0c6f65878865c5ed76c49da85b1b55f76c2ea5ce"
+      "shape": "d63b036f206f292281a60148109c6e68fdb9f1524403f9d344ac63573bde4ece"
     },
     {
       "name": "AgentCapabilities",
@@ -18,9 +18,10 @@
         "McpCapabilities",
         "PromptCapabilities",
         "ProvidersCapabilities",
+        "QuotaCapabilities",
         "SessionCapabilities"
       ],
-      "shape": "3d423ba82867daf20f0c0a623427219db10f154cfcccf083d16559ea883b0f8e"
+      "shape": "087a44d66375897b81a6d7bb3f985de08a31163fbc04d170da43be088d0e98eb"
     },
     {
       "name": "AgentNotification",
@@ -28,9 +29,10 @@
         "AuthStatusUpdateNotification",
         "CompleteElicitationNotification",
         "ExtNotification",
+        "QuotaStatusUpdateNotification",
         "SessionNotification"
       ],
-      "shape": "e9b34cadcc452b427b550a154c96e9de9b1909e51edb52c721c6189d158d7060"
+      "shape": "c76620456ac47e5050b646df21d93407d2f0bb3dfacf617c51369e74b9269a8a"
     },
     {
       "name": "AgentRequest",
@@ -69,6 +71,7 @@
         "LogoutResponse",
         "NewSessionResponse",
         "PromptResponse",
+        "QuotaStatusResponse",
         "RequestId",
         "ResumeSessionResponse",
         "SessionOptionsResponse",
@@ -79,7 +82,7 @@
         "SetSessionTitleResponse",
         "UnarchiveSessionResponse"
       ],
-      "shape": "b6510adcb1ce0ffafd9cdf18aec102d20702d410fdb37384f0039331a4b6a72f"
+      "shape": "bd033b32a6105c6d25767b453b2853eea0808254e48b79e1f37ef4f6d013b64e"
     },
     {
       "name": "Annotations",
@@ -110,7 +113,7 @@
     {
       "name": "AuthAccount",
       "references": [],
-      "shape": "03ba84a81dba537b2a0094ae16c7eceeec56fe897cc869f14721c14b268419d5"
+      "shape": "382ff1dacec4a4e18f04c37af6b02a725a866adbdee15791bef74d2add92b9bf"
     },
     {
       "name": "AuthCapabilities",
@@ -147,17 +150,17 @@
     {
       "name": "AuthState",
       "references": [],
-      "shape": "414a53de5c82539e42573aa7ca6fa25f97367805687c7b15f047c5c854786d63"
+      "shape": "209a1856a5879af414dc9777fd3d0fd294eb601469d78e45bd07897a4d4f89d9"
     },
     {
       "name": "AuthStatusCapabilities",
       "references": [],
-      "shape": "d18fccfaba0e6227807611b57b0db6d5b2ca08debd777e703326430431ffbc87"
+      "shape": "ec202b9d500462840eb110fb9225d58212261bd5e9c8086e1c43b6a6c3337aff"
     },
     {
       "name": "AuthStatusRequest",
       "references": [],
-      "shape": "4939463ec33bb2c195d972bce7aa9cbf03764991df5aa0b4093c6c5e271d38bf"
+      "shape": "1887d77e2e84b2a87f5ba905c4701aec01fa9d7f886b0aa9481d25c16ebae7af"
     },
     {
       "name": "AuthStatusResponse",
@@ -165,7 +168,7 @@
         "AuthAccount",
         "AuthState"
       ],
-      "shape": "a43a230e21d8beafc09e8098489d3df5786703474b7bd925ef591756476ba766"
+      "shape": "575fa63b6f11b44b782ad0dae2cdca40889525dc4b91a3efdf85c33c2d42035e"
     },
     {
       "name": "AuthStatusUpdateNotification",
@@ -173,7 +176,7 @@
         "AuthAccount",
         "AuthState"
       ],
-      "shape": "24cc54d16023698eba9b515957c81a07435240273db0c0bcaa160ec04ec99854"
+      "shape": "cc32afc6b77e442f9298afbd6c91e7d8bf9e6d70a616354f49ba8f2b0e276fbc"
     },
     {
       "name": "AuthenticateRequest",
@@ -256,7 +259,7 @@
         "ExtNotification",
         "MessageMcpNotification"
       ],
-      "shape": "86c93f2d8cd6c7de4caea10667f24504d1df56a9d85a908f0cc79ad77d18e736"
+      "shape": "2eb7c3005e999e7ce6706ae7ddf886f2ab61f3762e5e835c076e0871c9f2df73"
     },
     {
       "name": "ClientRequest",
@@ -276,6 +279,7 @@
         "LogoutRequest",
         "NewSessionRequest",
         "PromptRequest",
+        "QuotaStatusRequest",
         "RequestId",
         "ResumeSessionRequest",
         "SessionOptionsRequest",
@@ -286,7 +290,7 @@
         "SetSessionTitleRequest",
         "UnarchiveSessionRequest"
       ],
-      "shape": "e067e8502cf60cd2a0c1efd8070e6ad25d1a4227d27a815c763de92060f44fb8"
+      "shape": "8dd963ff0633446e90f17074c8231a6e328559d7b6af0b82bd3a998a886313a0"
     },
     {
       "name": "ClientResponse",
@@ -667,7 +671,7 @@
     {
       "name": "ErrorCode",
       "references": [],
-      "shape": "57fcea25429d4c7524d66a02d187c3667b8a20c2b23fbebd27cc9d1b19220c60"
+      "shape": "db772f1144a89ce038e7796796ff1362ae41a0211498b8d4775e173389aaf827"
     },
     {
       "name": "ErrorStopReason",
@@ -694,7 +698,7 @@
     {
       "name": "FileSystemCapabilities",
       "references": [],
-      "shape": "67c4f1cce888fd69b0cd39adad4bdd96258fee1ff0ecad1510ac9ab9cabccf53"
+      "shape": "006b19774edf0ca5227af40c494f930a7d864a05de4a8a10bffcf3ab3dc95576"
     },
     {
       "name": "ForkSessionRequest",
@@ -705,7 +709,7 @@
         "SessionId",
         "SystemPrompt"
       ],
-      "shape": "b94a8800a384a1e5e5be08512a87753753ab1a8de8abbd564cab214a0ab23f11"
+      "shape": "0d8dd14772638a6b676a5df3d7f96398d72b86f350601004fc1b30080f0b0ef0"
     },
     {
       "name": "ForkSessionResponse",
@@ -887,7 +891,7 @@
         "McpServerSse",
         "McpServerStdio"
       ],
-      "shape": "f582de337d84135efe84040da1fcabc7f6eef830e4dcb4e88266b1589a6ca2cb"
+      "shape": "281a214bae957b8c5461d3e580253a81f711bf3450120b36f7ae50303cddeb9d"
     },
     {
       "name": "McpServerAcp",
@@ -1229,6 +1233,67 @@
       "shape": "dc36b12ac136b4152d0ffc0f67fa721586b3a2ec41c8751ff7acf8a8b8c22635"
     },
     {
+      "name": "QuotaCapabilities",
+      "references": [],
+      "shape": "37c2fff6dbb7bad04fb02bfade981a2a5983a8a64e095b77afa36e2b8ec71fac"
+    },
+    {
+      "name": "QuotaMeter",
+      "references": [
+        "QuotaMeterId",
+        "QuotaMeterStatus"
+      ],
+      "shape": "a5cb67aa3820e4379d7dcb299275e7aaf3035e62b3cc480d57609b1090b6e585"
+    },
+    {
+      "name": "QuotaMeterId",
+      "references": [],
+      "shape": "57929d8ed59c7ccb498b488e2d5988523de87477596c41e179bce4d2a77fd6b6"
+    },
+    {
+      "name": "QuotaMeterStatus",
+      "references": [],
+      "shape": "e3ac8f90c1da294de6d0f588282d3fd9084e9520a5bc69f345f2630fbf78f2c5"
+    },
+    {
+      "name": "QuotaPool",
+      "references": [
+        "QuotaMeter",
+        "QuotaPoolId",
+        "QuotaPoolState"
+      ],
+      "shape": "b9f33a1c83759a4c6fd8d68d06ce6b45f0b3f75817290f6d435b3e93b4db47fc"
+    },
+    {
+      "name": "QuotaPoolId",
+      "references": [],
+      "shape": "3154bb0328a230a7026a21b32bb7ff9c44bd245686f60b8cd12bd088685c9a6d"
+    },
+    {
+      "name": "QuotaPoolState",
+      "references": [],
+      "shape": "1dcb73c5b0843a8fe4b269a63ff3b888df6ef35c55c441924ca55e86313c9d9f"
+    },
+    {
+      "name": "QuotaStatusRequest",
+      "references": [],
+      "shape": "d02183a15e10374200b618eba8b5ad4fd52dc90e606f84338fca410aaa50027c"
+    },
+    {
+      "name": "QuotaStatusResponse",
+      "references": [
+        "QuotaPool"
+      ],
+      "shape": "c63be653543ae3a724ed387020d73c69c2fc522a63a1d242b8f902c26d4099da"
+    },
+    {
+      "name": "QuotaStatusUpdateNotification",
+      "references": [
+        "QuotaPool"
+      ],
+      "shape": "a28b3a67476dc3fb93e21b87c89cd19b9f7b2702cdbdcec3a757af63b221b569"
+    },
+    {
       "name": "ReadTextFileRequest",
       "references": [
         "SessionId"
@@ -1398,7 +1463,7 @@
     {
       "name": "SessionConfigOptionCategory",
       "references": [],
-      "shape": "5425ed584fe3a6b3e6d6eb30e9f1a39506a85a13ceb8c93226e55170b12b2808"
+      "shape": "35c87bec3da1e7a0e77a9cb2ec9ac3efe1e5f19574b71d8578948a2b331ee092"
     },
     {
       "name": "SessionConfigOptionsCapabilities",
@@ -1697,7 +1762,7 @@
     {
       "name": "StopReason",
       "references": [],
-      "shape": "69d39f054cfa44ba3b49c91f3d8f4041f42e31f132087285491620fd1d90c429"
+      "shape": "8d2103e9f742b66e322450140dbb3aba5a068a39224a6f5747381a5caf6f9147"
     },
     {
       "name": "StringFormat",
@@ -1965,6 +2030,12 @@
     },
     {
       "lane": "agent",
+      "name": "quota/status",
+      "parameterType": "QuotaStatusRequest",
+      "resultType": "QuotaStatusResponse"
+    },
+    {
+      "lane": "agent",
       "name": "session/archive",
       "parameterType": "ArchiveSessionRequest",
       "resultType": "ArchiveSessionResponse"
@@ -2094,6 +2165,12 @@
       "name": "mcp/message",
       "parameterType": "MessageMcpRequest",
       "resultType": "MessageMcpResponse"
+    },
+    {
+      "lane": "client",
+      "name": "quota/status_update",
+      "parameterType": "QuotaStatusUpdateNotification",
+      "resultType": null
     },
     {
       "lane": "client",

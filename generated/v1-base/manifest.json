@@ -1,14 +1,15 @@
 {
   "id": "v1-base",
-  "release": "schema-v1.35.0",
+  "release": "schema-v1.36.1",
   "protocolVersion": 1,
   "types": [
     {
       "name": "AgentAuthCapabilities",
       "references": [
+        "AuthStatusCapabilities",
         "LogoutCapabilities"
       ],
-      "shape": "c68574369988b93f55e4889d36bb80721140d792ac7a77a34b786c23af0c618d"
+      "shape": "1c8fac6b724f6e683b2ac5e24aeccef0b5e9ee78b39e62c2dc733613b37f0005"
     },
     {
       "name": "AgentCapabilities",
@@ -23,11 +24,12 @@
     {
       "name": "AgentNotification",
       "references": [
+        "AuthStatusUpdateNotification",
         "CompleteElicitationNotification",
         "ExtNotification",
         "SessionNotification"
       ],
-      "shape": "6c185b385e008f11d82e7ccad7aa7910962322fa103da3f387710b405fe3a0aa"
+      "shape": "2f3df36a66955d54aa020629abce28068be66da210d6643b3323352de710064f"
     },
     {
       "name": "AgentRequest",
@@ -49,6 +51,7 @@
     {
       "name": "AgentResponse",
       "references": [
+        "AuthStatusResponse",
         "AuthenticateResponse",
         "CloseSessionResponse",
         "DeleteSessionResponse",
@@ -65,7 +68,7 @@
         "SetSessionConfigOptionResponse",
         "SetSessionModeResponse"
       ],
-      "shape": "6e85f3f62516a6c0fe4b79d430f29b4e628e61b4eebabfc3ac20b92fa39c7b48"
+      "shape": "fee2121afa04168d096c4b41cb049cfd49d0a4c0cc172b659d3522cbca808946"
     },
     {
       "name": "Annotations",
@@ -80,6 +83,11 @@
         "Annotations"
       ],
       "shape": "af9a7fbb4d51524cedc9bde6e8c8a34bc25af2012a56645f9a6425f4e1c78165"
+    },
+    {
+      "name": "AuthAccount",
+      "references": [],
+      "shape": "049bce6af4697f7a5e596618815cf10e9fc7d3a2e0f53f532936179a12c5fd40"
     },
     {
       "name": "AuthCapabilities",
@@ -112,6 +120,37 @@
         "AuthMethodId"
       ],
       "shape": "dc553171580ab589157624320a47a06673ec01a7671a9bef03444bf6807d0bf9"
+    },
+    {
+      "name": "AuthState",
+      "references": [],
+      "shape": "6d606ee30a9a78f88de3072ba43392adf179e01ebe18b4c5300b875550b479e2"
+    },
+    {
+      "name": "AuthStatusCapabilities",
+      "references": [],
+      "shape": "140d9e19aaef69af7d43d7b0f6b2628761f1ab0e8655059a950394040f591c6a"
+    },
+    {
+      "name": "AuthStatusRequest",
+      "references": [],
+      "shape": "88d86cd523e5922d85a2f340ab53169f9717e2faee67f94dedce1966dbac0d7b"
+    },
+    {
+      "name": "AuthStatusResponse",
+      "references": [
+        "AuthAccount",
+        "AuthState"
+      ],
+      "shape": "eb2289079faa8cf5a37c977aa213ede4c01fc7dcf089bc570ab09caeef170295"
+    },
+    {
+      "name": "AuthStatusUpdateNotification",
+      "references": [
+        "AuthAccount",
+        "AuthState"
+      ],
+      "shape": "95b90a86883c24f225d1f2fee4fdb5c86a42d47c2f91cc304fb1fc692717eb50"
     },
     {
       "name": "AuthenticateRequest",
@@ -193,11 +232,12 @@
         "CancelNotification",
         "ExtNotification"
       ],
-      "shape": "596598fa46403467818d72c3bff542f5b70e8d7bdbfb6099edc19802ccae7914"
+      "shape": "6471ee6a761e82fbcf34a90634d1b3013229735be2aea31c1c18a87c2197221e"
     },
     {
       "name": "ClientRequest",
       "references": [
+        "AuthStatusRequest",
         "AuthenticateRequest",
         "CloseSessionRequest",
         "DeleteSessionRequest",
@@ -213,7 +253,7 @@
         "SetSessionConfigOptionRequest",
         "SetSessionModeRequest"
       ],
-      "shape": "842d857fb4a8e502f4cdf2f7dc5b48d157038c456c7dbc0db72f6539fb5cc135"
+      "shape": "4f19b837a64eb7626225941fbe775b739744f912d1b48dfbf030bd9c3f3cf035"
     },
     {
       "name": "ClientResponse",
@@ -542,7 +582,7 @@
     {
       "name": "FileSystemCapabilities",
       "references": [],
-      "shape": "89dd03354b91e88947443fa3ad14ba8c1339159a7277df604bae5f803792e795"
+      "shape": "2711e78eab5525d8e1157f771024f584488eac378883de7a536cfb8fd33b9540"
     },
     {
       "name": "HttpHeader",
@@ -661,7 +701,7 @@
         "McpServerSse",
         "McpServerStdio"
       ],
-      "shape": "7d1bbe7337efa1461a16636c71fa0dd6cfd30b4138ff1d306a554cd5f88ea8ad"
+      "shape": "9aa6f9b735eef0fe2cb1fa5d58db0bc7f89b79476e5f7c361371b7457e590f54"
     },
     {
       "name": "McpServerHttp",
@@ -1012,7 +1052,7 @@
     {
       "name": "SessionConfigOptionCategory",
       "references": [],
-      "shape": "37986cf64d76fc7d2296f39cca4b5b1d39c24e0782b4616737ea9830d524866d"
+      "shape": "35c87bec3da1e7a0e77a9cb2ec9ac3efe1e5f19574b71d8578948a2b331ee092"
     },
     {
       "name": "SessionConfigOptionsCapabilities",
@@ -1225,7 +1265,7 @@
     {
       "name": "StopReason",
       "references": [],
-      "shape": "ae52e11868bff76a82242ad2b328f7f13c448bebcabcbfd57c16216357b7c4ed"
+      "shape": "d45b0a3c6c1a34d47bdf612811ad37227a3c4788e95c92607db64e242ab70bb4"
     },
     {
       "name": "StringFormat",
@@ -1428,6 +1468,12 @@
   "methods": [
     {
       "lane": "agent",
+      "name": "auth/status",
+      "parameterType": "AuthStatusRequest",
+      "resultType": "AuthStatusResponse"
+    },
+    {
+      "lane": "agent",
       "name": "authenticate",
       "parameterType": "AuthenticateRequest",
       "resultType": "AuthenticateResponse"
@@ -1503,6 +1549,12 @@
       "name": "session/set_mode",
       "parameterType": "SetSessionModeRequest",
       "resultType": "SetSessionModeResponse"
+    },
+    {
+      "lane": "client",
+      "name": "auth/status_update",
+      "parameterType": "AuthStatusUpdateNotification",
+      "resultType": null
     },
     {
       "lane": "client",
