@@ -4,30 +4,30 @@
   "profiles": [
     {
       "id": "v1-base",
-      "release": "schema-v1.35.0",
+      "release": "schema-v1.38.0",
       "protocolVersion": 1,
-      "upstreamCommit": "065b57951b6b2a91ac5eddd249e145d1f6d54545",
+      "upstreamCommit": "2326d480c710350a8fc88c6b73e759befccec3f2",
       "schema": {
         "path": "v1/schema.json",
-        "sha256": "d3ddaefbee593abf74beeda91bdf57b58ef99bf90219dc1cb4ae90be3ba18518"
+        "sha256": "20733502ca057586f264ace225f4ce8145fbf2ad7eeef7634cdd09bc86223fd2"
       },
       "meta": {
         "path": "v1/meta.json",
-        "sha256": "061edb6efa8fb2aa2792459a86ec7268de5fe665bba48b2ffe7939df01481f88"
+        "sha256": "06dd5363b23e01659e0a9e4b40a72e08eb79d4289c383c8fac39db550a05bdba"
       }
     },
     {
       "id": "v1-extended",
-      "release": "schema-v1.35.0",
+      "release": "schema-v1.38.0",
       "protocolVersion": 1,
-      "upstreamCommit": "065b57951b6b2a91ac5eddd249e145d1f6d54545",
+      "upstreamCommit": "2326d480c710350a8fc88c6b73e759befccec3f2",
       "schema": {
         "path": "v1/schema.unstable.json",
-        "sha256": "81846e35ea03368ab78d7f5eebaa2f6638329ac98fa10b216de2e881ee5429ed"
+        "sha256": "2a6ae9243dacafe971d4372915bed60b77742f2c5452f562a94798856506d1b7"
       },
       "meta": {
         "path": "v1/meta.unstable.json",
-        "sha256": "99f1b10aca5c1cf516bc1eb330e980e2fafd4029249bbe4c8557119ae1800ffc"
+        "sha256": "32fee30ef68e2686cf252d06c965cefe5d2e8dea49e7ce6fc55606801625a82d"
       }
     },
     {

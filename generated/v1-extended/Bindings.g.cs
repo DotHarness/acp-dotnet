@@ -29,6 +29,7 @@ public static class AcpMethods
             new("agent", "providers/disable", typeof(DisableProviderRequest), typeof(DisableProviderResponse)),
             new("agent", "providers/list", typeof(ListProvidersRequest), typeof(ListProvidersResponse)),
             new("agent", "providers/set", typeof(SetProviderRequest), typeof(SetProviderResponse)),
+            new("agent", "quota/status", typeof(QuotaStatusRequest), typeof(QuotaStatusResponse)),
             new("agent", "session/archive", typeof(ArchiveSessionRequest), typeof(ArchiveSessionResponse)),
             new("agent", "session/cancel", typeof(CancelNotification), null),
             new("agent", "session/close", typeof(CloseSessionRequest), typeof(CloseSessionResponse)),
@@ -40,6 +41,7 @@ public static class AcpMethods
             new("agent", "session/options", typeof(SessionOptionsRequest), typeof(SessionOptionsResponse)),
             new("agent", "session/prompt", typeof(PromptRequest), typeof(PromptResponse)),
             new("agent", "session/resume", typeof(ResumeSessionRequest), typeof(ResumeSessionResponse)),
+            new("agent", "session/rewind", typeof(RewindSessionRequest), typeof(RewindSessionResponse)),
             new("agent", "session/set_config_option", typeof(SetSessionConfigOptionRequest), typeof(SetSessionConfigOptionResponse)),
             new("agent", "session/set_mode", typeof(SetSessionModeRequest), typeof(SetSessionModeResponse)),
             new("agent", "session/set_title", typeof(SetSessionTitleRequest), typeof(SetSessionTitleResponse)),
@@ -51,6 +53,7 @@ public static class AcpMethods
             new("client", "fs/read_text_file", typeof(ReadTextFileRequest), typeof(ReadTextFileResponse)),
             new("client", "fs/write_text_file", typeof(WriteTextFileRequest), typeof(WriteTextFileResponse)),
             new("client", "mcp/message", typeof(MessageMcpRequest), typeof(MessageMcpResponse)),
+            new("client", "quota/status_update", typeof(QuotaStatusUpdateNotification), null),
             new("client", "session/request_permission", typeof(RequestPermissionRequest), typeof(RequestPermissionResponse)),
             new("client", "session/update", typeof(SessionNotification), null),
             new("client", "terminal/create", typeof(CreateTerminalRequest), typeof(CreateTerminalResponse)),
@@ -83,6 +86,8 @@ public interface IAcpAgentHandler
         ValueTask.FromException<ListProvidersResponse>(new UnknownAcpMethodException("providers/list"));
     ValueTask<SetProviderResponse> ProvidersSetAsync(SetProviderRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<SetProviderResponse>(new UnknownAcpMethodException("providers/set"));
+    ValueTask<QuotaStatusResponse> QuotaStatusAsync(QuotaStatusRequest parameters, CancellationToken ct) =>
+        ValueTask.FromException<QuotaStatusResponse>(new UnknownAcpMethodException("quota/status"));
     ValueTask<ArchiveSessionResponse> SessionArchiveAsync(ArchiveSessionRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<ArchiveSessionResponse>(new UnknownAcpMethodException("session/archive"));
     ValueTask SessionCancelAsync(CancelNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
@@ -104,6 +109,8 @@ public interface IAcpAgentHandler
         ValueTask.FromException<PromptResponse>(new UnknownAcpMethodException("session/prompt"));
     ValueTask<ResumeSessionResponse> SessionResumeAsync(ResumeSessionRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<ResumeSessionResponse>(new UnknownAcpMethodException("session/resume"));
+    ValueTask<RewindSessionResponse> SessionRewindAsync(RewindSessionRequest parameters, CancellationToken ct) =>
+        ValueTask.FromException<RewindSessionResponse>(new UnknownAcpMethodException("session/rewind"));
     ValueTask<SetSessionConfigOptionResponse> SessionSetConfigOptionAsync(SetSessionConfigOptionRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<SetSessionConfigOptionResponse>(new UnknownAcpMethodException("session/set_config_option"));
     ValueTask<SetSessionModeResponse> SessionSetModeAsync(SetSessionModeRequest parameters, CancellationToken ct) =>
@@ -149,6 +156,10 @@ public sealed class AcpAgentCaller(IWireInvoker invoker)
         AcpBindingJson.Read<SetProviderResponse>(await invoker.RequestAsync(
             "providers/set", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
 
+    public async Task<QuotaStatusResponse> QuotaStatusAsync(QuotaStatusRequest parameters, CancellationToken ct = default) =>
+        AcpBindingJson.Read<QuotaStatusResponse>(await invoker.RequestAsync(
+            "quota/status", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
     public async Task<ArchiveSessionResponse> SessionArchiveAsync(ArchiveSessionRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<ArchiveSessionResponse>(await invoker.RequestAsync(
             "session/archive", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
@@ -192,6 +203,10 @@ public sealed class AcpAgentCaller(IWireInvoker invoker)
         AcpBindingJson.Read<ResumeSessionResponse>(await invoker.RequestAsync(
             "session/resume", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
 
+    public async Task<RewindSessionResponse> SessionRewindAsync(RewindSessionRequest parameters, CancellationToken ct = default) =>
+        AcpBindingJson.Read<RewindSessionResponse>(await invoker.RequestAsync(
+            "session/rewind", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
     public async Task<SetSessionConfigOptionResponse> SessionSetConfigOptionAsync(SetSessionConfigOptionRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<SetSessionConfigOptionResponse>(await invoker.RequestAsync(
             "session/set_config_option", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
@@ -233,6 +248,8 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
                 AcpBindingJson.Read<ListProvidersRequest>(parameters), ct).ConfigureAwait(false)),
             "providers/set" => AcpBindingJson.Write(await handler.ProvidersSetAsync(
                 AcpBindingJson.Read<SetProviderRequest>(parameters), ct).ConfigureAwait(false)),
+            "quota/status" => AcpBindingJson.Write(await handler.QuotaStatusAsync(
+                AcpBindingJson.Read<QuotaStatusRequest>(parameters), ct).ConfigureAwait(false)),
             "session/archive" => AcpBindingJson.Write(await handler.SessionArchiveAsync(
                 AcpBindingJson.Read<ArchiveSessionRequest>(parameters), ct).ConfigureAwait(false)),
             "session/close" => AcpBindingJson.Write(await handler.SessionCloseAsync(
@@ -253,6 +270,8 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
                 AcpBindingJson.Read<PromptRequest>(parameters), ct).ConfigureAwait(false)),
             "session/resume" => AcpBindingJson.Write(await handler.SessionResumeAsync(
                 AcpBindingJson.Read<ResumeSessionRequest>(parameters), ct).ConfigureAwait(false)),
+            "session/rewind" => AcpBindingJson.Write(await handler.SessionRewindAsync(
+                AcpBindingJson.Read<RewindSessionRequest>(parameters), ct).ConfigureAwait(false)),
             "session/set_config_option" => AcpBindingJson.Write(await handler.SessionSetConfigOptionAsync(
                 AcpBindingJson.Read<SetSessionConfigOptionRequest>(parameters), ct).ConfigureAwait(false)),
             "session/set_mode" => AcpBindingJson.Write(await handler.SessionSetModeAsync(
@@ -290,6 +309,7 @@ public interface IAcpClientHandler
         ValueTask.FromException<WriteTextFileResponse>(new UnknownAcpMethodException("fs/write_text_file"));
     ValueTask<MessageMcpResponse> McpMessageAsync(MessageMcpRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<MessageMcpResponse>(new UnknownAcpMethodException("mcp/message"));
+    ValueTask QuotaStatusUpdateAsync(QuotaStatusUpdateNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
     ValueTask<RequestPermissionResponse> SessionRequestPermissionAsync(RequestPermissionRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<RequestPermissionResponse>(new UnknownAcpMethodException("session/request_permission"));
     ValueTask SessionUpdateAsync(SessionNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
@@ -328,6 +348,9 @@ public sealed class AcpClientCaller(IWireInvoker invoker)
     public async Task<MessageMcpResponse> McpMessageAsync(MessageMcpRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<MessageMcpResponse>(await invoker.RequestAsync(
             "mcp/message", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
+    public Task QuotaStatusUpdateAsync(QuotaStatusUpdateNotification parameters, CancellationToken ct = default) =>
+        invoker.NotifyAsync("quota/status_update", AcpBindingJson.Write(parameters), ct);
 
     public async Task<RequestPermissionResponse> SessionRequestPermissionAsync(RequestPermissionRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<RequestPermissionResponse>(await invoker.RequestAsync(
@@ -393,6 +416,8 @@ public sealed class AcpClientDispatcher(IAcpClientHandler handler) : IWireDispat
                 AcpBindingJson.Read<AuthStatusUpdateNotification>(parameters), ct),
             "elicitation/complete" => handler.ElicitationCompleteAsync(
                 AcpBindingJson.Read<CompleteElicitationNotification>(parameters), ct),
+            "quota/status_update" => handler.QuotaStatusUpdateAsync(
+                AcpBindingJson.Read<QuotaStatusUpdateNotification>(parameters), ct),
             "session/update" => handler.SessionUpdateAsync(
                 AcpBindingJson.Read<SessionNotification>(parameters), ct),
             _ => ValueTask.FromException(new UnknownAcpMethodException(method))
