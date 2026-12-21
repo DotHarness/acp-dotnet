@@ -1,6 +1,6 @@
 {
   "id": "v1-extended",
-  "release": "schema-v1.35.0",
+  "release": "schema-v1.39.0",
   "protocolVersion": 1,
   "types": [
     {
@@ -9,7 +9,7 @@
         "AuthStatusCapabilities",
         "LogoutCapabilities"
       ],
-      "shape": "62ac33cc9e08f4694c06f3bc0c6f65878865c5ed76c49da85b1b55f76c2ea5ce"
+      "shape": "d63b036f206f292281a60148109c6e68fdb9f1524403f9d344ac63573bde4ece"
     },
     {
       "name": "AgentCapabilities",
@@ -18,9 +18,10 @@
         "McpCapabilities",
         "PromptCapabilities",
         "ProvidersCapabilities",
+        "QuotaCapabilities",
         "SessionCapabilities"
       ],
-      "shape": "3d423ba82867daf20f0c0a623427219db10f154cfcccf083d16559ea883b0f8e"
+      "shape": "087a44d66375897b81a6d7bb3f985de08a31163fbc04d170da43be088d0e98eb"
     },
     {
       "name": "AgentNotification",
@@ -28,9 +29,10 @@
         "AuthStatusUpdateNotification",
         "CompleteElicitationNotification",
         "ExtNotification",
+        "QuotaStatusUpdateNotification",
         "SessionNotification"
       ],
-      "shape": "e9b34cadcc452b427b550a154c96e9de9b1909e51edb52c721c6189d158d7060"
+      "shape": "c76620456ac47e5050b646df21d93407d2f0bb3dfacf617c51369e74b9269a8a"
     },
     {
       "name": "AgentRequest",
@@ -69,6 +71,7 @@
         "LogoutResponse",
         "NewSessionResponse",
         "PromptResponse",
+        "QuotaStatusResponse",
         "RequestId",
         "ResumeSessionResponse",
         "SessionOptionsResponse",
@@ -79,7 +82,7 @@
         "SetSessionTitleResponse",
         "UnarchiveSessionResponse"
       ],
-      "shape": "b6510adcb1ce0ffafd9cdf18aec102d20702d410fdb37384f0039331a4b6a72f"
+      "shape": "bd033b32a6105c6d25767b453b2853eea0808254e48b79e1f37ef4f6d013b64e"
     },
     {
       "name": "Annotations",
@@ -110,7 +113,7 @@
     {
       "name": "AuthAccount",
       "references": [],
-      "shape": "03ba84a81dba537b2a0094ae16c7eceeec56fe897cc869f14721c14b268419d5"
+      "shape": "382ff1dacec4a4e18f04c37af6b02a725a866adbdee15791bef74d2add92b9bf"
     },
     {
       "name": "AuthCapabilities",
@@ -147,17 +150,17 @@
     {
       "name": "AuthState",
       "references": [],
-      "shape": "414a53de5c82539e42573aa7ca6fa25f97367805687c7b15f047c5c854786d63"
+      "shape": "209a1856a5879af414dc9777fd3d0fd294eb601469d78e45bd07897a4d4f89d9"
     },
     {
       "name": "AuthStatusCapabilities",
       "references": [],
-      "shape": "d18fccfaba0e6227807611b57b0db6d5b2ca08debd777e703326430431ffbc87"
+      "shape": "ec202b9d500462840eb110fb9225d58212261bd5e9c8086e1c43b6a6c3337aff"
     },
     {
       "name": "AuthStatusRequest",
       "references": [],
-      "shape": "4939463ec33bb2c195d972bce7aa9cbf03764991df5aa0b4093c6c5e271d38bf"
+      "shape": "1887d77e2e84b2a87f5ba905c4701aec01fa9d7f886b0aa9481d25c16ebae7af"
     },
     {
       "name": "AuthStatusResponse",
@@ -165,7 +168,7 @@
         "AuthAccount",
         "AuthState"
       ],
-      "shape": "a43a230e21d8beafc09e8098489d3df5786703474b7bd925ef591756476ba766"
+      "shape": "575fa63b6f11b44b782ad0dae2cdca40889525dc4b91a3efdf85c33c2d42035e"
     },
     {
       "name": "AuthStatusUpdateNotification",
@@ -173,7 +176,7 @@
         "AuthAccount",
         "AuthState"
       ],
-      "shape": "24cc54d16023698eba9b515957c81a07435240273db0c0bcaa160ec04ec99854"
+      "shape": "cc32afc6b77e442f9298afbd6c91e7d8bf9e6d70a616354f49ba8f2b0e276fbc"
     },
     {
       "name": "AuthenticateRequest",
@@ -256,7 +259,7 @@
         "ExtNotification",
         "MessageMcpNotification"
       ],
-      "shape": "86c93f2d8cd6c7de4caea10667f24504d1df56a9d85a908f0cc79ad77d18e736"
+      "shape": "2eb7c3005e999e7ce6706ae7ddf886f2ab61f3762e5e835c076e0871c9f2df73"
     },
     {
       "name": "ClientRequest",
@@ -276,6 +279,7 @@
         "LogoutRequest",
         "NewSessionRequest",
         "PromptRequest",
+        "QuotaStatusRequest",
         "RequestId",
         "ResumeSessionRequest",
         "SessionOptionsRequest",
@@ -286,7 +290,7 @@
         "SetSessionTitleRequest",
         "UnarchiveSessionRequest"
       ],
-      "shape": "e067e8502cf60cd2a0c1efd8070e6ad25d1a4227d27a815c763de92060f44fb8"
+      "shape": "c0ae884106f487ae3507efc7634367f476ab7fad6921df2ced9274f0c9420bbd"
     },
     {
       "name": "ClientResponse",
@@ -314,9 +318,10 @@
         "NoticeCapabilities",
         "PromptSuggestionsCapabilities",
         "SessionConfigOptionsCapabilities",
-        "SessionCursorsCapabilities"
+        "SessionCursorsCapabilities",
+        "TokenUsageCapabilities"
       ],
-      "shape": "5503346b50d9caf8acc9aec4a22573d061371f616dbfe270ab4b5946af28b5b4"
+      "shape": "c50cd37cc188034419ab8434dc4da90af4da9f8939f89f0069cdccb87188a391"
     },
     {
       "name": "CloseSessionRequest",
@@ -438,6 +443,13 @@
         "TerminalId"
       ],
       "shape": "9d8cc22bb22116e12bdde1841e07bbe5e9c70d6373c9aa81375803be7c73470b"
+    },
+    {
+      "name": "CumulativeUsage",
+      "references": [
+        "ModelUsage"
+      ],
+      "shape": "a45a5ce15802da47b0e28c3f0bf2e813ee6d71f7e3a9f7ad55de486a549980a4"
     },
     {
       "name": "CurrentModeUpdate",
@@ -667,7 +679,7 @@
     {
       "name": "ErrorCode",
       "references": [],
-      "shape": "57fcea25429d4c7524d66a02d187c3667b8a20c2b23fbebd27cc9d1b19220c60"
+      "shape": "340bfeb31668cc3782aa91197e2dedd7299feb69b457a97eef9e7301dae56da7"
     },
     {
       "name": "ErrorStopReason",
@@ -694,7 +706,7 @@
     {
       "name": "FileSystemCapabilities",
       "references": [],
-      "shape": "67c4f1cce888fd69b0cd39adad4bdd96258fee1ff0ecad1510ac9ab9cabccf53"
+      "shape": "006b19774edf0ca5227af40c494f930a7d864a05de4a8a10bffcf3ab3dc95576"
     },
     {
       "name": "ForkSessionRequest",
@@ -705,7 +717,7 @@
         "SessionId",
         "SystemPrompt"
       ],
-      "shape": "b94a8800a384a1e5e5be08512a87753753ab1a8de8abbd564cab214a0ab23f11"
+      "shape": "2b69f92119d50c0e2272c58e580ec236038d56fedc96e6be292490e8a4cb36f7"
     },
     {
       "name": "ForkSessionResponse",
@@ -714,7 +726,7 @@
         "SessionId",
         "SessionModeState"
       ],
-      "shape": "f108a749c765ebf77b3c6fe8cc1e3427d59fce4cd821ad2f3bce5e5f472dc76c"
+      "shape": "367b0e4adbca4c837e9e668b6514749cbdc06ca780c1d7baa33be3cf1cc500f9"
     },
     {
       "name": "HttpHeader",
@@ -724,10 +736,9 @@
     {
       "name": "IdleStateUpdate",
       "references": [
-        "ErrorStopReason",
-        "Usage"
+        "ErrorStopReason"
       ],
-      "shape": "d32599b9239bd0d57ab53e5b0b8d88881be1056e73b2d1c8fd5fe3fc2771a46c"
+      "shape": "7a22bd50fb92035159e01d6996bc2f18e2f2a6d37b8306e8e7e009cb13fc4f98"
     },
     {
       "name": "ImageContent",
@@ -747,7 +758,7 @@
         "SessionConfigId",
         "SessionConfigValueId"
       ],
-      "shape": "92f9a51d8aa3885d4e8eed50522213e87ab2c20d4b09fcd16e7034761bba929d"
+      "shape": "3f1e4b10c47de8de836739e5cf4a92a7db97001161e23867ea49cb91823b4778"
     },
     {
       "name": "InitializeProxyRequest",
@@ -839,7 +850,7 @@
         "SessionId",
         "SystemPrompt"
       ],
-      "shape": "a0863b4a80b77c6c58fa6cfa045e858a058ffd9974709a7e28c59606be08f4ae"
+      "shape": "79af0422fdac95d9818a8867afa2cc2a288c96ae31797b730d51e5746283b68a"
     },
     {
       "name": "LoadSessionResponse",
@@ -887,7 +898,7 @@
         "McpServerSse",
         "McpServerStdio"
       ],
-      "shape": "f582de337d84135efe84040da1fcabc7f6eef830e4dcb4e88266b1589a6ca2cb"
+      "shape": "281a214bae957b8c5461d3e580253a81f711bf3450120b36f7ae50303cddeb9d"
     },
     {
       "name": "McpServerAcp",
@@ -953,6 +964,13 @@
       "shape": "307f5bedb07095d188c6d294cfaba2d89051ce690e495a339f8211bbbb07f975"
     },
     {
+      "name": "ModelUsage",
+      "references": [
+        "Usage"
+      ],
+      "shape": "882b6508ad2573c90ef9c39a2c09a35280ef83eca572e57bef2cb1612feb43dd"
+    },
+    {
       "name": "MultiSelectItems",
       "references": [
         "StringMultiSelectItems",
@@ -974,7 +992,7 @@
         "McpServer",
         "SystemPrompt"
       ],
-      "shape": "9721db08d9f8fbaa5cadc668f2ba65347e1bbad897c261da990c0908bd36f1ce"
+      "shape": "6497a5ef1f0f1d57c1b5a782f627de6d63f1a7c208fdf131b9fd7d447eac20d6"
     },
     {
       "name": "NewSessionResponse",
@@ -1113,10 +1131,9 @@
     {
       "name": "PromptResponse",
       "references": [
-        "StopReason",
-        "Usage"
+        "StopReason"
       ],
-      "shape": "682802220113440350f31a3d5459a3027af8e24b1314633ae24d1c17aee1df1d"
+      "shape": "db06c5d45f4d06b3af6f56b918ddbd566870d03931abe3e4d6ec357d70e26b6b"
     },
     {
       "name": "PromptSuggestion",
@@ -1229,6 +1246,67 @@
       "shape": "dc36b12ac136b4152d0ffc0f67fa721586b3a2ec41c8751ff7acf8a8b8c22635"
     },
     {
+      "name": "QuotaCapabilities",
+      "references": [],
+      "shape": "37c2fff6dbb7bad04fb02bfade981a2a5983a8a64e095b77afa36e2b8ec71fac"
+    },
+    {
+      "name": "QuotaMeter",
+      "references": [
+        "QuotaMeterId",
+        "QuotaMeterStatus"
+      ],
+      "shape": "a5cb67aa3820e4379d7dcb299275e7aaf3035e62b3cc480d57609b1090b6e585"
+    },
+    {
+      "name": "QuotaMeterId",
+      "references": [],
+      "shape": "57929d8ed59c7ccb498b488e2d5988523de87477596c41e179bce4d2a77fd6b6"
+    },
+    {
+      "name": "QuotaMeterStatus",
+      "references": [],
+      "shape": "e3ac8f90c1da294de6d0f588282d3fd9084e9520a5bc69f345f2630fbf78f2c5"
+    },
+    {
+      "name": "QuotaPool",
+      "references": [
+        "QuotaMeter",
+        "QuotaPoolId",
+        "QuotaPoolState"
+      ],
+      "shape": "66395f49cbde5498f015bfbe5b0e0d510ebe1f0e6ca8e83872c5dba7b4ed1556"
+    },
+    {
+      "name": "QuotaPoolId",
+      "references": [],
+      "shape": "3154bb0328a230a7026a21b32bb7ff9c44bd245686f60b8cd12bd088685c9a6d"
+    },
+    {
+      "name": "QuotaPoolState",
+      "references": [],
+      "shape": "1dcb73c5b0843a8fe4b269a63ff3b888df6ef35c55c441924ca55e86313c9d9f"
+    },
+    {
+      "name": "QuotaStatusRequest",
+      "references": [],
+      "shape": "d02183a15e10374200b618eba8b5ad4fd52dc90e606f84338fca410aaa50027c"
+    },
+    {
+      "name": "QuotaStatusResponse",
+      "references": [
+        "QuotaPool"
+      ],
+      "shape": "c63be653543ae3a724ed387020d73c69c2fc522a63a1d242b8f902c26d4099da"
+    },
+    {
+      "name": "QuotaStatusUpdateNotification",
+      "references": [
+        "QuotaPool"
+      ],
+      "shape": "a28b3a67476dc3fb93e21b87c89cd19b9f7b2702cdbdcec3a757af63b221b569"
+    },
+    {
       "name": "ReadTextFileRequest",
       "references": [
         "SessionId"
@@ -1301,7 +1379,7 @@
         "SessionId",
         "SystemPrompt"
       ],
-      "shape": "cd3cc6b34f798e79346760c7e521114a3f76b72f3748c96fc0407bdd9d054c30"
+      "shape": "4237d72a35aaeb0e0f39f279cc5179cdc1751f64050f62076f9a8b8bed9e0668"
     },
     {
       "name": "ResumeSessionResponse",
@@ -1363,7 +1441,7 @@
         "SessionSystemPromptCapabilities",
         "SessionTitleCapabilities"
       ],
-      "shape": "4fdea7267f96dceb96bd0ef8c699da4530fb94d56a7317102425bbedfa9a1265"
+      "shape": "54a5e25817d63982f6677a911f66e7043b87292394f431bc5ad875b38c3de3a9"
     },
     {
       "name": "SessionCloseCapabilities",
@@ -1398,7 +1476,7 @@
     {
       "name": "SessionConfigOptionCategory",
       "references": [],
-      "shape": "5425ed584fe3a6b3e6d6eb30e9f1a39506a85a13ceb8c93226e55170b12b2808"
+      "shape": "35c87bec3da1e7a0e77a9cb2ec9ac3efe1e5f19574b71d8578948a2b331ee092"
     },
     {
       "name": "SessionConfigOptionsCapabilities",
@@ -1528,14 +1606,14 @@
     {
       "name": "SessionOptionsCapabilities",
       "references": [],
-      "shape": "bba2150283b155d79f2e1367b6fbe45d69afd1415b996ed5d278bfc7ca24e3a3"
+      "shape": "47541315baa97f7262ce87876c422b416707fad5f59df50d5a3c6f751deb391c"
     },
     {
       "name": "SessionOptionsRequest",
       "references": [
         "SessionId"
       ],
-      "shape": "2916a50c86d2d54cd0a4ca66625ad357c9e7967b54b93052e50762594db3e767"
+      "shape": "b0cc022c35ebb402dd70ef8a224c6a26dfaf39fa20f27972e4044f4f4529fd35"
     },
     {
       "name": "SessionOptionsResponse",
@@ -1543,7 +1621,7 @@
         "SessionConfigOption",
         "SessionModeState"
       ],
-      "shape": "32ebf6638adbb127cfd659e364eb3c3136b09e3c5d162fd334703fcb236dd283"
+      "shape": "1ab3647c805c08016cbc69882ea1b7010789cca3b41b4fe6f8a617b43b074546"
     },
     {
       "name": "SessionReference",
@@ -1603,7 +1681,7 @@
     {
       "name": "SessionTitleCapabilities",
       "references": [],
-      "shape": "7de976a7b9699b862bbbf3067a817ed9e0734c0eac6934f4ed3fb70c573a8f5d"
+      "shape": "84e59a3838866486efaa9aba1c20e4da6fe373a8ff36568fb561c2e666573523"
     },
     {
       "name": "SessionUpdate",
@@ -1624,11 +1702,12 @@
         "SessionMessage",
         "SessionMessageChunk",
         "SubagentUpdate",
+        "TokenUsage",
         "ToolCall",
         "ToolCallUpdate",
         "UsageUpdate"
       ],
-      "shape": "4f61a890762f43bb4f1c81b4ddd2f345d2f90a110ce57867de49624b38aab336"
+      "shape": "c91b996f056c0c928d929bd9d22f53d7f3824ccb1aacea10e17a5eae30fe145a"
     },
     {
       "name": "SetProviderRequest",
@@ -1677,12 +1756,12 @@
       "references": [
         "SessionId"
       ],
-      "shape": "45e9bfc9e6dc9657d33483a07e4d82fb9a2856da1f42ba4709c2e99dfa42c943"
+      "shape": "ee4dc96a1f33091ffbbbad236d2ab68809fd7a4face24727c8070f7b6d778609"
     },
     {
       "name": "SetSessionTitleResponse",
       "references": [],
-      "shape": "081659d426d8cac085014c030d5eacc795d548d2201f996dfe175cf69405cd40"
+      "shape": "39edd9a327d19e8dd9232972e8e4604d19d024ad544d1072f0ffea744317b7d6"
     },
     {
       "name": "StateUpdate",
@@ -1697,7 +1776,7 @@
     {
       "name": "StopReason",
       "references": [],
-      "shape": "69d39f054cfa44ba3b49c91f3d8f4041f42e31f132087285491620fd1d90c429"
+      "shape": "8d2103e9f742b66e322450140dbb3aba5a068a39224a6f5747381a5caf6f9147"
     },
     {
       "name": "StringFormat",
@@ -1803,6 +1882,18 @@
       "shape": "423f21625c3fe18cc07924f39315db747c13188c058e23d7ebaabce9b6388d43"
     },
     {
+      "name": "TokenUsage",
+      "references": [
+        "Usage"
+      ],
+      "shape": "274bd1e9d78169f137a9d723ab2aab3e9ba7e1174bdbb19e94e81d9469592c50"
+    },
+    {
+      "name": "TokenUsageCapabilities",
+      "references": [],
+      "shape": "7e04021fe9d07b209018a408f36ad5178ad726c06c43a8053963c338a4593cfe"
+    },
+    {
       "name": "ToolCall",
       "references": [
         "ToolCallContent",
@@ -1879,14 +1970,15 @@
     {
       "name": "Usage",
       "references": [],
-      "shape": "9f63a3add5c7334c3e06da0e1edb38f0b6d751bea30b8f0867a62b4f9e81e657"
+      "shape": "70b036daea16f1a223df009ae4e03917adc8b80fc740ae782fd7f2aec53a53ce"
     },
     {
       "name": "UsageUpdate",
       "references": [
-        "Cost"
+        "Cost",
+        "CumulativeUsage"
       ],
-      "shape": "13dd1c68a946bae657c2aed3d335a42d2c5792059b8be0bfbc3028c8acffcf07"
+      "shape": "35ef42bf4b5547593864517f49a8cfde724aaab89d01e77b5c40da0b7cf5328a"
     },
     {
       "name": "WaitForTerminalExitRequest",
@@ -1962,6 +2054,12 @@
       "name": "providers/set",
       "parameterType": "SetProviderRequest",
       "resultType": "SetProviderResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "quota/status",
+      "parameterType": "QuotaStatusRequest",
+      "resultType": "QuotaStatusResponse"
     },
     {
       "lane": "agent",
@@ -2094,6 +2192,12 @@
       "name": "mcp/message",
       "parameterType": "MessageMcpRequest",
       "resultType": "MessageMcpResponse"
+    },
+    {
+      "lane": "client",
+      "name": "quota/status_update",
+      "parameterType": "QuotaStatusUpdateNotification",
+      "resultType": null
     },
     {
       "lane": "client",

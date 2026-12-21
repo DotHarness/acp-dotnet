@@ -1,14 +1,15 @@
 {
   "id": "v1-base",
-  "release": "schema-v1.35.0",
+  "release": "schema-v1.39.0",
   "protocolVersion": 1,
   "types": [
     {
       "name": "AgentAuthCapabilities",
       "references": [
+        "AuthStatusCapabilities",
         "LogoutCapabilities"
       ],
-      "shape": "c68574369988b93f55e4889d36bb80721140d792ac7a77a34b786c23af0c618d"
+      "shape": "1c8fac6b724f6e683b2ac5e24aeccef0b5e9ee78b39e62c2dc733613b37f0005"
     },
     {
       "name": "AgentCapabilities",
@@ -23,11 +24,12 @@
     {
       "name": "AgentNotification",
       "references": [
+        "AuthStatusUpdateNotification",
         "CompleteElicitationNotification",
         "ExtNotification",
         "SessionNotification"
       ],
-      "shape": "6c185b385e008f11d82e7ccad7aa7910962322fa103da3f387710b405fe3a0aa"
+      "shape": "2f3df36a66955d54aa020629abce28068be66da210d6643b3323352de710064f"
     },
     {
       "name": "AgentRequest",
@@ -49,6 +51,7 @@
     {
       "name": "AgentResponse",
       "references": [
+        "AuthStatusResponse",
         "AuthenticateResponse",
         "CloseSessionResponse",
         "DeleteSessionResponse",
@@ -62,10 +65,12 @@
         "PromptResponse",
         "RequestId",
         "ResumeSessionResponse",
+        "SessionOptionsResponse",
         "SetSessionConfigOptionResponse",
-        "SetSessionModeResponse"
+        "SetSessionModeResponse",
+        "SetSessionTitleResponse"
       ],
-      "shape": "6e85f3f62516a6c0fe4b79d430f29b4e628e61b4eebabfc3ac20b92fa39c7b48"
+      "shape": "af1b57754133ef8a46738d73e1f584080859b7cf0044481194678bcf9c6408e1"
     },
     {
       "name": "Annotations",
@@ -80,6 +85,11 @@
         "Annotations"
       ],
       "shape": "af9a7fbb4d51524cedc9bde6e8c8a34bc25af2012a56645f9a6425f4e1c78165"
+    },
+    {
+      "name": "AuthAccount",
+      "references": [],
+      "shape": "049bce6af4697f7a5e596618815cf10e9fc7d3a2e0f53f532936179a12c5fd40"
     },
     {
       "name": "AuthCapabilities",
@@ -112,6 +122,37 @@
         "AuthMethodId"
       ],
       "shape": "dc553171580ab589157624320a47a06673ec01a7671a9bef03444bf6807d0bf9"
+    },
+    {
+      "name": "AuthState",
+      "references": [],
+      "shape": "6d606ee30a9a78f88de3072ba43392adf179e01ebe18b4c5300b875550b479e2"
+    },
+    {
+      "name": "AuthStatusCapabilities",
+      "references": [],
+      "shape": "140d9e19aaef69af7d43d7b0f6b2628761f1ab0e8655059a950394040f591c6a"
+    },
+    {
+      "name": "AuthStatusRequest",
+      "references": [],
+      "shape": "88d86cd523e5922d85a2f340ab53169f9717e2faee67f94dedce1966dbac0d7b"
+    },
+    {
+      "name": "AuthStatusResponse",
+      "references": [
+        "AuthAccount",
+        "AuthState"
+      ],
+      "shape": "eb2289079faa8cf5a37c977aa213ede4c01fc7dcf089bc570ab09caeef170295"
+    },
+    {
+      "name": "AuthStatusUpdateNotification",
+      "references": [
+        "AuthAccount",
+        "AuthState"
+      ],
+      "shape": "95b90a86883c24f225d1f2fee4fdb5c86a42d47c2f91cc304fb1fc692717eb50"
     },
     {
       "name": "AuthenticateRequest",
@@ -193,11 +234,12 @@
         "CancelNotification",
         "ExtNotification"
       ],
-      "shape": "596598fa46403467818d72c3bff542f5b70e8d7bdbfb6099edc19802ccae7914"
+      "shape": "6471ee6a761e82fbcf34a90634d1b3013229735be2aea31c1c18a87c2197221e"
     },
     {
       "name": "ClientRequest",
       "references": [
+        "AuthStatusRequest",
         "AuthenticateRequest",
         "CloseSessionRequest",
         "DeleteSessionRequest",
@@ -210,10 +252,12 @@
         "PromptRequest",
         "RequestId",
         "ResumeSessionRequest",
+        "SessionOptionsRequest",
         "SetSessionConfigOptionRequest",
-        "SetSessionModeRequest"
+        "SetSessionModeRequest",
+        "SetSessionTitleRequest"
       ],
-      "shape": "842d857fb4a8e502f4cdf2f7dc5b48d157038c456c7dbc0db72f6539fb5cc135"
+      "shape": "e072eda72e194b736dda24f1b93d9c51c1418a9005f2fbc82316dd9585726c4e"
     },
     {
       "name": "ClientResponse",
@@ -542,7 +586,7 @@
     {
       "name": "FileSystemCapabilities",
       "references": [],
-      "shape": "89dd03354b91e88947443fa3ad14ba8c1339159a7277df604bae5f803792e795"
+      "shape": "2711e78eab5525d8e1157f771024f584488eac378883de7a536cfb8fd33b9540"
     },
     {
       "name": "HttpHeader",
@@ -567,6 +611,14 @@
       "name": "Implementation",
       "references": [],
       "shape": "c4b8e6c37b71c921fd3990073dd1cdc8bfdae464614e0cb8756324c9b70aae19"
+    },
+    {
+      "name": "InitialSessionConfigOption",
+      "references": [
+        "SessionConfigId",
+        "SessionConfigValueId"
+      ],
+      "shape": "962ff8bf527b7ae2f7e50724e3c8bf1e1b70157c5e40c0c86425ce8e4df825a8"
     },
     {
       "name": "InitializeRequest",
@@ -620,11 +672,12 @@
     {
       "name": "LoadSessionRequest",
       "references": [
+        "InitialSessionConfigOption",
         "McpServer",
         "SessionId",
         "SystemPrompt"
       ],
-      "shape": "4b9f90878bfef0df8e10fcee77b344e55b2f3e3d8ea20fc209e8e185eee0f980"
+      "shape": "c05f60ea6c33bc60021961f8f4bc80e141873517c76db99b4dacad02b9085d1d"
     },
     {
       "name": "LoadSessionResponse",
@@ -661,7 +714,7 @@
         "McpServerSse",
         "McpServerStdio"
       ],
-      "shape": "7d1bbe7337efa1461a16636c71fa0dd6cfd30b4138ff1d306a554cd5f88ea8ad"
+      "shape": "9aa6f9b735eef0fe2cb1fa5d58db0bc7f89b79476e5f7c361371b7457e590f54"
     },
     {
       "name": "McpServerHttp",
@@ -707,10 +760,11 @@
     {
       "name": "NewSessionRequest",
       "references": [
+        "InitialSessionConfigOption",
         "McpServer",
         "SystemPrompt"
       ],
-      "shape": "04303607fac3f2a0196c79532c434bcbc50787ac5a492d8c32ca08d13e4bcd1c"
+      "shape": "4de1375ed432d74324c8a7a7ffceb5a61a43fb164ba5755e87506c9facb89f0e"
     },
     {
       "name": "NewSessionResponse",
@@ -926,11 +980,12 @@
     {
       "name": "ResumeSessionRequest",
       "references": [
+        "InitialSessionConfigOption",
         "McpServer",
         "SessionId",
         "SystemPrompt"
       ],
-      "shape": "6bbadb055fe28fd291c27b6b7aed5b7634ca651d6abfb03775bad609ac1575af"
+      "shape": "07304490d73b1fb6741f5fac8288322b03a1d3d0f177fe3c752f38f14cbe1271"
     },
     {
       "name": "ResumeSessionResponse",
@@ -974,10 +1029,12 @@
         "SessionCloseCapabilities",
         "SessionDeleteCapabilities",
         "SessionListCapabilities",
+        "SessionOptionsCapabilities",
         "SessionResumeCapabilities",
-        "SessionSystemPromptCapabilities"
+        "SessionSystemPromptCapabilities",
+        "SessionTitleCapabilities"
       ],
-      "shape": "cb783759d12a5491e6c1d3f6d1b8b26fdf2c8c2e150f476d0db9fecf11aa3a92"
+      "shape": "cad48f118dbb886d892bcf0c25e90290bc2a3e341d834415fe3fcea96255382f"
     },
     {
       "name": "SessionCloseCapabilities",
@@ -1012,7 +1069,7 @@
     {
       "name": "SessionConfigOptionCategory",
       "references": [],
-      "shape": "37986cf64d76fc7d2296f39cca4b5b1d39c24e0782b4616737ea9830d524866d"
+      "shape": "35c87bec3da1e7a0e77a9cb2ec9ac3efe1e5f19574b71d8578948a2b331ee092"
     },
     {
       "name": "SessionConfigOptionsCapabilities",
@@ -1130,6 +1187,26 @@
       "shape": "180c92e630154a899702eb21edc1bf97bee45f6b4c3e83f3157e3bf9c60cfc1d"
     },
     {
+      "name": "SessionOptionsCapabilities",
+      "references": [],
+      "shape": "0e6415bb9366e5f9031356f4e1179d1e05955ec4be3a975e74c6f7640eced6a3"
+    },
+    {
+      "name": "SessionOptionsRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "0fb6d7b4a55b0fccfc86ef50d42f1216e42de1caf881f585f82a24173d93758e"
+    },
+    {
+      "name": "SessionOptionsResponse",
+      "references": [
+        "SessionConfigOption",
+        "SessionModeState"
+      ],
+      "shape": "c23a6571f4cd7f2c7fbc4b38eaa5eb472dbb340c2f2df8b2a0eb754d6e3e36ee"
+    },
+    {
       "name": "SessionReference",
       "references": [
         "SessionId"
@@ -1159,6 +1236,11 @@
       "name": "SessionSystemPromptOverrideCapabilities",
       "references": [],
       "shape": "b7ddd9d18016e17436ba313c6aa30c3490c23cb56d231b301de1d84ab9c179e9"
+    },
+    {
+      "name": "SessionTitleCapabilities",
+      "references": [],
+      "shape": "a072205e75a996fc3ac94c44b62e716ad12bb98a5fd243952e3ccbf37b31372d"
     },
     {
       "name": "SessionUpdate",
@@ -1213,6 +1295,18 @@
       "shape": "44f3ed7b35918c12315dc48d18c1cdd295c5905453ff8a7130485f774c1b4409"
     },
     {
+      "name": "SetSessionTitleRequest",
+      "references": [
+        "SessionId"
+      ],
+      "shape": "beca21fc5004bddbc0a44ba8ac598ffdbd264a5f5559656aa0f8eca57cc71121"
+    },
+    {
+      "name": "SetSessionTitleResponse",
+      "references": [],
+      "shape": "64abfcce2e0f0728f081fe1ea87d5d0a07f2b6d5052c224e0080fbb5c4043c3d"
+    },
+    {
       "name": "StateUpdate",
       "references": [
         "IdleStateUpdate",
@@ -1225,7 +1319,7 @@
     {
       "name": "StopReason",
       "references": [],
-      "shape": "ae52e11868bff76a82242ad2b328f7f13c448bebcabcbfd57c16216357b7c4ed"
+      "shape": "d45b0a3c6c1a34d47bdf612811ad37227a3c4788e95c92607db64e242ab70bb4"
     },
     {
       "name": "StringFormat",
@@ -1428,6 +1522,12 @@
   "methods": [
     {
       "lane": "agent",
+      "name": "auth/status",
+      "parameterType": "AuthStatusRequest",
+      "resultType": "AuthStatusResponse"
+    },
+    {
+      "lane": "agent",
       "name": "authenticate",
       "parameterType": "AuthenticateRequest",
       "resultType": "AuthenticateResponse"
@@ -1482,6 +1582,12 @@
     },
     {
       "lane": "agent",
+      "name": "session/options",
+      "parameterType": "SessionOptionsRequest",
+      "resultType": "SessionOptionsResponse"
+    },
+    {
+      "lane": "agent",
       "name": "session/prompt",
       "parameterType": "PromptRequest",
       "resultType": "PromptResponse"
@@ -1503,6 +1609,18 @@
       "name": "session/set_mode",
       "parameterType": "SetSessionModeRequest",
       "resultType": "SetSessionModeResponse"
+    },
+    {
+      "lane": "agent",
+      "name": "session/set_title",
+      "parameterType": "SetSessionTitleRequest",
+      "resultType": "SetSessionTitleResponse"
+    },
+    {
+      "lane": "client",
+      "name": "auth/status_update",
+      "parameterType": "AuthStatusUpdateNotification",
+      "resultType": null
     },
     {
       "lane": "client",

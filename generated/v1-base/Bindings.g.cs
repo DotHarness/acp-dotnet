@@ -21,6 +21,7 @@ public static class AcpMethods
     public static IReadOnlyList<AcpMethodDescriptor> All { get; } =
         Array.AsReadOnly<AcpMethodDescriptor>(
         [
+            new("agent", "auth/status", typeof(AuthStatusRequest), typeof(AuthStatusResponse)),
             new("agent", "authenticate", typeof(AuthenticateRequest), typeof(AuthenticateResponse)),
             new("agent", "initialize", typeof(InitializeRequest), typeof(InitializeResponse)),
             new("agent", "logout", typeof(LogoutRequest), typeof(LogoutResponse)),
@@ -30,10 +31,13 @@ public static class AcpMethods
             new("agent", "session/list", typeof(ListSessionsRequest), typeof(ListSessionsResponse)),
             new("agent", "session/load", typeof(LoadSessionRequest), typeof(LoadSessionResponse)),
             new("agent", "session/new", typeof(NewSessionRequest), typeof(NewSessionResponse)),
+            new("agent", "session/options", typeof(SessionOptionsRequest), typeof(SessionOptionsResponse)),
             new("agent", "session/prompt", typeof(PromptRequest), typeof(PromptResponse)),
             new("agent", "session/resume", typeof(ResumeSessionRequest), typeof(ResumeSessionResponse)),
             new("agent", "session/set_config_option", typeof(SetSessionConfigOptionRequest), typeof(SetSessionConfigOptionResponse)),
             new("agent", "session/set_mode", typeof(SetSessionModeRequest), typeof(SetSessionModeResponse)),
+            new("agent", "session/set_title", typeof(SetSessionTitleRequest), typeof(SetSessionTitleResponse)),
+            new("client", "auth/status_update", typeof(AuthStatusUpdateNotification), null),
             new("client", "elicitation/complete", typeof(CompleteElicitationNotification), null),
             new("client", "elicitation/create", typeof(CreateElicitationRequest), typeof(CreateElicitationResponse)),
             new("client", "fs/read_text_file", typeof(ReadTextFileRequest), typeof(ReadTextFileResponse)),
@@ -52,6 +56,8 @@ public static class AcpMethods
 /// <summary>Default handlers reject requests and ignore notifications.</summary>
 public interface IAcpAgentHandler
 {
+    ValueTask<AuthStatusResponse> AuthStatusAsync(AuthStatusRequest parameters, CancellationToken ct) =>
+        ValueTask.FromException<AuthStatusResponse>(new UnknownAcpMethodException("auth/status"));
     ValueTask<AuthenticateResponse> AuthenticateAsync(AuthenticateRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<AuthenticateResponse>(new UnknownAcpMethodException("authenticate"));
     ValueTask<InitializeResponse> InitializeAsync(InitializeRequest parameters, CancellationToken ct) =>
@@ -69,6 +75,8 @@ public interface IAcpAgentHandler
         ValueTask.FromException<LoadSessionResponse>(new UnknownAcpMethodException("session/load"));
     ValueTask<NewSessionResponse> SessionNewAsync(NewSessionRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<NewSessionResponse>(new UnknownAcpMethodException("session/new"));
+    ValueTask<SessionOptionsResponse> SessionOptionsAsync(SessionOptionsRequest parameters, CancellationToken ct) =>
+        ValueTask.FromException<SessionOptionsResponse>(new UnknownAcpMethodException("session/options"));
     ValueTask<PromptResponse> SessionPromptAsync(PromptRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<PromptResponse>(new UnknownAcpMethodException("session/prompt"));
     ValueTask<ResumeSessionResponse> SessionResumeAsync(ResumeSessionRequest parameters, CancellationToken ct) =>
@@ -77,10 +85,16 @@ public interface IAcpAgentHandler
         ValueTask.FromException<SetSessionConfigOptionResponse>(new UnknownAcpMethodException("session/set_config_option"));
     ValueTask<SetSessionModeResponse> SessionSetModeAsync(SetSessionModeRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<SetSessionModeResponse>(new UnknownAcpMethodException("session/set_mode"));
+    ValueTask<SetSessionTitleResponse> SessionSetTitleAsync(SetSessionTitleRequest parameters, CancellationToken ct) =>
+        ValueTask.FromException<SetSessionTitleResponse>(new UnknownAcpMethodException("session/set_title"));
 }
 
 public sealed class AcpAgentCaller(IWireInvoker invoker)
 {
+    public async Task<AuthStatusResponse> AuthStatusAsync(AuthStatusRequest parameters, CancellationToken ct = default) =>
+        AcpBindingJson.Read<AuthStatusResponse>(await invoker.RequestAsync(
+            "auth/status", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
     public async Task<AuthenticateResponse> AuthenticateAsync(AuthenticateRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<AuthenticateResponse>(await invoker.RequestAsync(
             "authenticate", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
@@ -116,6 +130,10 @@ public sealed class AcpAgentCaller(IWireInvoker invoker)
         AcpBindingJson.Read<NewSessionResponse>(await invoker.RequestAsync(
             "session/new", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
 
+    public async Task<SessionOptionsResponse> SessionOptionsAsync(SessionOptionsRequest parameters, CancellationToken ct = default) =>
+        AcpBindingJson.Read<SessionOptionsResponse>(await invoker.RequestAsync(
+            "session/options", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
     public async Task<PromptResponse> SessionPromptAsync(PromptRequest parameters, CancellationToken ct = default) =>
         AcpBindingJson.Read<PromptResponse>(await invoker.RequestAsync(
             "session/prompt", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
@@ -132,6 +150,10 @@ public sealed class AcpAgentCaller(IWireInvoker invoker)
         AcpBindingJson.Read<SetSessionModeResponse>(await invoker.RequestAsync(
             "session/set_mode", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
 
+    public async Task<SetSessionTitleResponse> SessionSetTitleAsync(SetSessionTitleRequest parameters, CancellationToken ct = default) =>
+        AcpBindingJson.Read<SetSessionTitleResponse>(await invoker.RequestAsync(
+            "session/set_title", AcpBindingJson.Write(parameters), ct).ConfigureAwait(false));
+
 }
 
 public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatcher
@@ -139,6 +161,8 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
     public async ValueTask<JsonElement> DispatchRequestAsync(string method, JsonElement parameters, CancellationToken ct) =>
         method switch
         {
+            "auth/status" => AcpBindingJson.Write(await handler.AuthStatusAsync(
+                AcpBindingJson.Read<AuthStatusRequest>(parameters), ct).ConfigureAwait(false)),
             "authenticate" => AcpBindingJson.Write(await handler.AuthenticateAsync(
                 AcpBindingJson.Read<AuthenticateRequest>(parameters), ct).ConfigureAwait(false)),
             "initialize" => AcpBindingJson.Write(await handler.InitializeAsync(
@@ -155,6 +179,8 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
                 AcpBindingJson.Read<LoadSessionRequest>(parameters), ct).ConfigureAwait(false)),
             "session/new" => AcpBindingJson.Write(await handler.SessionNewAsync(
                 AcpBindingJson.Read<NewSessionRequest>(parameters), ct).ConfigureAwait(false)),
+            "session/options" => AcpBindingJson.Write(await handler.SessionOptionsAsync(
+                AcpBindingJson.Read<SessionOptionsRequest>(parameters), ct).ConfigureAwait(false)),
             "session/prompt" => AcpBindingJson.Write(await handler.SessionPromptAsync(
                 AcpBindingJson.Read<PromptRequest>(parameters), ct).ConfigureAwait(false)),
             "session/resume" => AcpBindingJson.Write(await handler.SessionResumeAsync(
@@ -163,6 +189,8 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
                 AcpBindingJson.Read<SetSessionConfigOptionRequest>(parameters), ct).ConfigureAwait(false)),
             "session/set_mode" => AcpBindingJson.Write(await handler.SessionSetModeAsync(
                 AcpBindingJson.Read<SetSessionModeRequest>(parameters), ct).ConfigureAwait(false)),
+            "session/set_title" => AcpBindingJson.Write(await handler.SessionSetTitleAsync(
+                AcpBindingJson.Read<SetSessionTitleRequest>(parameters), ct).ConfigureAwait(false)),
             _ => throw new UnknownAcpMethodException(method)
         };
 
@@ -178,6 +206,7 @@ public sealed class AcpAgentDispatcher(IAcpAgentHandler handler) : IWireDispatch
 /// <summary>Default handlers reject requests and ignore notifications.</summary>
 public interface IAcpClientHandler
 {
+    ValueTask AuthStatusUpdateAsync(AuthStatusUpdateNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
     ValueTask ElicitationCompleteAsync(CompleteElicitationNotification parameters, CancellationToken ct) => ValueTask.CompletedTask;
     ValueTask<CreateElicitationResponse> ElicitationCreateAsync(CreateElicitationRequest parameters, CancellationToken ct) =>
         ValueTask.FromException<CreateElicitationResponse>(new UnknownAcpMethodException("elicitation/create"));
@@ -202,6 +231,9 @@ public interface IAcpClientHandler
 
 public sealed class AcpClientCaller(IWireInvoker invoker)
 {
+    public Task AuthStatusUpdateAsync(AuthStatusUpdateNotification parameters, CancellationToken ct = default) =>
+        invoker.NotifyAsync("auth/status_update", AcpBindingJson.Write(parameters), ct);
+
     public Task ElicitationCompleteAsync(CompleteElicitationNotification parameters, CancellationToken ct = default) =>
         invoker.NotifyAsync("elicitation/complete", AcpBindingJson.Write(parameters), ct);
 
@@ -275,6 +307,8 @@ public sealed class AcpClientDispatcher(IAcpClientHandler handler) : IWireDispat
     public ValueTask DispatchNotificationAsync(string method, JsonElement parameters, CancellationToken ct) =>
         method switch
         {
+            "auth/status_update" => handler.AuthStatusUpdateAsync(
+                AcpBindingJson.Read<AuthStatusUpdateNotification>(parameters), ct),
             "elicitation/complete" => handler.ElicitationCompleteAsync(
                 AcpBindingJson.Read<CompleteElicitationNotification>(parameters), ct),
             "session/update" => handler.SessionUpdateAsync(
